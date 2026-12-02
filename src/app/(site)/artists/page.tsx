@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import ArtistGrid from "@/components/ArtistGrid";
-import ArtistSelect from "@/components/ArtistSelect";
 import { getArtists } from "@/lib/content";
 
 // Content is edited in Supabase; refresh at most once a minute.
@@ -14,10 +13,11 @@ export const metadata: Metadata = {
 
 /**
  * Atlantic-style roster: a 6-column grid of exact square photos with the
- * artist name centred on each one, a "Select an Artist" filter bar, a
- * mailing-list block in the grid flow, and "+ Load More". No hover effect
- * and no entrance animation — Atlantic has neither (verified by browser
- * observation).
+ * artist name centred on each one, a mailing-list block in the grid flow,
+ * and "+ Load More". The "Artists" / "Legacy Artists" tabs and the
+ * "Select an Artist" dropdown live in the site header (Navbar), not on
+ * this page — Atlantic has no page heading and no separate filter row;
+ * the grid starts at once below the header.
  */
 export default async function ArtistsPage() {
   const artists = await getArtists();
@@ -26,17 +26,11 @@ export default async function ArtistsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-10 sm:pt-36">
-      <h1 className="text-5xl font-extrabold text-white sm:text-6xl">Artists</h1>
-      <div className="mt-8">
-        <ArtistSelect artists={sortedArtists} />
-      </div>
-      <div className="mt-10">
-        <ArtistGrid
-          artists={sortedArtists}
-          mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
-        />
-      </div>
+    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-20 sm:px-10 sm:pt-24">
+      <ArtistGrid
+        artists={sortedArtists}
+        mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
+      />
     </div>
   );
 }
