@@ -10,9 +10,10 @@ import { isOptimizable } from "@/lib/content";
  * rotate(-6deg) + skewX(6deg), pivoting around its right edge with a small
  * leftward shift, so the left edge swings out while the right edge stays
  * put and the card overlaps its neighbours. The name rotates with the card
- * (it sits inside the transformed element) and fades to a pale grey
- * (opacity 0.3) on the same ~800ms ease-out, so the fade and the tilt happen
- * together. The dark overlay does not change.
+ * (it sits inside the transformed element) and fades gradually to zero
+ * (opacity 0, fully invisible when settled) over ~1500ms ease-out — it
+ * starts with the tilt but finishes after the card has settled. On pointer
+ * leave it fades back in faster (~700ms). The dark overlay does not change.
  * The transform takes ~800ms and holds steady while hovered. No entrance
  * animation and no motion when not hovering.
  */
@@ -51,7 +52,7 @@ export default function ArtistCard({
         aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center"
       >
-        <span className="text-[1.5rem] font-bold leading-[1.15] text-white opacity-100 transition-opacity duration-[800ms] ease-out group-hover:opacity-30 sm:text-[1.75rem]">
+        <span className="text-[1.5rem] font-bold leading-[1.15] text-white opacity-100 transition-opacity duration-[700ms] ease-out group-hover:opacity-0 group-hover:duration-[1500ms] sm:text-[1.75rem]">
           {artist.name}
         </span>
       </div>
