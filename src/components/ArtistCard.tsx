@@ -17,6 +17,12 @@ import { isOptimizable } from "@/lib/content";
  * when the pointer leaves. The dark overlay does not change. The transform
  * takes ~800ms and holds steady while hovered. No entrance animation and
  * no motion when not hovering.
+ *
+ * Name size is 20px mobile / 22px desktop: at 28px the longest name,
+ * "Okay Boomhauer" (~228px wide), wrapped to two lines in the ~201px of
+ * text width a ~233px card leaves after its 16px side padding, and the
+ * two-line block read as oversized. At 22px it is ~180px wide and fits on
+ * one line with room to spare.
  */
 export default function ArtistCard({
   artist,
@@ -53,7 +59,7 @@ export default function ArtistCard({
         aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center"
       >
-        <span className="artist-name-shimmer text-[1.5rem] font-bold leading-[1.15] text-white sm:text-[1.75rem]">
+        <span className="artist-name-shimmer text-[1.25rem] font-bold leading-[1.15] text-white sm:text-[1.375rem]">
           {artist.name}
         </span>
       </div>
