@@ -162,7 +162,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             Melted Mindz <span className="text-[#ff5a1f]">Website admin</span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-[13px]">
-            <Link href="/" target="_blank" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+            <Link href="https://www.meltedmindzrecords.com" target="_blank" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
               View site ↗
             </Link>
             {state === "admin" && (
