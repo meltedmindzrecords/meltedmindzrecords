@@ -6,11 +6,13 @@ import { isOptimizable } from "@/lib/content";
 
 /**
  * Atlantic-style roster tile: the photo itself is the card, with the artist
- * name centred on it. On hover the whole card rotates counterclockwise and
- * enlarges slightly — a tilted, lifted card whose corners overlap its
- * neighbours — while the name fades out and the dark overlay lightens a
- * little. The effect completes in under a second and holds steady while
- * hovered. No entrance animation and no motion when not hovering.
+ * name centred on it. On hover the whole card becomes a parallelogram —
+ * rotate(-6deg) + skewX(6deg), pivoting around its right edge with a small
+ * leftward shift, so the left edge swings out while the right edge stays
+ * put and the card overlaps its neighbours. The name rotates with the card
+ * and stays fully white and opaque; the dark overlay does not change.
+ * The transform takes ~800ms and holds steady while hovered. No entrance
+ * animation and no motion when not hovering.
  */
 export default function ArtistCard({
   artist,
@@ -26,7 +28,7 @@ export default function ArtistCard({
     <Link
       href={`/artists/${artist.slug}`}
       aria-label={artist.name}
-      className="group relative block aspect-square overflow-hidden bg-black transition-transform duration-700 ease-out hover:z-10 hover:rotate-[-8deg] hover:scale-[1.06]"
+      className="relative block aspect-square origin-right overflow-hidden bg-black transition-transform duration-[800ms] ease-out hover:z-10 hover:-translate-x-[10.6%] hover:rotate-[-6deg] hover:skew-x-[6deg]"
     >
       {hasImage && (
         <Image
@@ -39,16 +41,13 @@ export default function ArtistCard({
           unoptimized={!isOptimizable(artist.image)}
         />
       )}
-      {/* Dim the photo so the centred white name stays legible; lightens on hover. */}
+      {/* Dim the photo so the centred white name stays legible. Unchanged on hover. */}
       {hasImage && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-black/40 transition-colors duration-700 group-hover:bg-black/20"
-        />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center transition-opacity duration-700 group-hover:opacity-0"
+        className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center"
       >
         <span className="text-[1.5rem] font-bold leading-[1.15] text-white sm:text-[1.75rem]">
           {artist.name}
