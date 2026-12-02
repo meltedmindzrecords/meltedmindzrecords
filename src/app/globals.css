@@ -99,6 +99,27 @@ body {
   -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.9);
 }
 
+/* Artist card name shimmer (Atlantic-style): at wide desktop widths, on
+   hover the name dims to a faint grey and a bright-white band ~3-4 letters
+   wide travels right-to-left across the text, repeating while hovered
+   (~1.5s per pass). The effect lives in the text only — there is no
+   card-wide shine. The name never disappears; it returns to solid white
+   when the pointer leaves. */
+@media (min-width: 1440px) {
+  .group:hover .artist-name-shimmer {
+    color: transparent;
+    background-image: linear-gradient(90deg, #9ca3af 0%, #9ca3af 44%, #ffffff 50%, #9ca3af 56%, #9ca3af 100%);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: artist-name-shimmer 1.5s linear infinite;
+  }
+}
+@keyframes artist-name-shimmer {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+
 /* Film grain over everything. Never catches clicks. */
 .grain {
   position: absolute;
@@ -273,6 +294,11 @@ html.js .reveal-color.is-in img {
   }
   .marquee-toggle {
     display: none !important;
+  }
+  .group:hover .artist-name-shimmer {
+    color: #fff !important;
+    background-image: none !important;
+    animation: none !important;
   }
   *,
   *::before,
