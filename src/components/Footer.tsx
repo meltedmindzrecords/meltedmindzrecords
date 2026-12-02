@@ -83,8 +83,8 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
             {doneMessage || "You’re in. New releases and label news will land in your inbox."}
           </p>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-7 w-full max-w-lg">
-            <div className="flex border border-white/50 focus-within:border-white">
+          <form onSubmit={handleSubmit} className="mt-7 w-full max-w-xl">
+            <div className="flex gap-3">
               <label htmlFor="footer-email" className="sr-only">
                 Email address
               </label>
@@ -95,22 +95,22 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full min-w-0 bg-transparent px-4 py-3.5 text-base text-white outline-none placeholder:text-white/40"
+                className="w-full min-w-0 border border-white/40 bg-white/10 px-4 py-3.5 text-base text-white outline-none placeholder:text-white/60 focus:border-white"
               />
               <button
                 type="submit"
                 disabled={state === "loading"}
-                className="caps shrink-0 bg-white px-5 py-3.5 text-[13px] text-black transition hover:bg-zinc-200 disabled:opacity-50"
+                className="caps shrink-0 bg-molten px-6 py-3.5 text-[13px] text-black transition hover:bg-white disabled:opacity-50"
               >
                 {state === "loading" ? "Joining…" : "Sign up"}
               </button>
             </div>
-            <label className="mt-4 flex items-start gap-3 text-left text-xs leading-relaxed text-white/50">
+            <label className="mt-4 flex items-start gap-3 text-left text-xs leading-relaxed text-white/70">
               <input
                 type="checkbox"
                 checked={marketingConsent}
                 onChange={(e) => setMarketingConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-white"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
               />
               <span>
                 I want Melted Mindz Records to send me marketing messages about artists,
@@ -125,8 +125,8 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </form>
         )}
 
-        {/* Follow */}
-        <div className="mt-12 flex gap-6">
+        {/* Follow + contact: one "reach us" cluster, so the email has a home. */}
+        <div className="mt-10 flex gap-6">
           {socials.map((s) => (
             <a
               key={s.label}
@@ -141,17 +141,24 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           ))}
         </div>
 
-        {/* Links */}
-        <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3">
+        {contactEmail && (
+          <a href={`mailto:${contactEmail}`} className="mt-5 text-[15px] text-white/80 hover:text-white">
+            {contactEmail}
+          </a>
+        )}
+
+        {/* Footer nav band: the menu, framed as its own zone. */}
+        <div className="mt-14 w-full border-t border-white/15" />
+        <ul className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
           {linkRow.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="caps text-[13px] text-white/75 hover:text-white">
+              <Link href={l.href} className="caps text-[13px] text-white/70 hover:text-white">
                 {l.label}
               </Link>
             </li>
           ))}
           <li>
-            <a href={toolsUrl} className="caps text-[13px] text-white/75 hover:text-white">
+            <a href={toolsUrl} className="caps text-[13px] text-white/70 hover:text-white">
               For Artists
             </a>
           </li>
@@ -160,20 +167,15 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               href={demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="caps text-[13px] text-white/75 hover:text-white"
+              className="caps text-[13px] text-white/70 hover:text-white"
             >
               Get Signed
             </a>
           </li>
         </ul>
 
-        {contactEmail && (
-          <a href={`mailto:${contactEmail}`} className="mt-6 text-sm text-white/60 hover:text-white">
-            {contactEmail}
-          </a>
-        )}
-
-        <div className="mt-14 flex w-full flex-col items-center gap-5 border-t border-white/15 pt-8">
+        {/* Legal strip */}
+        <div className="mt-12 flex w-full flex-col items-center gap-5 border-t border-white/15 pt-8">
           <Image
             src="/logo/Melted.Mindz.Records-Logo.jpg"
             alt="Melted Mindz Records"
