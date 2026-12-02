@@ -10,12 +10,13 @@ import { isOptimizable } from "@/lib/content";
  * rotate(-6deg) + skewX(6deg), pivoting around its right edge with a small
  * leftward shift, so the left edge swings out while the right edge stays
  * put and the card overlaps its neighbours. The name rotates with the card
- * (it sits inside the transformed element) and fades gradually to zero
- * (opacity 0, fully invisible when settled) over ~1500ms ease-out — it
- * starts with the tilt but finishes after the card has settled. On pointer
- * leave it fades back in faster (~700ms). The dark overlay does not change.
- * The transform takes ~800ms and holds steady while hovered. No entrance
- * animation and no motion when not hovering.
+ * (it sits inside the transformed element) and shimmers: at wide desktop
+ * widths it dims to a faint grey while a bright-white band ~3–4 letters
+ * wide travels right-to-left across the text, repeating while hovered
+ * (~1.5s per pass). The name never disappears; it returns to solid white
+ * when the pointer leaves. The dark overlay does not change. The transform
+ * takes ~800ms and holds steady while hovered. No entrance animation and
+ * no motion when not hovering.
  */
 export default function ArtistCard({
   artist,
@@ -52,7 +53,7 @@ export default function ArtistCard({
         aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center"
       >
-        <span className="text-[1.5rem] font-bold leading-[1.15] text-white opacity-100 transition-opacity duration-[700ms] ease-out group-hover:opacity-0 group-hover:duration-[1500ms] sm:text-[1.75rem]">
+        <span className="artist-name-shimmer text-[1.5rem] font-bold leading-[1.15] text-white sm:text-[1.75rem]">
           {artist.name}
         </span>
       </div>
