@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import ArtistCard from "@/components/ArtistCard";
+import { useArtistsView } from "@/components/ArtistsViewContext";
 import MailingListForm from "@/components/MailingListForm";
 import type { Artist } from "@/lib/content";
 
@@ -15,6 +16,13 @@ const MAILING_AFTER_INDEX = 2;
  * then "+ Load More" appends the next batch in place with no page reload.
  * Optionally inserts the mailing-list block after the first few artists.
  * Cards tilt and lift on hover (see ArtistCard); no entrance animation.
+ *
+ * The roster header (Navbar) holds the "Artists" / "Legacy Artists" tabs,
+ * which switch the grid in place via shared view state. Melted Mindz
+ * Records is a new label with no legacy roster, so the legacy view is an
+ * honest empty state — never invented artists. The grid also shares the
+ * roster with the header so the header's "Select an Artist" dropdown can
+ * list it, and resets to the current roster whenever the page loads.
  */
 export default function ArtistGrid({
   artists,
@@ -24,9 +32,28 @@ export default function ArtistGrid({
   /** When set, the mailing-list block is inserted after the first few artists. */
   mailingTitle?: string;
 }) {
+  const { view, setView, setArtists } = useArtistsView();
   const [visible, setVisible] = useState(BATCH_SIZE);
   const shown = artists.slice(0, visible);
   const hasMore = visible < artists.length;
+
+  // Share the roster with the header's "Select an Artist" dropdown.
+  useEffect(() => {
+    setArtists(artists);
+  }, [artists, setArtists]);
+
+  // The roster page always loads on the current artists, like Atlantic.
+  useEffect(() => {
+    setView("artists");
+  }, [setView]);
+
+  if (view === "legacy") {
+    return (
+      <div className="py-24 text-center">
+        <p className="text-xl text-white/70">No legacy artists yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div>

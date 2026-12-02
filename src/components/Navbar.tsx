@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import ArtistSelect from "@/components/ArtistSelect";
+import { useArtistsView } from "@/components/ArtistsViewContext";
 import { ARTIST_TOOLS_URL, GET_SIGNED_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 import { LinkIcon } from "@/components/Icons";
@@ -40,6 +42,14 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const open = openOn === pathname;
   const [scrolled, setScrolled] = useState(false);
 
+  // Atlantic's roster header: on the artists page the bar holds the
+  // "Artists" / "Legacy Artists" tabs (left, after the logo) and the
+  // "Select an Artist" dropdown (right), and the bar is solid black.
+  // The tabs switch the roster in place via shared view state; the
+  // dropdown only shows while the current roster is showing.
+  const isArtistsPage = pathname === "/artists";
+  const { view, setView, artists } = useArtistsView();
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -55,7 +65,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   }, [open]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const solid = scrolled || open;
+  const solid = scrolled || open || isArtistsPage;
 
   // The website editor (/admin) has its own header.
   if (pathname.startsWith("/admin")) return null;
@@ -68,36 +78,73 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
         }`}
       >
         <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:h-20 sm:px-10">
-          <Link href="/" aria-label="Melted Mindz Records home" className="flex items-center gap-3">
-            <Image
-              src="/logo/Melted.Mindz.Records-Logo.jpg"
-              alt="Melted Mindz Records"
-              width={150}
-              height={150}
-              priority
-              className="h-10 w-10 rounded-full object-cover sm:h-11 sm:w-11"
-            />
-            <span className="caps hidden text-[13px] tracking-[0.18em] sm:block">Melted Mindz Records</span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-8">
+            <Link href="/" aria-label="Melted Mindz Records home" className="flex shrink-0 items-center gap-3">
+              <Image
+                src="/logo/Melted.Mindz.Records-Logo.jpg"
+                alt="Melted Mindz Records"
+                width={150}
+                height={150}
+                priority
+                className="h-10 w-10 rounded-full object-cover sm:h-11 sm:w-11"
+              />
+              <span className="caps hidden text-[13px] tracking-[0.18em] sm:block">Melted Mindz Records</span>
+            </Link>
 
-          <div className="flex items-center gap-8">
-            <div className="hidden items-center gap-8 lg:flex">
-              {bar.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`caps text-[14px] transition hover:text-white ${
-                    isActive(l.href) ? "text-white" : "text-white/70"
+            {isArtistsPage && (
+              <div className="hidden items-center gap-6 lg:flex" role="tablist" aria-label="Roster">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === "artists"}
+                  onClick={() => setView("artists")}
+                  className={`text-[15px] transition hover:text-white ${
+                    view === "artists" ? "font-bold text-white" : "text-white/50"
                   }`}
                 >
-                  {l.label}
-                </Link>
-              ))}
-            </div>
+                  Artists
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === "legacy"}
+                  onClick={() => setView("legacy")}
+                  className={`text-[15px] transition hover:text-white ${
+                    view === "legacy" ? "font-bold text-white" : "text-white/50"
+                  }`}
+                >
+                  Legacy Artists
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-8">
+            {isArtistsPage ? (
+              view === "artists" && (
+                <div className="hidden w-[300px] lg:block xl:w-[420px] 2xl:w-[535px]">
+                  <ArtistSelect artists={artists} />
+                </div>
+              )
+            ) : (
+              <div className="hidden items-center gap-8 lg:flex">
+                {bar.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className={`caps text-[14px] transition hover:text-white ${
+                      isActive(l.href) ? "text-white" : "text-white/70"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            )}
 
             <button
               onClick={() => setOpenOn(open ? null : pathname)}
-              className="relative -mr-2 flex h-11 w-11 items-center justify-center"
+              className="relative -mr-2 flex h-11 w-11 shrink-0 items-center justify-center"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
             >
