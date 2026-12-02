@@ -14,7 +14,7 @@ const MAILING_AFTER_INDEX = 2;
  * square photos, 24px horizontal / 32px vertical gaps. Shows the first batch,
  * then "+ Load More" appends the next batch in place with no page reload.
  * Optionally inserts the mailing-list block after the first few artists.
- * No hover effect and no entrance animation — Atlantic has neither.
+ * Cards tilt and lift on hover (see ArtistCard); no entrance animation.
  */
 export default function ArtistGrid({
   artists,
