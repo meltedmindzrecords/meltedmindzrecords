@@ -11,11 +11,13 @@ const BATCH_SIZE = 12;
 const MAILING_AFTER_INDEX = 2;
 
 /**
- * Atlantic-style square-card grid: 6 columns on desktop, 2 on mobile, exact
- * square photos, 24px horizontal / 32px vertical gaps. Shows the first batch,
- * then "+ Load More" appends the next batch in place with no page reload.
- * Optionally inserts the mailing-list block after the first few artists.
- * Cards tilt and lift on hover (see ArtistCard); no entrance animation.
+ * Atlantic-style square-card grid: 6 columns of 13.75vw with 1.2875vw
+ * column gaps and 1.6667vw row gaps, centred in 88.9375vw (2 columns on
+ * phones). Shows the first batch, then "+ Load More" appends the next
+ * batch in place with no page reload. Optionally inserts the
+ * mailing-list block after the first few artists.
+ * Cards tilt and shimmer on hover (see ArtistCard and globals.css); no
+ * entrance animation.
  *
  * The roster header (Navbar) holds the "Artists" / "Legacy Artists" tabs,
  * which switch the grid in place via shared view state. Melted Mindz
@@ -56,8 +58,8 @@ export default function ArtistGrid({
   }
 
   return (
-    <div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="artist-roster">
+      <div className="artist-roster-grid">
         {shown.map((artist, i) => (
           <Fragment key={artist.slug}>
             <ArtistCard artist={artist} priority={i < 6} />

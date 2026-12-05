@@ -99,25 +99,210 @@ body {
   -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.9);
 }
 
-/* Artist card name shimmer (Atlantic-style): at wide desktop widths, on
-   hover the name dims to a faint grey and a bright-white band ~3-4 letters
-   wide travels right-to-left across the text, repeating while hovered
-   (~1.5s per pass). The effect lives in the text only — there is no
-   card-wide shine. The name never disappears; it returns to solid white
-   when the pointer leaves. */
+/* Artist card tilt (Atlantic's own code, from atlanticrecords.com): the
+   card container transitions in 0.3s and keeps 3D transforms for its
+   children; the inner content wrapper (photo + name) transitions in 1s
+   and, on hover, slants to perspective(90vw) skewX(12deg) skewY(-6deg)
+   from the bottom-right corner — no rotate, no sideways shift. Atlantic
+   unsets the tilt on phones, so it only applies at 768px and up. */
+.artist-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  transform-style: preserve-3d;
+  transition: all 0.3s;
+}
+.artist-card-tilt {
+  transition: all 1s;
+}
+@media (min-width: 768px) {
+  .group:hover .artist-card-tilt {
+    transform: perspective(90vw) skewX(12deg) skewY(-6deg);
+    transform-origin: bottom right;
+  }
+}
+
+/* Artist card name shimmer (Atlantic's own code, from atlanticrecords.com):
+   at wide desktop widths, on hover the name is nearly invisible — its
+   color is rgba(0, 0, 0, 0.1) — and a 50px-wide white band sweeps left
+   to right across it, repeating every 2s while hovered. The band is the
+   background itself: a 50px white gradient, no-repeat, clipped to the
+   text, so only the 50px under the band reads white and the rest stays
+   almost clear. The effect lives in the text only — there is no
+   card-wide shine. The name returns to solid white when the pointer
+   leaves. */
 @media (min-width: 1440px) {
   .group:hover .artist-name-shimmer {
-    color: transparent;
-    background-image: linear-gradient(90deg, #9ca3af 0%, #9ca3af 44%, #ffffff 50%, #9ca3af 56%, #9ca3af 100%);
-    background-size: 300% 100%;
+    color: rgba(0, 0, 0, 0.1);
+    background-image: linear-gradient(90deg, #ffffff, #ffffff);
+    background-size: 50px 100%;
+    background-repeat: no-repeat;
+    background-position: 0 0;
     -webkit-background-clip: text;
     background-clip: text;
-    animation: artist-name-shimmer 1.5s linear infinite;
+    animation: artist-name-shimmer 2s linear infinite;
   }
 }
 @keyframes artist-name-shimmer {
-  from { background-position: 0% 0; }
-  to { background-position: 100% 0; }
+  from { background-position: top left; }
+  to { background-position: top right; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Artists: roster grid, card geometry, detail layout (Atlantic's own  */
+/* code, from atlanticrecords.com). Fonts are mapped, not imported:    */
+/* Atlantic's Roboto Flex-bold -> our Anton (var(--font-display));     */
+/* body text -> Inter Tight. No Roboto Flex is loaded.                 */
+/* ------------------------------------------------------------------ */
+
+/* Roster grid: 6 columns of 13.75vw, 1.2875vw column gaps,
+   1.6667vw row gaps, centred in 88.9375vw. Two columns on phones. */
+.artist-roster {
+  max-width: calc(6 * 13.75vw + 5 * 1.2875vw);
+  margin: 0 auto;
+}
+.artist-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 13.75vw);
+  column-gap: 1.2875vw;
+  row-gap: 1.6666666666666667vw;
+  margin-top: 1.6666666666666667vw;
+}
+
+/* "The Full Roster" section on the detail page: same centred width as
+   the roster grid. (80px top gap carries over the previous spacing.) */
+.artist-full-roster {
+  max-width: calc(6 * 13.75vw + 5 * 1.2875vw);
+  margin: 80px auto 0;
+}
+
+/* Card name overlay: covers the whole tile, centred, dimmed
+   rgba(0, 0, 0, 0.5) behind the name. */
+.artist-name-overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Card name type: white, 1vw / 1.68vw line-height, 1px letter-spacing,
+   full width, centred (4.8vw / 6.4vw on phones). */
+.artist-name-shimmer {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 640;
+  color: #ffffff;
+  letter-spacing: 1px;
+  font-size: 1vw;
+  line-height: 1.68vw;
+}
+
+/* Artist detail: two columns on desktop — photo left, text right. */
+.artist-detail > div {
+  display: inline-block;
+  vertical-align: top;
+  position: relative;
+}
+.artistDetailLeftWrap {
+  max-width: 36%;
+  margin-left: 10%;
+  width: 100%;
+}
+.artistDetailRightWrap {
+  max-width: 40%;
+  margin-left: 4%;
+  margin-right: 10%;
+  position: relative;
+  z-index: 2;
+}
+.artist-detail-title {
+  padding-top: 6.25vw;
+  font-family: var(--font-display);
+  font-weight: 640;
+  font-size: 2vw;
+  line-height: 2.5833333333333335vw;
+  color: #fff;
+  letter-spacing: 1px;
+}
+.artistDetailSocials {
+  padding-top: 4.406666666666666vw;
+}
+.artistDetailSocials a {
+  display: inline-block;
+  margin: 0 0.45vw;
+  width: 1.26vw;
+}
+.artistDetailSocials a:hover {
+  opacity: 0.5;
+}
+/* Artist description (Atlantic's values). No MMR artist has a bio on
+   file, so this block is not rendered anywhere yet. */
+.artist-detail-desc {
+  font-size: 1.1666666666666667vw;
+  color: #fff;
+  line-height: 1.5vw;
+  padding-bottom: 1.625vw;
+  letter-spacing: 1px;
+}
+.detail img {
+  width: 100%;
+}
+/* Gap between the socials and the mailing-list block in the right
+   column. Atlantic's brief gives no value here; 1.625vw follows the
+   description's padding-bottom rhythm. */
+.artist-detail-mailing {
+  margin-top: 1.625vw;
+}
+.artist-detail-title-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .artist-roster {
+    max-width: 96vw;
+  }
+  .artist-roster-grid {
+    grid-template-columns: repeat(2, 46vw);
+    column-gap: 4vw;
+    row-gap: 5.333333333333333vw;
+  }
+  .artist-full-roster {
+    max-width: 96vw;
+  }
+  .artist-name-shimmer {
+    font-size: 4.8vw;
+    line-height: 6.4vw;
+  }
+  .artistDetailLeftWrap {
+    max-width: 85%;
+    margin: 0 auto;
+  }
+  .artistDetailRightWrap {
+    max-width: 92%;
+    margin: 12.4667vw auto 0;
+  }
+  .artist-detail-title {
+    font-size: 0;
+  }
+  .artist-detail-title-mobile {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 640;
+    font-size: 6.1vw;
+    line-height: 8.2667vw;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  /* Atlantic gives no mobile social size; 6vw keeps the icons usable
+     (~23px on a 390px phone, close to the previous 24px). */
+  .artistDetailSocials a {
+    width: 6vw;
+    margin: 0 1.5vw;
+  }
 }
 
 /* Film grain over everything. Never catches clicks. */

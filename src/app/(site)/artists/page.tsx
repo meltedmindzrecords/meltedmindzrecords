@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Atlantic-style roster: a 6-column grid of exact square photos with the
+ * Atlantic-style roster: a 6-column grid of exact square photos (13.75vw
+ * columns, 1.2875vw / 1.6667vw gaps, centred in 88.9375vw) with the
  * artist name centred on each one, a mailing-list block in the grid flow,
  * and "+ Load More". The "Artists" / "Legacy Artists" tabs and the
  * "Select an Artist" dropdown live in the site header (Navbar), not on
@@ -26,7 +27,7 @@ export default async function ArtistsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-20 sm:px-10 sm:pt-24">
+    <div className="pb-24 pt-20 sm:pt-24">
       <ArtistGrid
         artists={sortedArtists}
         mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
