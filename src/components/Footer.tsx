@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { LinkIcon } from "@/components/Icons";
+import { openCookiePreferences } from "@/lib/cookie-consent";
 import { ARTIST_TOOLS_URL, CONTACT_EMAIL, GET_SIGNED_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 
@@ -217,6 +218,17 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                 </Link>
               </li>
             ))}
+            <li>
+              {/* Re-opens the cookie preferences modal so a visitor can
+                  change their choice after deciding (see CookieConsent). */}
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="text-xs text-white/50 hover:text-white"
+              >
+                Cookie settings
+              </button>
+            </li>
           </ul>
         </div>
       </div>
