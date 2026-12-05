@@ -13,7 +13,8 @@ import type { Artist } from "@/lib/content";
  * state — and the roster itself, which the header's dropdown needs — is
  * shared here.
  *
- * Melted Mindz Records is a new label with no legacy roster, so the
+ * Artists marked "Legacy artist" in /admin (is_legacy in the artists
+ * table) show on the legacy view; until the first one is marked, the
  * legacy view is an honest empty state, never invented artists.
  */
 export type ArtistsView = "artists" | "legacy";

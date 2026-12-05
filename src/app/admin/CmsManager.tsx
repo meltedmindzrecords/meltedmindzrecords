@@ -266,6 +266,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
                       <p className="truncate text-[13px] text-white/60">{config.subtitle(r)}</p>
                       <div className="mt-1 flex flex-wrap gap-2">
                         {r.visible === false && <Badge tone="muted">Hidden</Badge>}
+                        {config.table === "artists" && r.is_legacy === true && <Badge tone="muted">Legacy</Badge>}
                         {scheduled && (
                           <Badge tone="accent">Goes live {new Date(String(r.publish_at)).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</Badge>
                         )}

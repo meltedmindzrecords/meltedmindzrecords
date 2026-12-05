@@ -64,7 +64,9 @@ export default async function ArtistProfile({ params }: Props) {
     { label: "Apple Music", href: info.appleMusicUrl },
     { label: "Spotify", href: info.spotifyUrl },
   ]);
-  const others = artists.filter((a) => a.slug !== info.slug);
+  // "The Full Roster" stays in the same group as this artist: a legacy
+  // artist's page lists the other legacy artists, not the current roster.
+  const others = artists.filter((a) => a.slug !== info.slug && a.isLegacy === info.isLegacy);
 
   return (
     <div className="artist-detail pb-24 pt-28 sm:pt-36">

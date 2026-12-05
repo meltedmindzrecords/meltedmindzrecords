@@ -41,6 +41,7 @@ create table if not exists public.artists (
   tiktok_url      text,
   sort_order      integer not null default 100,
   visible         boolean not null default true,
+  is_legacy       boolean not null default false,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );

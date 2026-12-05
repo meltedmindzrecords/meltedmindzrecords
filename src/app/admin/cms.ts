@@ -94,6 +94,12 @@ export const artistsConfig: CmsConfig = {
     // No `order` field here on purpose: the Order number is automatic for
     // artists (A–Z on save), so there is nothing to type in.
     visible,
+    {
+      key: "is_legacy",
+      label: "Legacy artist",
+      type: "bool",
+      help: "Tick to move this artist to the Legacy Artists tab. They leave the main Artists roster, the home page spotlight and “Select an Artist”, but their own artist page keeps working.",
+    },
   ],
 };
 
