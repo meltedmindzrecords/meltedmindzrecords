@@ -434,6 +434,13 @@ export default function CookiePolicyPage() {
 
 
             <p className="mt-4">
+              You can also change the cookie choices you made on this
+              website at any time using the &ldquo;Cookie settings&rdquo;
+              link in the footer of every page.
+            </p>
+
+
+            <p className="mt-4">
               Please understand that disabling certain cookies may
               impact the functionality, appearance, or performance of
               parts of the Melted Mindz Records website.
