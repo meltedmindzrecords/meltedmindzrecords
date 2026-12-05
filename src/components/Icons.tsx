@@ -8,6 +8,7 @@ import {
   FaYoutube,
   FaArrowUpRightFromSquare,
   FaFacebook,
+  FaGlobe,
 } from "react-icons/fa6";
 import { SiApplemusic } from "react-icons/si";
 
@@ -23,6 +24,7 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   // so the Amazon brand mark stands in for it.
   "Amazon Music": FaAmazon,
   Shop: FaBagShopping,
+  Website: FaGlobe,
 };
 
 export function LinkIcon({ label, className }: { label: string; className?: string }) {
