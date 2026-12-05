@@ -285,11 +285,17 @@ body {
     font-size: 4.8vw;
     line-height: 6.4vw;
   }
+  /* Both columns are inline-block on desktop (Atlantic's two-column
+     row), but auto margins do nothing on inline-block — without this
+     the photo and text hug the left edge with dead space on the right
+     instead of centring. Block lets margin: auto do its job. */
   .artistDetailLeftWrap {
+    display: block;
     max-width: 85%;
     margin: 0 auto;
   }
   .artistDetailRightWrap {
+    display: block;
     max-width: 92%;
     margin: 12.4667vw auto 0;
   }
