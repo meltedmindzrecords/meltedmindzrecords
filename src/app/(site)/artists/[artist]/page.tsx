@@ -38,11 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Atlantic-style artist page, from Atlantic's own code: two columns on
  * desktop — photo left (max-width 36%, margin-left 10%), text right
  * (max-width 40%, margins 4% left / 10% right): name, socials, then the
- * mailing list. Atlantic's template has no bio, no releases, no tour
- * dates and no player, so this page drops them too — and no MMR artist
- * has a bio on file, so no description block is rendered. On phones the
- * columns stack: a big title above the photo, text below. Below the
- * detail, "The Full Roster" excludes the current artist.
+ * mailing list, unboxed like Atlantic's. Atlantic's template has no bio,
+ * no releases, no tour dates and no player, so this page drops them too —
+ * and no MMR artist has a bio on file, so no description block is
+ * rendered. On phones the columns stack: a big title above the photo,
+ * text below. Below the detail, the roster grid follows with no heading
+ * (Atlantic has none) and excludes the current artist.
  */
 export default async function ArtistProfile({ params }: Props) {
   const { artist } = await params;
@@ -55,14 +56,20 @@ export default async function ArtistProfile({ params }: Props) {
     notFound();
   }
 
-  // Profile links in Atlantic's order (socials first, then streaming).
-  // Only links the artist actually has are shown.
+  // Profile links in Atlantic's order: shopping bag first (only when the
+  // artist has a shop), then TikTok, Facebook, X, Instagram, Apple Music,
+  // Amazon Music, Spotify, YouTube. Only links the artist actually has
+  // are shown — no shop URL means no bag, and no link is ever invented.
   const links = present([
+    { label: "Shop", href: info.shopUrl },
     { label: "TikTok", href: info.tiktokUrl },
+    { label: "Facebook", href: info.facebookUrl },
+    { label: "X", href: info.xUrl },
     { label: "Instagram", href: info.instagramUrl },
-    { label: "YouTube", href: info.youtubeUrl },
     { label: "Apple Music", href: info.appleMusicUrl },
+    { label: "Amazon Music", href: info.amazonMusicUrl },
     { label: "Spotify", href: info.spotifyUrl },
+    { label: "YouTube", href: info.youtubeUrl },
   ]);
   // "The Full Roster" stays in the same group as this artist: a legacy
   // artist's page lists the other legacy artists, not the current roster.
@@ -97,27 +104,32 @@ export default async function ArtistProfile({ params }: Props) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${info.name} on ${label}`}
-                title={label}
+                aria-label={
+                  label === "Shop" ? `${info.name}'s shop` : `${info.name} on ${label}`
+                }
+                title={label === "Shop" ? "Shop" : label}
               >
                 <LinkIcon label={label} className="block h-auto w-full" />
               </a>
             ))}
           </div>
         )}
-        {/* Artist mailing list */}
+        {/* Artist mailing list — Atlantic's unboxed layout, with the
+            consent text auto-filled with this artist's name. */}
         <div className="artist-detail-mailing">
-          <MailingListForm title={`Join ${info.name}'s Mailing List`} />
+          <MailingListForm
+            title={`Join ${info.name}'s Mailing List`}
+            variant="plain"
+            consentArtistName={info.name}
+          />
         </div>
       </div>
 
-      {/* The Full Roster */}
+      {/* The roster grid follows the hero directly — Atlantic has no
+          heading above it on the detail page. */}
       {others.length > 0 && (
         <section className="artist-full-roster">
-          <h2 className="text-4xl font-extrabold text-white sm:text-5xl">The Full Roster</h2>
-          <div className="mt-8">
-            <ArtistGrid artists={others} />
-          </div>
+          <ArtistGrid artists={others} />
         </section>
       )}
     </div>

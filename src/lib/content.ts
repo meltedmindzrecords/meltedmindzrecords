@@ -24,6 +24,11 @@ export type Artist = {
   youtubeUrl: string | null;
   instagramUrl: string | null;
   tiktokUrl: string | null;
+  /** The artist's shop. When set, a shopping-bag icon leads the social row. */
+  shopUrl: string | null;
+  facebookUrl: string | null;
+  xUrl: string | null;
+  amazonMusicUrl: string | null;
   /** True when the artist has moved to the Legacy Artists roster. */
   isLegacy: boolean;
   /** Old page addresses that now redirect to this artist. */
@@ -74,6 +79,10 @@ const noLinks = {
   youtubeUrl: null,
   instagramUrl: null,
   tiktokUrl: null,
+  shopUrl: null,
+  facebookUrl: null,
+  xUrl: null,
+  amazonMusicUrl: null,
 };
 
 export const fallbackArtists: Artist[] = [
@@ -88,6 +97,10 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@theofficiallilrappy",
     instagramUrl: "https://www.instagram.com/lil_rappy_official/",
     tiktokUrl: "https://www.tiktok.com/@lilrappy",
+    shopUrl: null,
+    facebookUrl: null,
+    xUrl: null,
+    amazonMusicUrl: null,
     isLegacy: false,
   },
   {
@@ -110,6 +123,10 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@okayboomhauer",
     instagramUrl: "https://www.instagram.com/okayboomhauer/",
     tiktokUrl: "https://www.tiktok.com/@okayboomhauer",
+    shopUrl: null,
+    facebookUrl: null,
+    xUrl: null,
+    amazonMusicUrl: null,
     isLegacy: false,
   },
   {
@@ -123,6 +140,10 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@everstatic-official",
     instagramUrl: "https://www.instagram.com/everstatic.official/",
     tiktokUrl: "https://www.tiktok.com/@everstatic.official",
+    shopUrl: null,
+    facebookUrl: null,
+    xUrl: null,
+    amazonMusicUrl: null,
     isLegacy: false,
   },
 ];
@@ -261,6 +282,12 @@ export async function getArtists(): Promise<Artist[]> {
         youtubeUrl: opt(r.youtube_url),
         instagramUrl: opt(r.instagram_url),
         tiktokUrl: opt(r.tiktok_url),
+        // Null when the column is absent (before the detail-page migration
+        // runs), so the site never breaks on the old schema.
+        shopUrl: opt(r.shop_url),
+        facebookUrl: opt(r.facebook_url),
+        xUrl: opt(r.x_url),
+        amazonMusicUrl: opt(r.amazon_music_url),
         // False when the column is absent (before the is_legacy migration
         // runs), so the site never breaks on the old schema.
         isLegacy: r.is_legacy === true,
