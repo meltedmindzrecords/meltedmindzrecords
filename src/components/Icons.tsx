@@ -1,4 +1,6 @@
 import {
+  FaAmazon,
+  FaBagShopping,
   FaInstagram,
   FaSpotify,
   FaTiktok,
@@ -17,6 +19,10 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   TikTok: FaTiktok,
   X: FaXTwitter,
   Facebook: FaFacebook,
+  // No dedicated Amazon Music glyph in the installed react-icons version,
+  // so the Amazon brand mark stands in for it.
+  "Amazon Music": FaAmazon,
+  Shop: FaBagShopping,
 };
 
 export function LinkIcon({ label, className }: { label: string; className?: string }) {
