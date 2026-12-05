@@ -64,7 +64,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         return;
       }
       setState("checking");
-      const { data, error } = await supabase!.rpc("portal_is_admin");
+      const { data, error } = await supabase!.rpc("site_is_admin");
       if (cancelled) return;
       setState(!error && data === true ? "admin" : "not-admin");
     }
@@ -113,7 +113,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           const { data } = await supabase!.auth.getSession();
           setSession(data.session);
           setState("checking");
-          const { data: ok } = await supabase!.rpc("portal_is_admin");
+          const { data: ok } = await supabase!.rpc("site_is_admin");
           setState(ok === true ? "admin" : "not-admin");
         }}
       />
@@ -268,7 +268,7 @@ function SignIn({ supabase }: { supabase: SupabaseClient }) {
       setMessage(
         /rate|limit|seconds/i.test(error.message)
           ? "Too many emails were sent in the last hour. Wait a bit and try again."
-          : "We couldn't send a link to that address. Use the email you use for the artist portal."
+          : "We couldn't send a link to that address. Use your label admin email."
       );
     } else {
       setStatus("sent");
@@ -281,7 +281,7 @@ function SignIn({ supabase }: { supabase: SupabaseClient }) {
     link: "Email me a sign-in link",
   };
   const intros = {
-    password: "Label admins only. Use the email you use for the artist portal.",
+    password: "Label admins only. This sign-in is separate from the artist portal.",
     reset: "We'll email you one link to choose a password. After that you just sign in with email and password.",
     link: "We'll email you a one-time link that signs you straight in.",
   };
