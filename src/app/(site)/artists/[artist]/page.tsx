@@ -35,11 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Atlantic-style artist page: huge left-aligned name, one large square
- * photo, a row of small outline icons, the artist's mailing list, then
- * "The Full Roster". Atlantic's template has no bio, no releases, no tour
- * dates and no player, so this page drops them too. No hover effect and no
- * animation — Atlantic has none.
+ * Atlantic-style artist page, from Atlantic's own code: two columns on
+ * desktop — photo left (max-width 36%, margin-left 10%), text right
+ * (max-width 40%, margins 4% left / 10% right): name, socials, then the
+ * mailing list. Atlantic's template has no bio, no releases, no tour
+ * dates and no player, so this page drops them too — and no MMR artist
+ * has a bio on file, so no description block is rendered. On phones the
+ * columns stack: a big title above the photo, text below. Below the
+ * detail, "The Full Roster" excludes the current artist.
  */
 export default async function ArtistProfile({ params }: Props) {
   const { artist } = await params;
@@ -64,25 +67,28 @@ export default async function ArtistProfile({ params }: Props) {
   const others = artists.filter((a) => a.slug !== info.slug);
 
   return (
-    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-10 sm:pt-36">
-      {/* Name + photo + links: a single centred column. */}
-      <div className="mx-auto max-w-[720px]">
-        <h1 className="display break-words text-[3.5rem] leading-[0.95] text-white sm:text-[4.5rem]">
-          {info.name}
-        </h1>
-        <div className="relative mt-8 aspect-square w-full overflow-hidden bg-zinc-900">
+    <div className="artist-detail pb-24 pt-28 sm:pt-36">
+      {/* Photo column. The big title above the photo shows on phones only;
+          on desktop the title lives in the right column. */}
+      <div className="artistDetailLeftWrap">
+        <h1 className="artist-detail-title-mobile">{info.name}</h1>
+        <div className="detail relative aspect-square w-full overflow-hidden bg-zinc-900">
           <Image
             src={info.image}
             alt={info.name}
             fill
-            priority
-            sizes="(max-width: 768px) 100vw, 720px"
+            preload
+            sizes="(max-width: 767px) 85vw, 36vw"
             className="object-cover object-[50%_25%]"
             unoptimized={!isOptimizable(info.image)}
           />
         </div>
+      </div>
+      {/* Text column: name, socials, mailing list. */}
+      <div className="artistDetailRightWrap">
+        <h1 className="artist-detail-title">{info.name}</h1>
         {links.length > 0 && (
-          <div className="mt-6 flex items-center gap-5">
+          <div className="artistDetailSocials">
             {links.map(({ label, href }) => (
               <a
                 key={label}
@@ -91,23 +97,21 @@ export default async function ArtistProfile({ params }: Props) {
                 rel="noopener noreferrer"
                 aria-label={`${info.name} on ${label}`}
                 title={label}
-                className="text-2xl text-white/80"
               >
-                <LinkIcon label={label} />
+                <LinkIcon label={label} className="block h-auto w-full" />
               </a>
             ))}
           </div>
         )}
-      </div>
-
-      {/* Artist mailing list */}
-      <div className="mt-16">
-        <MailingListForm title={`Join ${info.name}'s Mailing List`} />
+        {/* Artist mailing list */}
+        <div className="artist-detail-mailing">
+          <MailingListForm title={`Join ${info.name}'s Mailing List`} />
+        </div>
       </div>
 
       {/* The Full Roster */}
       {others.length > 0 && (
-        <section className="mt-20">
+        <section className="artist-full-roster">
           <h2 className="text-4xl font-extrabold text-white sm:text-5xl">The Full Roster</h2>
           <div className="mt-8">
             <ArtistGrid artists={others} />

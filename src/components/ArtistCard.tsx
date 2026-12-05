@@ -5,24 +5,21 @@ import type { Artist } from "@/lib/content";
 import { isOptimizable } from "@/lib/content";
 
 /**
- * Atlantic-style roster tile: the photo itself is the card, with the artist
- * name centred on it. On hover the whole card becomes a parallelogram —
- * rotate(-6deg) + skewX(6deg), pivoting around its right edge with a small
- * leftward shift, so the left edge swings out while the right edge stays
- * put and the card overlaps its neighbours. The name rotates with the card
- * (it sits inside the transformed element) and shimmers: at wide desktop
- * widths it dims to a faint grey while a bright-white band ~3–4 letters
- * wide travels right-to-left across the text, repeating while hovered
- * (~1.5s per pass). The name never disappears; it returns to solid white
- * when the pointer leaves. The dark overlay does not change. The transform
- * takes ~800ms and holds steady while hovered. No entrance animation and
- * no motion when not hovering.
- *
- * Name size is 20px mobile / 22px desktop: at 28px the longest name,
- * "Okay Boomhauer" (~228px wide), wrapped to two lines in the ~201px of
- * text width a ~233px card leaves after its 16px side padding, and the
- * two-line block read as oversized. At 22px it is ~180px wide and fits on
- * one line with room to spare.
+ * Atlantic-style roster tile: the photo itself is the card. On hover the
+ * inner content wrapper (photo + name) slants to perspective(90vw)
+ * skewX(12deg) skewY(-6deg) from the bottom-right corner, over a 1s
+ * transition (the card container itself transitions in 0.3s) — no
+ * rotate, no sideways shift — so the card becomes a parallelogram
+ * overlapping its neighbours. The tilt is off below 768px. The name
+ * overlay covers the whole tile, centred, dimmed rgba(0, 0, 0, 0.5)
+ * behind the name; the name itself is white, 1vw / 1.68vw line-height,
+ * 1px letter-spacing, full width, centred (4.8vw / 6.4vw on phones).
+ * The name slants with the card (it sits inside the transformed
+ * element) and shimmers: at wide desktop widths, on hover the name is
+ * nearly invisible (color rgba(0, 0, 0, 0.1)) while a 50px-wide white
+ * band sweeps left-to-right across the text, repeating every 2s while
+ * hovered. The name returns to solid white when the pointer leaves.
+ * No entrance animation and no motion when not hovering.
  */
 export default function ArtistCard({
   artist,
@@ -38,30 +35,32 @@ export default function ArtistCard({
     <Link
       href={`/artists/${artist.slug}`}
       aria-label={artist.name}
-      className="group relative block aspect-square origin-right overflow-hidden bg-black transition-transform duration-[800ms] ease-out hover:z-10 hover:-translate-x-[10.6%] hover:rotate-[-6deg] hover:skew-x-[6deg]"
+      className="group artist-card relative block aspect-square bg-black hover:z-10"
     >
-      {hasImage && (
-        <Image
-          src={artist.image}
-          alt=""
-          fill
-          priority={priority}
-          sizes={sizes}
-          className="object-cover object-[50%_25%]"
-          unoptimized={!isOptimizable(artist.image)}
-        />
-      )}
-      {/* Dim the photo so the centred white name stays legible. Unchanged on hover. */}
-      {hasImage && (
-        <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
-      )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center p-4 pt-6 text-center"
-      >
-        <span className="artist-name-shimmer text-[1.25rem] font-bold leading-[1.15] text-white sm:text-[1.375rem]">
-          {artist.name}
-        </span>
+      {/* Inner content wrapper: this is the element that slants on hover
+          (Atlantic's .views-field.views-field-nothing). It is already
+          positioned (absolute), so Atlantic's hover `position: relative`
+          needs no separate rule here. */}
+      <div className="artist-card-tilt absolute inset-0">
+        {hasImage && (
+          <Image
+            src={artist.image}
+            alt=""
+            fill
+            priority={priority}
+            sizes={sizes}
+            className="object-cover object-[50%_25%]"
+            unoptimized={!isOptimizable(artist.image)}
+          />
+        )}
+        {/* Name overlay: covers the whole tile and dims it rgba(0, 0, 0, 0.5)
+            behind the centred name. Unchanged on hover. */}
+        <div
+          aria-hidden="true"
+          className="artist-name-overlay flex items-center justify-center p-4 text-center"
+        >
+          <span className="artist-name-shimmer">{artist.name}</span>
+        </div>
       </div>
     </Link>
   );
