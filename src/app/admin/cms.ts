@@ -85,6 +85,15 @@ export const artistsConfig: CmsConfig = {
     { key: "youtube_url", label: "YouTube link", type: "url" },
     { key: "instagram_url", label: "Instagram link", type: "url" },
     { key: "tiktok_url", label: "TikTok link", type: "url" },
+    { key: "facebook_url", label: "Facebook link", type: "url" },
+    { key: "x_url", label: "X link", type: "url" },
+    { key: "amazon_music_url", label: "Amazon Music link", type: "url" },
+    {
+      key: "shop_url",
+      label: "Shop link",
+      type: "url",
+      help: "The artist's shop. When set, a shopping-bag icon appears first in the social icons on their page; with no shop link there is no bag.",
+    },
     {
       key: "slug",
       label: "Page address",
