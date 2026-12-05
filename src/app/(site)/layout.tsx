@@ -1,15 +1,21 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
+import CookieConsent from "@/components/CookieConsent";
 import { ArtistsViewProvider } from "@/components/ArtistsViewContext";
 import { getSettings } from "@/lib/settings";
 import { chromeFrom } from "@/lib/settingsSchema";
 
-// Public-site chrome: menu bar, footer, cookie banner script, scroll-reveal
-// and grain. Only pages inside the (site) route group get this layout — the
-// admin portal (and API routes) render under the minimal root layout, so the
-// public menu, logo, footer and cookie pop-up never appear on the admin,
-// whatever hostname serves it.
+// Public-site chrome: menu bar, footer, the site's own cookie consent
+// (banner + preferences), scroll-reveal and grain. Only pages inside the
+// (site) route group get this layout — the admin portal (and API routes)
+// render under the minimal root layout, so the public menu, logo, footer
+// and cookie banner never appear on the admin, whatever hostname serves it.
+//
+// CookieYes is gone: Theodore removed it on the CookieYes side, and this
+// layout no longer loads its script — the custom consent system in
+// lib/cookie-consent.ts + components/CookieConsent.tsx is the site's only
+// consent banner. Do not add a third-party consent script back here.
 //
 // The artists roster header (Navbar) and the artists page share the roster
 // view state — the "Artists" / "Legacy Artists" tabs in the header switch
@@ -23,11 +29,6 @@ export default async function SiteLayout({
   const chrome = chromeFrom(await getSettings());
   return (
     <>
-      <script
-        id="cookieyes"
-        type="text/javascript"
-        src="https://cdn-cookieyes.com/client_data/3dac0f597e71b5f38db3e5b32dac4dee/script.js"
-      />
       <ArtistsViewProvider>
         <Navbar chrome={chrome} />
 
@@ -35,6 +36,8 @@ export default async function SiteLayout({
       </ArtistsViewProvider>
 
       <Footer chrome={chrome} />
+
+      <CookieConsent />
 
       <RevealObserver />
       <div className="grain" aria-hidden="true" />
