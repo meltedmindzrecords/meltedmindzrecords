@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { PUBLIC_SITE_URL } from "@/lib/site";
 import { SETTINGS_DEFAULTS, type SettingKey } from "@/lib/settingsSchema";
 
 import { useAdmin } from "../AdminShell";
@@ -18,7 +19,7 @@ const groups: Group[] = [
     id: "hero",
     title: "Home page: top section",
     intro: "Leave the text boxes empty to show the featured release (its title, artist and date). Pick which release is featured under Homepage.",
-    view: "/",
+    view: PUBLIC_SITE_URL,
     fields: [
       { key: "hero_eyebrow", label: "Small line above the headline", type: "text", placeholder: "Empty = “Out now · Single · date”", full: true },
       { key: "hero_headline", label: "Headline", type: "text", placeholder: "Empty = the featured release’s title", full: true },
@@ -30,7 +31,7 @@ const groups: Group[] = [
   {
     id: "label",
     title: "Home page: “The label” section",
-    view: "/",
+    view: PUBLIC_SITE_URL,
     fields: [
       { key: "label_eyebrow", label: "Small heading", type: "text" },
       { key: "label_text", label: "Big text", type: "textarea" },
@@ -40,7 +41,7 @@ const groups: Group[] = [
   {
     id: "about",
     title: "About page",
-    view: "/about",
+    view: `${PUBLIC_SITE_URL}/about`,
     fields: [
       { key: "about_intro", label: "Intro", type: "textarea" },
       { key: "about_photo", label: "Photo (optional)", type: "image", full: true, help: "Shows under the intro. Leave empty for no photo." },
@@ -58,7 +59,7 @@ const groups: Group[] = [
     id: "contact",
     title: "Contact info",
     intro: "The email also shows in the footer and on the About page. Phone and address show on the Contact page only when filled in.",
-    view: "/contact",
+    view: `${PUBLIC_SITE_URL}/contact`,
     fields: [
       { key: "contact_email", label: "Email", type: "text" },
       { key: "contact_phone", label: "Phone (optional)", type: "text" },
@@ -72,7 +73,7 @@ const groups: Group[] = [
     id: "links",
     title: "Social and label links",
     intro: "Used in the menu, the footer and the Contact page. Clear a box to hide that icon. Spotify and Facebook appear once you add them.",
-    view: "/contact",
+    view: `${PUBLIC_SITE_URL}/contact`,
     fields: [
       { key: "social_instagram", label: "Instagram", type: "url" },
       { key: "social_tiktok", label: "TikTok", type: "url" },
@@ -87,14 +88,14 @@ const groups: Group[] = [
   {
     id: "footer",
     title: "Footer",
-    view: "/",
+    view: PUBLIC_SITE_URL,
     fields: [{ key: "footer_text", label: "Bottom line (after “© year”)", type: "text", full: true }],
   },
   {
     id: "careers",
     title: "Careers and Internships pages",
     intro: "Job openings and internship programs themselves are under Careers and Internships in the menu.",
-    view: "/careers",
+    view: `${PUBLIC_SITE_URL}/careers`,
     fields: [
       { key: "careers_intro", label: "Careers intro", type: "textarea" },
       { key: "internships_intro", label: "Internships intro", type: "textarea" },
@@ -107,7 +108,7 @@ const groups: Group[] = [
     id: "seo",
     title: "Search and sharing",
     intro: "How the site appears in Google and when a link is shared in a text or post.",
-    view: "/",
+    view: PUBLIC_SITE_URL,
     fields: [
       { key: "seo_title", label: "Site title", type: "text", full: true },
       { key: "seo_description", label: "Description", type: "textarea" },
