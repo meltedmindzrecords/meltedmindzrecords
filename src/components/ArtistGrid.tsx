@@ -21,26 +21,32 @@ const BATCH_SIZE = 12;
  * animation.
  *
  * The roster header (Navbar) holds the "Artists" / "Legacy Artists" tabs,
- * which switch the grid in place via shared view state. Melted Mindz
- * Records is a new label with no legacy roster, so the legacy view is an
- * honest empty state — never invented artists. The grid also shares the
- * roster with the header so the header's "Select an Artist" dropdown can
- * list it, and resets to the current roster whenever the page loads.
+ * which switch the grid in place via shared view state. Artists marked
+ * "Legacy artist" in /admin (is_legacy in the artists table) show on the
+ * legacy tab; everyone else shows on the main roster. Until the first
+ * artist is marked legacy, the legacy view is an honest empty state —
+ * never invented artists. The grid also shares the current roster with
+ * the header so the header's "Select an Artist" dropdown can list it,
+ * and resets to the current roster whenever the page loads.
  */
 export default function ArtistGrid({
   artists,
+  legacyArtists = [],
   mailingTitle,
 }: {
   artists: Artist[];
+  /** Artists marked legacy in /admin; shown on the "Legacy Artists" tab. */
+  legacyArtists?: Artist[];
   /** When set, the mailing-list block is rendered below the roster. */
   mailingTitle?: string;
 }) {
   const { view, setView, setArtists } = useArtistsView();
   const [visible, setVisible] = useState(BATCH_SIZE);
-  const shown = artists.slice(0, visible);
-  const hasMore = visible < artists.length;
+  const active = view === "legacy" ? legacyArtists : artists;
+  const shown = active.slice(0, visible);
+  const hasMore = visible < active.length;
 
-  // Share the roster with the header's "Select an Artist" dropdown.
+  // Share the current roster with the header's "Select an Artist" dropdown.
   useEffect(() => {
     setArtists(artists);
   }, [artists, setArtists]);
@@ -50,7 +56,12 @@ export default function ArtistGrid({
     setView("artists");
   }, [setView]);
 
-  if (view === "legacy") {
+  // Switching tabs starts back at the first batch.
+  useEffect(() => {
+    setVisible(BATCH_SIZE);
+  }, [view]);
+
+  if (view === "legacy" && legacyArtists.length === 0) {
     return (
       <div className="py-24 text-center">
         <p className="text-xl text-white/70">No legacy artists yet.</p>

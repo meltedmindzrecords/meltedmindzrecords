@@ -24,6 +24,8 @@ export type Artist = {
   youtubeUrl: string | null;
   instagramUrl: string | null;
   tiktokUrl: string | null;
+  /** True when the artist has moved to the Legacy Artists roster. */
+  isLegacy: boolean;
   /** Old page addresses that now redirect to this artist. */
   previousSlugs?: string[];
 };
@@ -86,6 +88,7 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@theofficiallilrappy",
     instagramUrl: "https://www.instagram.com/lil_rappy_official/",
     tiktokUrl: "https://www.tiktok.com/@lilrappy",
+    isLegacy: false,
   },
   {
     slug: "rachel-ann",
@@ -94,6 +97,7 @@ export const fallbackArtists: Artist[] = [
     image: "/artists/rachel-ann.jpg",
     bio: "Rachel Ann brings powerful emotion, alternative influences, and a distinctive sound to the Melted Mindz roster.",
     ...noLinks,
+    isLegacy: false,
   },
   {
     slug: "okay-boomhauer",
@@ -106,6 +110,7 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@okayboomhauer",
     instagramUrl: "https://www.instagram.com/okayboomhauer/",
     tiktokUrl: "https://www.tiktok.com/@okayboomhauer",
+    isLegacy: false,
   },
   {
     slug: "everstatic",
@@ -118,6 +123,7 @@ export const fallbackArtists: Artist[] = [
     youtubeUrl: "https://www.youtube.com/@everstatic-official",
     instagramUrl: "https://www.instagram.com/everstatic.official/",
     tiktokUrl: "https://www.tiktok.com/@everstatic.official",
+    isLegacy: false,
   },
 ];
 
@@ -255,6 +261,9 @@ export async function getArtists(): Promise<Artist[]> {
         youtubeUrl: opt(r.youtube_url),
         instagramUrl: opt(r.instagram_url),
         tiktokUrl: opt(r.tiktok_url),
+        // False when the column is absent (before the is_legacy migration
+        // runs), so the site never breaks on the old schema.
+        isLegacy: r.is_legacy === true,
         previousSlugs: Array.isArray(r.previous_slugs)
           ? (r.previous_slugs as unknown[]).filter((s): s is string => typeof s === "string" && s !== "")
           : [],

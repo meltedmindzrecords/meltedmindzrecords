@@ -26,10 +26,14 @@ export default async function ArtistsPage() {
     a.name.trim().localeCompare(b.name.trim(), "en", { sensitivity: "base", numeric: true }),
   );
 
+  const currentArtists = sortedArtists.filter((a) => !a.isLegacy);
+  const legacyArtists = sortedArtists.filter((a) => a.isLegacy);
+
   return (
     <div className="pb-24 pt-20 sm:pt-24">
       <ArtistGrid
-        artists={sortedArtists}
+        artists={currentArtists}
+        legacyArtists={legacyArtists}
         mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
       />
     </div>

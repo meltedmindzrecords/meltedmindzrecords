@@ -52,9 +52,12 @@ export default async function Home() {
   const nextArtist = next ? artistFor(next, artists) : null;
 
   // Spotlight: the artist picked in /admin/homepage, else the artist behind the
-  // featured release, else the first artist in the CMS order.
-  const picked = s.spotlight_artist !== "auto" ? artists.find((a) => a.slug === s.spotlight_artist) : undefined;
-  const spot = picked ?? featuredArtist ?? artists[0] ?? null;
+  // featured release, else the first artist in the CMS order. Legacy
+  // artists never take the spotlight — the pool is the current roster only.
+  const currentArtists = artists.filter((a) => !a.isLegacy);
+  const picked = s.spotlight_artist !== "auto" ? currentArtists.find((a) => a.slug === s.spotlight_artist) : undefined;
+  const spotFeaturedArtist = featured ? artistFor(featured, currentArtists) : null;
+  const spot = picked ?? spotFeaturedArtist ?? currentArtists[0] ?? null;
   const spotReleases = spot ? releasesFor(spot, releases) : [];
   const spotLinks = spot
     ? [
