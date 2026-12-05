@@ -104,7 +104,9 @@ body {
    children; the inner content wrapper (photo + name) transitions in 1s
    and, on hover, slants to perspective(90vw) skewX(12deg) skewY(-6deg)
    from the bottom-right corner — no rotate, no sideways shift. Atlantic
-   unsets the tilt on phones, so it only applies at 768px and up. */
+   unsets the tilt at small widths (their query is max-width:1023px in
+   landscape / max-width:1024px in portrait), so it only applies above
+   1024px. */
 .artist-card {
   box-sizing: border-box;
   width: 100%;
@@ -116,7 +118,7 @@ body {
 .artist-card-tilt {
   transition: all 1s;
 }
-@media (min-width: 768px) {
+@media (min-width: 1025px) {
   .group:hover .artist-card-tilt {
     transform: perspective(90vw) skewX(12deg) skewY(-6deg);
     transform-origin: bottom right;
@@ -124,7 +126,7 @@ body {
 }
 
 /* Artist card name shimmer (Atlantic's own code, from atlanticrecords.com):
-   at wide desktop widths, on hover the name is nearly invisible — its
+   above 1024px, on hover the name is nearly invisible — its
    color is rgba(0, 0, 0, 0.1) — and a 50px-wide white band sweeps left
    to right across it, repeating every 2s while hovered. The band is the
    background itself: a 50px white gradient, no-repeat, clipped to the
@@ -132,7 +134,7 @@ body {
    almost clear. The effect lives in the text only — there is no
    card-wide shine. The name returns to solid white when the pointer
    leaves. */
-@media (min-width: 1440px) {
+@media (min-width: 1025px) {
   .group:hover .artist-name-shimmer {
     color: rgba(0, 0, 0, 0.1);
     background-image: linear-gradient(90deg, #ffffff, #ffffff);
@@ -157,7 +159,7 @@ body {
 /* ------------------------------------------------------------------ */
 
 /* Roster grid: 6 columns of 13.75vw, 1.2875vw column gaps,
-   1.6667vw row gaps, centred in 88.9375vw. Two columns on phones. */
+   1.6667vw row gaps, centred in 88.9375vw. Two columns below 1024px. */
 .artist-roster {
   max-width: calc(6 * 13.75vw + 5 * 1.2875vw);
   margin: 0 auto;
@@ -190,7 +192,7 @@ body {
 }
 
 /* Card name type: white, 1vw / 1.68vw line-height, 1px letter-spacing,
-   full width, centred (4.8vw / 6.4vw on phones). */
+   full width, centred (4.8vw / 6.4vw below 1024px). */
 .artist-name-shimmer {
   width: 100%;
   font-family: var(--font-display);
@@ -261,7 +263,11 @@ body {
   display: none;
 }
 
-@media (max-width: 767px) {
+/* Below 1024px (Atlantic's small-screen breakpoint: their 2-column
+   grid, big names and stacked detail all live in the max-width:1023px
+   landscape / max-width:1024px portrait query — the same query that
+   switches the tilt and shimmer off). */
+@media (max-width: 1024px) {
   .artist-roster {
     max-width: 96vw;
   }
