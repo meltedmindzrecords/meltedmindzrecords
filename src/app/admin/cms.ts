@@ -1,3 +1,5 @@
+import { PUBLIC_SITE_URL } from "@/lib/site";
+
 export type FieldType =
   | "text" | "textarea" | "url" | "image" | "video" | "date" | "time" | "datetime" | "bool" | "number" | "select" | "artist";
 
@@ -67,7 +69,9 @@ export const artistsConfig: CmsConfig = {
   singular: "artist",
   plural: "Artists",
   intro: "The roster on the Artists page, the spotlight on the home page and each artist's own page.",
-  viewUrl: (r) => `/artists/${String(r.slug ?? "")}`,
+  // Absolute public-site URL: a relative path would resolve on the admin
+  // subdomain (admin.meltedmindzrecords.com) instead of the public site.
+  viewUrl: (r) => `${PUBLIC_SITE_URL}/artists/${String(r.slug ?? "")}`,
   titleKey: "name",
   subtitle: (r) => String(r.genre ?? ""),
   imageKey: "image_url",
@@ -98,7 +102,7 @@ export const releasesConfig: CmsConfig = {
   singular: "release",
   plural: "Releases",
   intro: "Music on the Releases page and the home page. The newest one is featured on the home page unless you pick another under Homepage.",
-  viewUrl: () => "/releases",
+  viewUrl: () => `${PUBLIC_SITE_URL}/releases`,
   orderNote: "The Releases page lists newest first. To use this order instead, choose “My order” under Homepage.",
   titleKey: "title",
   subtitle: (r) => [r.artist, r.type, r.release_date].filter(Boolean).join(" · "),
@@ -132,7 +136,7 @@ export const newsConfig: CmsConfig = {
   singular: "news post",
   plural: "News",
   intro: "Press releases and announcements on the News page. The first one shows largest.",
-  viewUrl: () => "/news",
+  viewUrl: () => `${PUBLIC_SITE_URL}/news`,
   titleKey: "title",
   subtitle: (r) => [r.category, r.published_on].filter(Boolean).join(" · "),
   imageKey: "image_url",
@@ -155,7 +159,7 @@ export const teamConfig: CmsConfig = {
   singular: "team member",
   plural: "Team",
   intro: "The people on the About page.",
-  viewUrl: () => "/about",
+  viewUrl: () => `${PUBLIC_SITE_URL}/about`,
   titleKey: "name",
   subtitle: (r) => String(r.title ?? ""),
   imageKey: "image_url",
@@ -187,7 +191,7 @@ export const careersConfig: CmsConfig = {
   intro: "Open jobs on the Careers page. While there are none, the page shows “No Current Open Positions” (its text is under Settings → Careers).",
   titleKey: "title",
   subtitle: (r) => String(r.details ?? ""),
-  viewUrl: () => "/careers",
+  viewUrl: () => `${PUBLIC_SITE_URL}/careers`,
   fields: listingFields("opening"),
 };
 
@@ -200,7 +204,7 @@ export const internshipsConfig: CmsConfig = {
   intro: "The programs on the Internships page.",
   titleKey: "title",
   subtitle: (r) => String(r.details ?? ""),
-  viewUrl: () => "/internships",
+  viewUrl: () => `${PUBLIC_SITE_URL}/internships`,
   fields: listingFields("program"),
 };
 

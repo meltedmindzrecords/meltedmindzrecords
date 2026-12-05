@@ -9,4 +9,10 @@ export const labelSocials = [
 
 export const GET_SIGNED_URL = "https://meltedmindzrecords.zite.so";
 export const ARTIST_TOOLS_URL = "https://artisttools.meltedmindzrecords.com";
+/**
+ * The public website. The admin portal lives on admin.meltedmindzrecords.com,
+ * so any admin link that should open the public site must be absolute
+ * against this — a relative path would resolve on the admin subdomain.
+ */
+export const PUBLIC_SITE_URL = "https://www.meltedmindzrecords.com";
 export const CONTACT_EMAIL = "info@meltedmindzrecords.com";

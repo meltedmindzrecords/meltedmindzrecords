@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { PUBLIC_SITE_URL } from "@/lib/site";
 import { useAdmin } from "../AdminShell";
 import { effective, loadStored, saveSettings, type StoredSettings } from "../siteSettings";
 import { PageHead, Toast, type ToastMsg } from "../Toast";
@@ -90,7 +91,7 @@ export default function HomepageControls() {
           </>
         }
       >
-        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-btn">View home page ↗</a>
+        <a href={PUBLIC_SITE_URL} target="_blank" rel="noopener noreferrer" className="admin-btn">View home page ↗</a>
       </PageHead>
       <Toast toast={toast} onDone={clearToast} />
 
