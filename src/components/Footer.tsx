@@ -116,8 +116,9 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
                 />
                 <span>
-                  I want Melted Mindz Records to send me marketing messages about artists,
-                  releases, events, and exclusive content. See our{" "}
+                  Yes, email me news and marketing from Melted Mindz Records
+                  about artists, releases, events, and exclusive content. See
+                  our{" "}
                   <Link href="/privacy-policy" className="underline hover:text-white">
                     Privacy Policy
                   </Link>

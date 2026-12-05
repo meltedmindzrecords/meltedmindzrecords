@@ -34,7 +34,7 @@ export default async function ArtistsPage() {
       <ArtistGrid
         artists={currentArtists}
         legacyArtists={legacyArtists}
-        mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
+        mailingTitle="New Music, Shows & Releases — Straight To Your Inbox"
       />
     </div>
   );

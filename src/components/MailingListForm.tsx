@@ -4,16 +4,15 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 /**
- * Atlantic-style mailing-list block: heading, email field, Submit button and
- * marketing checkbox. Posts to /api/newsletter, the same endpoint the footer
- * form uses.
+ * Mailing-list block: heading, email field, Submit button and marketing
+ * checkbox. Posts to /api/newsletter, the same endpoint the footer form uses.
  *
  * Variants: "card" (default) is the bordered, centred block used under the
- * roster grid; "plain" is Atlantic's unboxed detail-page layout — no card,
+ * roster grid; "plain" is the unboxed detail-page layout — no card,
  * left-aligned heading, inline email field + button, consent text below.
  * Pass consentArtistName on the artist detail page only: the checkbox then
  * reads the Amity Music Group wording with that artist's name auto-filled
- * ("...marketing messages about {Artist}. Unsubscribe at any time...").
+ * ("Yes, email me news and marketing from Amity Music Group about {Artist}.").
  * The name comes from the artist record the page already loads, so no
  * per-artist text is stored anywhere — a new artist gets the right text
  * automatically. The roster and footer forms keep the Melted Mindz wording.
@@ -106,18 +105,17 @@ export default function MailingListForm({
             <span>
               {consentArtistName ? (
                 <>
-                  I want Amity Music Group to send me marketing messages about{" "}
-                  {consentArtistName}. Unsubscribe at any time. Please read our{" "}
+                  Yes, email me news and marketing from Amity Music Group about{" "}
+                  {consentArtistName}. You can unsubscribe anytime — our{" "}
                   <Link href="/privacy-policy" className="underline hover:text-white">
                     Privacy Policy
                   </Link>{" "}
-                  for more information about how we handle your personal
-                  information, including for marketing.
+                  explains how we use your information.
                 </>
               ) : (
                 <>
-                  I want Melted Mindz Records to send me marketing messages. See
-                  our{" "}
+                  Yes, email me news and marketing from Melted Mindz Records.
+                  See our{" "}
                   <Link href="/privacy-policy" className="underline hover:text-white">
                     Privacy Policy
                   </Link>
