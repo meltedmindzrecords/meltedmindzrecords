@@ -27,13 +27,13 @@ declare t text;
 begin
   foreach t in array array['artists','releases','team','news'] loop
     execute format('drop policy if exists "Site admins read all %1$s" on public.%1$I', t);
-    execute format('create policy "Site admins read all %1$s" on public.%1$I for select to authenticated using (public.portal_is_admin())', t);
+    execute format('create policy "Site admins read all %1$s" on public.%1$I for select to authenticated using (public.site_is_admin())', t);
     execute format('drop policy if exists "Site admins insert %1$s" on public.%1$I', t);
-    execute format('create policy "Site admins insert %1$s" on public.%1$I for insert to authenticated with check (public.portal_is_admin())', t);
+    execute format('create policy "Site admins insert %1$s" on public.%1$I for insert to authenticated with check (public.site_is_admin())', t);
     execute format('drop policy if exists "Site admins update %1$s" on public.%1$I', t);
-    execute format('create policy "Site admins update %1$s" on public.%1$I for update to authenticated using (public.portal_is_admin()) with check (public.portal_is_admin())', t);
+    execute format('create policy "Site admins update %1$s" on public.%1$I for update to authenticated using (public.site_is_admin()) with check (public.site_is_admin())', t);
     execute format('drop policy if exists "Site admins delete %1$s" on public.%1$I', t);
-    execute format('create policy "Site admins delete %1$s" on public.%1$I for delete to authenticated using (public.portal_is_admin())', t);
+    execute format('create policy "Site admins delete %1$s" on public.%1$I for delete to authenticated using (public.site_is_admin())', t);
     execute format('grant insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
@@ -49,16 +49,16 @@ begin
   end loop;
 end $$;
 
--- Storage: public site-images bucket, writes for portal admins only
+-- Storage: public site-images bucket, writes for site admins only
 update storage.buckets set public = true where id = 'site-images';
 drop policy if exists "site images admin insert" on storage.objects;
-create policy "site images admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'site-images' and public.portal_is_admin());
+create policy "site images admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'site-images' and public.site_is_admin());
 drop policy if exists "site images admin update" on storage.objects;
-create policy "site images admin update" on storage.objects for update to authenticated using (bucket_id = 'site-images' and public.portal_is_admin()) with check (bucket_id = 'site-images' and public.portal_is_admin());
+create policy "site images admin update" on storage.objects for update to authenticated using (bucket_id = 'site-images' and public.site_is_admin()) with check (bucket_id = 'site-images' and public.site_is_admin());
 drop policy if exists "site images admin delete" on storage.objects;
-create policy "site images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'site-images' and public.portal_is_admin());
+create policy "site images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'site-images' and public.site_is_admin());
 drop policy if exists "site images admin select" on storage.objects;
-create policy "site images admin select" on storage.objects for select to authenticated using (bucket_id = 'site-images' and public.portal_is_admin());
+create policy "site images admin select" on storage.objects for select to authenticated using (bucket_id = 'site-images' and public.site_is_admin());
 
 -- ===================================================================
 -- Site admin, part 2 (2026-11-12): site settings, homepage controls,
@@ -81,9 +81,9 @@ grant insert, update on public.site_settings to authenticated;
 drop policy if exists "Public can read site settings" on public.site_settings;
 create policy "Public can read site settings" on public.site_settings for select to anon, authenticated using (true);
 drop policy if exists "Site admins insert site settings" on public.site_settings;
-create policy "Site admins insert site settings" on public.site_settings for insert to authenticated with check (public.portal_is_admin());
+create policy "Site admins insert site settings" on public.site_settings for insert to authenticated with check (public.site_is_admin());
 drop policy if exists "Site admins update site settings" on public.site_settings;
-create policy "Site admins update site settings" on public.site_settings for update to authenticated using (public.portal_is_admin()) with check (public.portal_is_admin());
+create policy "Site admins update site settings" on public.site_settings for update to authenticated using (public.site_is_admin()) with check (public.site_is_admin());
 
 -- 2) Artist page addresses: old slugs are remembered so old links redirect.
 alter table public.artists add column if not exists previous_slugs text[] not null default '{}';
@@ -130,13 +130,13 @@ grant usage, select on sequence public.listings_id_seq to authenticated;
 drop policy if exists "Public can read visible listings" on public.listings;
 create policy "Public can read visible listings" on public.listings for select to anon, authenticated using (visible = true);
 drop policy if exists "Site admins read all listings" on public.listings;
-create policy "Site admins read all listings" on public.listings for select to authenticated using (public.portal_is_admin());
+create policy "Site admins read all listings" on public.listings for select to authenticated using (public.site_is_admin());
 drop policy if exists "Site admins insert listings" on public.listings;
-create policy "Site admins insert listings" on public.listings for insert to authenticated with check (public.portal_is_admin());
+create policy "Site admins insert listings" on public.listings for insert to authenticated with check (public.site_is_admin());
 drop policy if exists "Site admins update listings" on public.listings;
-create policy "Site admins update listings" on public.listings for update to authenticated using (public.portal_is_admin()) with check (public.portal_is_admin());
+create policy "Site admins update listings" on public.listings for update to authenticated using (public.site_is_admin()) with check (public.site_is_admin());
 drop policy if exists "Site admins delete listings" on public.listings;
-create policy "Site admins delete listings" on public.listings for delete to authenticated using (public.portal_is_admin());
+create policy "Site admins delete listings" on public.listings for delete to authenticated using (public.site_is_admin());
 drop trigger if exists cms_touch_listings on public.listings;
 create trigger cms_touch_listings before update on public.listings for each row execute function public.cms_touch_updated_at();
 drop trigger if exists cms_touch_site_settings on public.site_settings;
@@ -171,10 +171,10 @@ revoke all on public.admin_activity from anon, authenticated;
 grant select, insert on public.admin_activity to authenticated;
 grant usage, select on sequence public.admin_activity_id_seq to authenticated;
 drop policy if exists "Site admins read activity" on public.admin_activity;
-create policy "Site admins read activity" on public.admin_activity for select to authenticated using (public.portal_is_admin());
+create policy "Site admins read activity" on public.admin_activity for select to authenticated using (public.site_is_admin());
 drop policy if exists "Site admins add activity" on public.admin_activity;
 create policy "Site admins add activity" on public.admin_activity for insert to authenticated
-  with check (public.portal_is_admin() and user_id = auth.uid());
+  with check (public.site_is_admin() and user_id = auth.uid());
 
 create or replace function public.log_site_change() returns trigger
 language plpgsql security definer set search_path = public as $f$
@@ -204,7 +204,7 @@ begin
       act := lower(tg_op);
       if tg_op = 'INSERT' then act := 'create'; end if;
     end if;
-    select m.email into who from public.portal_members m where m.user_id = auth.uid() limit 1;
+    who := auth.jwt() ->> 'email';
     label := coalesce(rec ->> 'name', rec ->> 'title', rec ->> 'email', case when tg_table_name = 'site_settings' then 'Site settings' end);
     insert into public.admin_activity (user_id, actor, action, area, item_id, item_label, changes)
     values (auth.uid(), coalesce(who, case when auth.uid() is null then 'database' else 'unknown' end),
@@ -232,7 +232,7 @@ end $$;
 --    time; empty = midnight) and optional pre-save links: a general one (the
 --    distributor's smart link) plus Spotify and Apple Music. The table's
 --    existing RLS and grants cover these columns (public read of visible,
---    published rows; writes only by portal admins).
+--    published rows; writes only by site admins).
 alter table public.releases add column if not exists presave_url text;
 alter table public.releases add column if not exists presave_spotify_url text;
 alter table public.releases add column if not exists presave_apple_music_url text;
