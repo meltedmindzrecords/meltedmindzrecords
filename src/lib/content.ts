@@ -29,6 +29,7 @@ export type Artist = {
   facebookUrl: string | null;
   xUrl: string | null;
   amazonMusicUrl: string | null;
+  websiteUrl: string | null;
   /** True when the artist has moved to the Legacy Artists roster. */
   isLegacy: boolean;
   /** Old page addresses that now redirect to this artist. */
@@ -83,6 +84,7 @@ const noLinks = {
   facebookUrl: null,
   xUrl: null,
   amazonMusicUrl: null,
+  websiteUrl: null,
 };
 
 export const fallbackArtists: Artist[] = [
@@ -101,6 +103,7 @@ export const fallbackArtists: Artist[] = [
     facebookUrl: null,
     xUrl: null,
     amazonMusicUrl: null,
+    websiteUrl: null,
     isLegacy: false,
   },
   {
@@ -127,6 +130,7 @@ export const fallbackArtists: Artist[] = [
     facebookUrl: null,
     xUrl: null,
     amazonMusicUrl: null,
+    websiteUrl: null,
     isLegacy: false,
   },
   {
@@ -144,6 +148,7 @@ export const fallbackArtists: Artist[] = [
     facebookUrl: null,
     xUrl: null,
     amazonMusicUrl: null,
+    websiteUrl: null,
     isLegacy: false,
   },
 ];
@@ -288,6 +293,7 @@ export async function getArtists(): Promise<Artist[]> {
         facebookUrl: opt(r.facebook_url),
         xUrl: opt(r.x_url),
         amazonMusicUrl: opt(r.amazon_music_url),
+        websiteUrl: opt(r.website_url),
         // False when the column is absent (before the is_legacy migration
         // runs), so the site never breaks on the old schema.
         isLegacy: r.is_legacy === true,

@@ -58,8 +58,10 @@ export default async function ArtistProfile({ params }: Props) {
 
   // Profile links in Atlantic's order: shopping bag first (only when the
   // artist has a shop), then TikTok, Facebook, X, Instagram, Apple Music,
-  // Amazon Music, Spotify, YouTube. Only links the artist actually has
-  // are shown — no shop URL means no bag, and no link is ever invented.
+  // Amazon Music, Spotify, YouTube, Website last (only when the artist
+  // has a website). Only links the artist actually has are shown — no
+  // shop URL means no bag, no website URL means no globe, and no link is
+  // ever invented.
   const links = present([
     { label: "Shop", href: info.shopUrl },
     { label: "TikTok", href: info.tiktokUrl },
@@ -70,6 +72,7 @@ export default async function ArtistProfile({ params }: Props) {
     { label: "Amazon Music", href: info.amazonMusicUrl },
     { label: "Spotify", href: info.spotifyUrl },
     { label: "YouTube", href: info.youtubeUrl },
+    { label: "Website", href: info.websiteUrl },
   ]);
   // "The Full Roster" stays in the same group as this artist: a legacy
   // artist's page lists the other legacy artists, not the current roster.

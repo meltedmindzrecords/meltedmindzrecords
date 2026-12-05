@@ -43,6 +43,7 @@ create table if not exists public.artists (
   facebook_url    text,
   x_url           text,
   amazon_music_url text,
+  website_url     text,
   sort_order      integer not null default 100,
   visible         boolean not null default true,
   is_legacy       boolean not null default false,

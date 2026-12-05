@@ -94,6 +94,7 @@ export const artistsConfig: CmsConfig = {
       type: "url",
       help: "The artist's shop. When set, a shopping-bag icon appears first in the social icons on their page; with no shop link there is no bag.",
     },
+    { key: "website_url", label: "Website link", type: "url" },
     {
       key: "slug",
       label: "Page address",
