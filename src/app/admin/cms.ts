@@ -22,6 +22,13 @@ export type CmsConfig = {
   viewUrl?: (row: Row) => string;
   /** Note under the list about how order is used. */
   orderNote?: string;
+  /**
+   * When true, rows are always listed A–Z by the title and manual reorder
+   * is off. sort_order is maintained automatically (10, 20, 30… in A–Z
+   * order) whenever a row is saved, so the stored order matches the list.
+   * Only set this on configs whose Order field is hidden (see artists).
+   */
+  autoAlphaOrder?: boolean;
   singular: string;
   plural: string;
   intro: string;
@@ -54,6 +61,9 @@ const publishAt: Field = {
 
 export const artistsConfig: CmsConfig = {
   table: "artists",
+  // Artists are listed A–Z automatically: no manual reorder, no Order
+  // field in the editor — sort_order is set on save (see CmsManager).
+  autoAlphaOrder: true,
   singular: "artist",
   plural: "Artists",
   intro: "The roster on the Artists page, the spotlight on the home page and each artist's own page.",
@@ -77,7 +87,8 @@ export const artistsConfig: CmsConfig = {
       type: "text",
       help: "meltedmindzrecords.com/artists/… (made from the name if left empty). If you change it, the old address keeps working and forwards to the new one.",
     },
-    order,
+    // No `order` field here on purpose: the Order number is automatic for
+    // artists (A–Z on save), so there is nothing to type in.
     visible,
   ],
 };
