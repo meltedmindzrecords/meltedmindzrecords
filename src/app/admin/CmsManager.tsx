@@ -16,6 +16,16 @@ function previewSrc(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
 }
 
+/**
+ * A–Z by title, matching the public Artists page: case-insensitive,
+ * numeric-aware, with the id as a deterministic tie-break for equal names.
+ */
+function compareByTitle(a: Row, b: Row, titleKey: string): number {
+  const an = String(a[titleKey] ?? "").trim();
+  const bn = String(b[titleKey] ?? "").trim();
+  return an.localeCompare(bn, "en", { sensitivity: "base", numeric: true }) || Number(a.id ?? 0) - Number(b.id ?? 0);
+}
+
 export default function CmsManager({ config }: { config: CmsConfig }) {
   const { supabase, session } = useAdmin();
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -26,6 +36,9 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
   const [artistNames, setArtistNames] = useState<string[]>([]);
 
   const filterKey = JSON.stringify(config.filter ?? {});
+  // Artists (and only artists) are A–Z automatically: no manual reorder,
+  // and sort_order is maintained on save. Every other table is untouched.
+  const autoAlpha = config.autoAlphaOrder === true;
   const load = useCallback(async () => {
     let query = supabase.from(config.table).select("*");
     for (const [k, v] of Object.entries(JSON.parse(filterKey) as Record<string, string>)) query = query.eq(k, v);
@@ -37,9 +50,13 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
       setRows([]);
     } else {
       setLoadError("");
-      setRows((data ?? []) as Row[]);
+      // Artists read A–Z even before their stored sort_order values have
+      // been renormalized by the next artist save (see the Editor below):
+      // the list order here is the display order, not the stored one.
+      const list = (data ?? []) as Row[];
+      setRows(autoAlpha ? [...list].sort((a, b) => compareByTitle(a, b, config.titleKey)) : list);
     }
-  }, [supabase, config.table, filterKey]);
+  }, [supabase, config.table, filterKey, autoAlpha, config.titleKey]);
 
   useEffect(() => {
     load();
@@ -124,6 +141,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
   };
 
   const move = (from: number, to: number) => {
+    if (autoAlpha) return; // Artists are A–Z automatically; no manual reorder.
     if (!rows || to < 0 || to >= rows.length || from === to) return;
     const next = [...rows];
     const [item] = next.splice(from, 1);
@@ -196,7 +214,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
                 return (
                   <li
                     key={String(r.id)}
-                    draggable={!savingOrder}
+                    draggable={autoAlpha ? false : !savingOrder}
                     onDragStart={(e) => {
                       setDragIndex(i);
                       e.dataTransfer.effectAllowed = "move";
@@ -213,27 +231,29 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
                     onDragEnd={() => setDragIndex(null)}
                     className={`flex items-center gap-3 p-3 sm:gap-4 sm:p-4 ${dragIndex === i ? "opacity-40" : ""}`}
                   >
-                    <div className="flex shrink-0 flex-col items-center gap-1">
-                      <span aria-hidden="true" title="Drag to reorder" className="hidden cursor-grab select-none text-[18px] leading-none text-white/40 sm:block">⋮⋮</span>
-                      <button
-                        type="button"
-                        onClick={() => move(i, i - 1)}
-                        disabled={i === 0 || savingOrder}
-                        aria-label={`Move ${title} up`}
-                        className="admin-arrow"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => move(i, i + 1)}
-                        disabled={i === rows.length - 1 || savingOrder}
-                        aria-label={`Move ${title} down`}
-                        className="admin-arrow"
-                      >
-                        ↓
-                      </button>
-                    </div>
+                    {!autoAlpha && (
+                      <div className="flex shrink-0 flex-col items-center gap-1">
+                        <span aria-hidden="true" title="Drag to reorder" className="hidden cursor-grab select-none text-[18px] leading-none text-white/40 sm:block">⋮⋮</span>
+                        <button
+                          type="button"
+                          onClick={() => move(i, i - 1)}
+                          disabled={i === 0 || savingOrder}
+                          aria-label={`Move ${title} up`}
+                          className="admin-arrow"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => move(i, i + 1)}
+                          disabled={i === rows.length - 1 || savingOrder}
+                          aria-label={`Move ${title} down`}
+                          className="admin-arrow"
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    )}
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white/5 sm:h-16 sm:w-16">
                       {img ? (
                         <img src={img} alt="" className="h-full w-full object-cover" />
@@ -281,12 +301,18 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
               })}
             </ul>
           )}
-          {rows.length > 1 && (
+          {autoAlpha ? (
             <p className="mt-3 text-[13px] text-white/60" role="status">
-              {savingOrder
-                ? "Saving the new order…"
-                : `Drag rows to reorder, or use the ↑ ↓ arrows.${config.orderNote ? " " + config.orderNote : ""}`}
+              Artists are listed A-Z automatically.
             </p>
+          ) : (
+            rows.length > 1 && (
+              <p className="mt-3 text-[13px] text-white/60" role="status">
+                {savingOrder
+                  ? "Saving the new order…"
+                  : `Drag rows to reorder, or use the ↑ ↓ arrows.${config.orderNote ? " " + config.orderNote : ""}`}
+              </p>
+            )
           )}
         </>
       )}
@@ -428,6 +454,29 @@ function Editor({
       setSaving(false);
       onError(`Couldn't save: ${error?.message ?? "no row came back"}`);
       return;
+    }
+    // Artists are A–Z automatically: renumber every row's sort_order
+    // 10, 20, 30… in name order, so the artist just added (or renamed)
+    // lands in its alphabetical spot and the stored order matches the
+    // list. Only rows whose number actually changes are written, so this
+    // stays quiet in the activity log. The Order field is hidden for
+    // artists, so this is the only writer of artists sort_order — the
+    // list still reads A–Z on load even if this step ever fails, and the
+    // next artist save fixes the stored order then.
+    if (config.autoAlphaOrder) {
+      const { data: all } = await supabase
+        .from(config.table)
+        .select(`id,sort_order,${config.titleKey}`)
+        .order("id", { ascending: true });
+      // The select list is built from the config, so Supabase cannot type
+      // it — cast through unknown (the rows are only read as id/name/order).
+      const sorted = ((all ?? []) as unknown as Row[]).sort((a, b) => compareByTitle(a, b, config.titleKey));
+      const changes = sorted
+        .map((r, i) => ({ id: Number(r.id), order: (i + 1) * 10, current: Number(r.sort_order) || 0 }))
+        .filter((c) => c.current !== c.order);
+      await Promise.all(
+        changes.map(({ id, order }) => supabase.from(config.table).update({ sort_order: order }).eq("id", id)),
+      );
     }
     // Only one homepage hero at a time.
     if (config.table === "releases" && payload.featured === true) {
