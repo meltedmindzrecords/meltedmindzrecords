@@ -68,8 +68,8 @@ export default async function ArtistProfile({ params }: Props) {
 
   return (
     <div className="artist-detail pb-24 pt-28 sm:pt-36">
-      {/* Photo column. The big title above the photo shows on phones only;
-          on desktop the title lives in the right column. */}
+      {/* Photo column. The big title above the photo shows below 1024px
+          only; on desktop the title lives in the right column. */}
       <div className="artistDetailLeftWrap">
         <h1 className="artist-detail-title-mobile">{info.name}</h1>
         <div className="detail relative aspect-square w-full overflow-hidden bg-zinc-900">
@@ -78,7 +78,7 @@ export default async function ArtistProfile({ params }: Props) {
             alt={info.name}
             fill
             preload
-            sizes="(max-width: 767px) 85vw, 36vw"
+            sizes="(max-width: 1024px) 85vw, 36vw"
             className="object-cover object-[50%_25%]"
             unoptimized={!isOptimizable(info.image)}
           />

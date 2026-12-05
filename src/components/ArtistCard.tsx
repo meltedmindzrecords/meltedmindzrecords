@@ -10,12 +10,13 @@ import { isOptimizable } from "@/lib/content";
  * skewX(12deg) skewY(-6deg) from the bottom-right corner, over a 1s
  * transition (the card container itself transitions in 0.3s) — no
  * rotate, no sideways shift — so the card becomes a parallelogram
- * overlapping its neighbours. The tilt is off below 768px. The name
+ * overlapping its neighbours. The tilt and shimmer are off below
+ * 1025px (Atlantic switches them off at small widths). The name
  * overlay covers the whole tile, centred, dimmed rgba(0, 0, 0, 0.5)
  * behind the name; the name itself is white, 1vw / 1.68vw line-height,
- * 1px letter-spacing, full width, centred (4.8vw / 6.4vw on phones).
+ * 1px letter-spacing, full width, centred (4.8vw / 6.4vw below 1024px).
  * The name slants with the card (it sits inside the transformed
- * element) and shimmers: at wide desktop widths, on hover the name is
+ * element) and shimmers: above 1024px, on hover the name is
  * nearly invisible (color rgba(0, 0, 0, 0.1)) while a 50px-wide white
  * band sweeps left-to-right across the text, repeating every 2s while
  * hovered. The name returns to solid white when the pointer leaves.
@@ -24,7 +25,7 @@ import { isOptimizable } from "@/lib/content";
 export default function ArtistCard({
   artist,
   priority = false,
-  sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw",
+  sizes = "(max-width: 1024px) 50vw, 17vw",
 }: {
   artist: Artist;
   priority?: boolean;
