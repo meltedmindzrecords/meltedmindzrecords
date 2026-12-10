@@ -448,6 +448,21 @@ function Editor({
       payload.slug = slugify(String(payload[config.titleKey] ?? ""));
     }
     if (typeof payload.slug === "string") payload.slug = slugify(payload.slug);
+    // Remember the old page address so it keeps forwarding: the DB trigger
+    // (artists_keep_old_slug in supabase/site-admin.sql) does this too, but
+    // only if it has actually run in the live database — the admin save must
+    // not silently break the old URL when the trigger is missing. Update
+    // path only; a new artist has no old address.
+    if (!isNew && config.table === "artists" && typeof payload.slug === "string") {
+      const oldSlug = typeof initial.slug === "string" ? slugify(initial.slug) : "";
+      const newSlug = payload.slug;
+      if (oldSlug !== "" && oldSlug !== newSlug) {
+        const existing = Array.isArray(initial.previous_slugs)
+          ? (initial.previous_slugs as unknown[]).filter((s): s is string => typeof s === "string" && s !== "")
+          : [];
+        payload.previous_slugs = [...existing.filter((s) => s !== oldSlug), oldSlug].filter((s) => s !== newSlug);
+      }
+    }
     const q = isNew
       ? supabase.from(config.table).insert(payload).select("id").single()
       : supabase.from(config.table).update(payload).eq("id", initial.id!).select("id").single();
