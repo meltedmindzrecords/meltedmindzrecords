@@ -448,6 +448,21 @@ function Editor({
       payload.slug = slugify(String(payload[config.titleKey] ?? ""));
     }
     if (typeof payload.slug === "string") payload.slug = slugify(payload.slug);
+    // Remember the old page address so it keeps forwarding: the DB trigger
+    // (artists_keep_old_slug in supabase/site-admin.sql) does this too, but
+    // only if it has actually run in the live database — the admin save must
+    // not silently break the old URL when the trigger is missing. Update
+    // path only; a new artist has no old address.
+    if (!isNew && config.table === "artists" && typeof payload.slug === "string") {
+      const oldSlug = typeof initial.slug === "string" ? slugify(initial.slug) : "";
+      const newSlug = payload.slug;
+      if (oldSlug !== "" && oldSlug !== newSlug) {
+        const existing = Array.isArray(initial.previous_slugs)
+          ? (initial.previous_slugs as unknown[]).filter((s): s is string => typeof s === "string" && s !== "")
+          : [];
+        payload.previous_slugs = [...existing.filter((s) => s !== oldSlug), oldSlug].filter((s) => s !== newSlug);
+      }
+    }
     const q = isNew
       ? supabase.from(config.table).insert(payload).select("id").single()
       : supabase.from(config.table).update(payload).eq("id", initial.id!).select("id").single();
@@ -539,7 +554,7 @@ function Editor({
       <div className="sticky bottom-0 -mx-5 mt-8 flex flex-wrap justify-end gap-3 border-t border-white/10 bg-zinc-950/95 px-5 py-4 sm:-mx-8 sm:px-8">
         <button type="button" onClick={onCancel} className="admin-btn">Cancel</button>
         <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-          {saving ? "Saving…" : isNew ? `Add ${config.singular}` : "Save changes"}
+          {saving ? "Saving…” : isNew ? `Add ${config.singular}` : "Save changes"}
         </button>
       </div>
     </form>
@@ -641,7 +656,7 @@ export function FieldInput({
           </div>
           <div className="flex flex-col gap-2">
             <label className="admin-btn cursor-pointer text-center focus-within:outline focus-within:outline-2 focus-within:outline-white">
-              {uploading ? "Uploading…" : `${src ? "Replace" : "Upload"} ${isVideo ? "video" : "image"}`}
+              {uploading ? "Uploading…” : `${src ? "Replace" : "Upload"} ${isVideo ? "video" : "image"}`}
               <input
                 type="file"
                 accept={isVideo ? "video/mp4,video/quicktime,video/webm" : "image/*"}
