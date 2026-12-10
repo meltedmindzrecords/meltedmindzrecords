@@ -19,7 +19,6 @@ import {
   type Release,
 } from "@/lib/content";
 import {
-  LINK_BIO_LABELS,
   orderLinkBio,
   type LinkBioKey,
   type LinkBioTheme,
@@ -64,27 +63,33 @@ function latestRelease(artist: Artist, releases: Release[]) {
 /**
  * Theme → chrome mapping. The stored themes (midnight/molten/bone) do not
  * change. On this photo-full-bleed page the theme governs the CHROME, not
- * the photo: the header/nav text treatment, the slide-in panels, the
- * footer bar and the cookie-banner accents. The photo itself is never
- * recoloured or washed with a theme colour.
+ * the photo: the header/nav text treatment and the slide-in panels.
+ * The photo itself is never recoloured or washed with a theme colour.
+ *
+ * The footer bar does NOT vary by theme: it is Sony's footer on
+ * vanityband.com verbatim — 13px "forevs", sans-serif, white text on
+ * rgba(0,0,0,.6), "/" separators — with only the company swapped to
+ * Melted Mindz Records. The "forevs" face is an Adobe Fonts face; the
+ * site does not load it, so it falls back to the system sans-serif
+ * (Vanity's own declared fallback) until the label adds its own Adobe
+ * Fonts kit. Footer links are plain white with no underline and no
+ * hover style, exactly as on Vanity.
  *
  * - midnight (default, the Vanity look): white nav text on the photo,
- *   black translucent footer bar with white text, white panels with
- *   black text and molten-red accents.
- * - molten: same white nav text and white panels, but the footer bar is
- *   molten-red (#ff3d2e) with black text and the panel accents are
- *   molten-red.
- * - bone: same white nav text on the photo, but the chrome goes
- *   off-white (#F2EFE8) — footer bar and panels — with black text and
- *   molten-red accents kept as the label's red.
+ *   white panels with black text and molten-red accents.
+ * - molten: same white nav text and white panels, with molten-red
+ *   (#ff3d2e) panel accents.
+ * - bone: same white nav text on the photo, but the panels go
+ *   off-white (#F2EFE8) with black text and molten-red accents kept
+ *   as the label's red.
  */
 const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
   midnight: {
     navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuPanel: "bg-black/85 text-white backdrop-blur-sm",
-    footerBar: "bg-black/55 text-white backdrop-blur-sm",
-    footerLink: "underline-offset-4 hover:underline",
+    footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
+    footerLink: "",
     panel: "bg-white text-black",
     panelHeading: "font-script text-5xl leading-none text-black",
     panelText: "text-black/80",
@@ -98,8 +103,8 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
     navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuPanel: "bg-white text-black",
-    footerBar: "bg-molten text-black",
-    footerLink: "underline-offset-4 hover:underline",
+    footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
+    footerLink: "",
     panel: "bg-white text-black",
     panelHeading: "font-script text-5xl leading-none text-black",
     panelText: "text-black/80",
@@ -113,8 +118,8 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
     navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
     menuPanel: "bg-[#F2EFE8] text-black",
-    footerBar: "bg-[#F2EFE8] text-black",
-    footerLink: "underline-offset-4 hover:underline",
+    footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
+    footerLink: "",
     panel: "bg-[#F2EFE8] text-black",
     panelHeading: "font-script text-5xl leading-none text-black",
     panelText: "text-black/80",
@@ -140,8 +145,8 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
  * what they now govern.
  *
  * Nav mapping (fixed nav order: Shop, Tour, Listen, Watch, Signup —
- * link_order governs WHICH of Shop/Listen/Watch/socials appear, and
- * the socials' relative order in the footer, not the nav sequence):
+ * link_order governs WHICH of Shop/Listen/Watch appear, not the nav
+ * sequence):
  * - Shop: only when shopUrl exists and 'shop' is visible per settings.
  * - Listen: the latest matched release's listenLink() (release
  *   link_url, else spotify/apple/youtube) when a release matches —
@@ -153,9 +158,9 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
  * - Watch: only when youtubeUrl exists and 'youtube' is visible.
  * - Tour / Signup: always shown — they are panels, not link keys.
  * - Socials + website (instagram, tiktok, x, facebook, website):
- *   small plain text links in the footer bar, in link_order order,
- *   only when the URL exists and the key is visible. The homepage
- *   shows no social icons, and there is no store in this rebuild.
+ *   no longer rendered anywhere on the page — the footer bar holds
+ *   only the legal items plus Cookie Settings. The homepage shows no
+ *   social icons, and there is no store in this rebuild.
  */
 export default async function ArtistLinks({ params }: Props) {
   const { artist } = await params;
@@ -209,12 +214,6 @@ export default async function ArtistLinks({ params }: Props) {
     )?.href ??
     null;
 
-  const socials = links
-    .filter((l) =>
-      ["instagram", "tiktok", "x", "facebook", "website"].includes(l.key),
-    )
-    .map((l) => ({ label: LINK_BIO_LABELS[l.key], href: l.href }));
-
   return (
     <LinksArtistHero
       name={info.name}
@@ -224,7 +223,6 @@ export default async function ArtistLinks({ params }: Props) {
       shopHref={shopHref}
       listenHref={listenHref}
       watchHref={watchHref}
-      socials={socials}
     />
   );
 }
