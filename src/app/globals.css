@@ -126,16 +126,22 @@ body {
 }
 
 /* Artist card name shimmer (Atlantic's own code, from atlanticrecords.com):
-   above 1024px, on hover the name is nearly invisible — its
-   color is rgba(0, 0, 0, 0.1) — and a 50px-wide white band sweeps left
-   to right across it, repeating every 2s while hovered. The band is the
-   background itself: a 50px white gradient, no-repeat, clipped to the
-   text, so only the 50px under the band reads white and the rest stays
-   almost clear. The effect lives in the text only — there is no
+   the shimmer fires only when the pointer is over the NAME itself
+   (Atlantic: `.artist-name a:hover`), not anywhere on the card — hovering
+   the photo area tilts the card but leaves the name solid white. While
+   hovered, the name is nearly invisible (color rgba(0, 0, 0, 0.1)) and a
+   50px-wide white band sweeps left to right across it, repeating every
+   2s. The band is the background itself: a 50px white gradient,
+   no-repeat, clipped to the text, so only the 50px under the band reads
+   white and the rest stays almost clear. Atlantic specifies no timing
+   function, so the sweep eases (the default `ease`) rather than moving at
+   constant speed. The effect lives in the text only — there is no
    card-wide shine. The name returns to solid white when the pointer
-   leaves. */
+   leaves. Below 1024px Atlantic unsets the animation (and the
+   background repeat/position), so the name dims on tap/hover with a
+   static band instead of sweeping — mirrored in the max-width rule below. */
 @media (min-width: 1025px) {
-  .group:hover .artist-name-shimmer {
+  .artist-name-shimmer:hover {
     color: rgba(0, 0, 0, 0.1);
     background-image: linear-gradient(90deg, #ffffff, #ffffff);
     background-size: 50px 100%;
@@ -143,7 +149,22 @@ body {
     background-position: 0 0;
     -webkit-background-clip: text;
     background-clip: text;
-    animation: artist-name-shimmer 2s linear infinite;
+    animation: artist-name-shimmer 2s infinite;
+  }
+}
+
+/* Below 1024px (Atlantic's small-screen query): no sweeping animation —
+   the name dims on tap/hover with a static band. No `background-repeat`
+   here on purpose: Atlantic unsets it (back to its initial `repeat`),
+   and no `animation` either. */
+@media (max-width: 1024px) {
+  .artist-name-shimmer:hover {
+    color: rgba(0, 0, 0, 0.1);
+    background-image: linear-gradient(90deg, #ffffff, #ffffff);
+    background-size: 50px 100%;
+    background-position: 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 }
 @keyframes artist-name-shimmer {
@@ -268,7 +289,8 @@ body {
 /* Below 1024px (Atlantic's small-screen breakpoint: their 2-column
    grid, big names and stacked detail all live in the max-width:1023px
    landscape / max-width:1024px portrait query — the same query that
-   switches the tilt and shimmer off). */
+   switches the tilt off and the shimmer's sweep off; the name still dims
+   on tap/hover, per the shimmer rules above). */
 @media (max-width: 1024px) {
   .artist-roster {
     max-width: 96vw;
@@ -494,7 +516,7 @@ html.js .reveal-color.is-in img {
   .marquee-toggle {
     display: none !important;
   }
-  .group:hover .artist-name-shimmer {
+  .artist-name-shimmer:hover {
     color: #fff !important;
     background-image: none !important;
     animation: none !important;
