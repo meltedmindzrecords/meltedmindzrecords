@@ -117,11 +117,13 @@ export default async function ArtistProfile({ params }: Props) {
             ))}
           </div>
         )}
-        {/* Artist mailing list — Atlantic's unboxed layout, with the
-            consent text auto-filled with this artist's name. */}
+        {/* Artist mailing list — Atlantic's unboxed layout and Atlantic's
+            exact label-wide heading (measured live on Atlantic's artist
+            pages); the consent text is still auto-filled with this
+            artist's name. */}
         <div className="artist-detail-mailing">
           <MailingListForm
-            title={`Join ${info.name}'s Mailing List`}
+            title="Join Our Mailing List To Hear The Latest From All Our Artists"
             variant="plain"
             consentArtistName={info.name}
           />

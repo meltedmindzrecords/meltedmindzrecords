@@ -7,12 +7,12 @@ import { useArtistsView } from "@/components/ArtistsViewContext";
 import MailingListForm from "@/components/MailingListForm";
 import type { Artist } from "@/lib/content";
 
-const BATCH_SIZE = 12;
+const BATCH_SIZE = 24;
 
 /**
  * Atlantic-style square-card grid: 6 columns of 13.75vw with 1.2875vw
  * column gaps and 1.6667vw row gaps, centred in 88.9375vw (2 columns
- * below 1024px, like Atlantic). Shows the first batch, then "+ Load
+ * below 1024px, like Atlantic). Shows the first batch of 24, then "Load
  * More" appends the next batch in place with no page reload. The
  * mailing-list block sits below the whole roster — Atlantic's
  * #block-artistpagemlist comes after the grid closes, so the rows stay
@@ -83,7 +83,7 @@ export default function ArtistGrid({
             onClick={() => setVisible((v) => v + BATCH_SIZE)}
             className="text-lg font-bold text-white hover:underline"
           >
-            + Load More
+            Load More
           </button>
         </div>
       )}
