@@ -65,14 +65,25 @@ export type LinksHeroProps = {
 
 type Panel = "tour" | "signup" | null;
 
-const LEGAL_LINKS = [
+/**
+ * Footer legal items in the Vanity-model order. Each item links to its
+ * real route where one exists on the site; items with no route render as
+ * plain text — never a dead link, never an invented page. The site's
+ * terms page is "Terms of Use" (there is no "Terms and Conditions"
+ * page) and its do-not-sell page is titled "Do Not Sell or Share My
+ * Personal Information", so the linked items use the site's actual
+ * labels. Copyright is the label, never Sony.
+ */
+const FOOTER_ITEMS = [
   { label: "Terms of Use", href: "/terms-of-use" },
   { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "How We Use Your Data", href: null },
   {
     label: "Do Not Sell or Share My Personal Information",
     href: "/do-not-sell",
   },
-  { label: "Cookie Policy", href: "/cookie-policy" },
+  { label: "Your California Privacy Rights", href: null },
+  { label: "Send Feedback", href: null },
 ] as const;
 
 export default function LinksArtistHero({
@@ -289,13 +300,17 @@ export default function LinksArtistHero({
         className={`absolute inset-x-0 bottom-0 z-30 px-4 py-3 sm:px-8 ${chrome.footerBar}`}
       >
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] leading-relaxed sm:text-xs">
-          <span>© 2026 {name}</span>
-          {LEGAL_LINKS.map((link) => (
-            <span key={link.href} className="flex items-center gap-3">
+          <span>© 2026 Melted Mindz Records</span>
+          {FOOTER_ITEMS.map((item) => (
+            <span key={item.label} className="flex items-center gap-3">
               <span aria-hidden="true">|</span>
-              <Link href={link.href} className={chrome.footerLink}>
-                {link.label}
-              </Link>
+              {item.href ? (
+                <Link href={item.href} className={chrome.footerLink}>
+                  {item.label}
+                </Link>
+              ) : (
+                <span>{item.label}</span>
+              )}
             </span>
           ))}
           {socials.map((social) => (
@@ -438,3 +453,4 @@ export default function LinksArtistHero({
     </div>
   );
 }
+
