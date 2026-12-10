@@ -895,3 +895,21 @@ html.is-admin .grain {
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* /links artist footer — Sony's footer on vanityband.com, verbatim     */
+/* ------------------------------------------------------------------ */
+
+/* Vanity's separator rule, applied to the footer items line:
+   #footer a:not(:last-child)::after { content: "/"; margin: 0 5px; }
+   A "/" after every item except the last, 5px on each side. Items are
+   inline-block, exactly as on Vanity. */
+.links-footer-links > *:not(:last-child)::after {
+  content: "/";
+  margin: 0 5px;
+  display: inline-block;
+}
+
+.links-footer-links > * {
+  display: inline-block;
+}

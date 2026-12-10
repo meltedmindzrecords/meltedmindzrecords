@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { openCookiePreferences } from "@/lib/cookie-consent";
 import type { LinkBioTabFont } from "@/lib/linkBio";
 
 /**
@@ -49,8 +50,9 @@ const TAB_FONT_CLASSES: Record<
  * navigation — Shop, Tour, Listen, Watch, Signup — over a transparent
  * header, with a thin legal footer bar at the very bottom. Tour and
  * Signup open slide-in panels from the right; Shop, Listen and Watch
- * link out in a new tab. There are no social icons on the page itself;
- * socials appear as small plain text links in the footer bar.
+ * link out in a new tab. There are no social icons or social links on
+ * the page itself; the footer bar holds only the legal items plus a
+ * Cookie Settings control.
  *
  * The server page decides WHICH nav items and footer links exist (from
  * the artist's URLs and link-in-bio settings); this component only
@@ -69,7 +71,7 @@ export type LinksChrome = {
   menuPanel: string;
   /** Thin footer bar overlaid at the bottom of the hero. */
   footerBar: string;
-  /** Footer text links. */
+  /** Footer text links (Vanity: plain white, no underline — no classes needed). */
   footerLink: string;
   /** Slide-in panel shell (Tour / Signup). */
   panel: string;
@@ -106,8 +108,6 @@ export type LinksHeroProps = {
   listenHref: string | null;
   /** Outbound YouTube URL, when the artist has one and 'youtube' is visible. */
   watchHref: string | null;
-  /** Social + website text links for the footer bar, in link_order order. */
-  socials: { label: string; href: string }[];
 };
 
 type Panel = "tour" | "signup" | null;
@@ -120,6 +120,12 @@ type Panel = "tour" | "signup" | null;
  * page) and its do-not-sell page is titled "Do Not Sell or Share My
  * Personal Information", so the linked items use the site's actual
  * labels. Copyright is the label, never Sony.
+ *
+ * The look is Sony's footer on vanityband.com verbatim — 13px "forevs",
+ * sans-serif, white on rgba(0,0,0,.6), "/" separators — with only the
+ * company swapped to Melted Mindz Records. A "Cookie Settings" control
+ * (opens the site's cookie preferences modal) is appended after the
+ * six items, styled the same as the rest of the bar.
  */
 const FOOTER_ITEMS = [
   { label: "Terms of Use", href: "/terms-of-use" },
@@ -145,7 +151,6 @@ export default function LinksArtistHero({
   shopHref,
   listenHref,
   watchHref,
-  socials,
 }: LinksHeroProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -381,38 +386,45 @@ export default function LinksArtistHero({
         </div>
       ) : null}
 
-      {/* Thin legal footer bar at the very bottom of the hero. */}
+      {/* Thin legal footer bar at the very bottom of the hero.
+          Sony's footer on vanityband.com, verbatim: copyright on its own
+          line, then the legal items (plus Cookie Settings) separated by
+          "/" — see .links-footer-links in globals.css. Only the company
+          is swapped: Melted Mindz Records for Sony Music Entertainment.
+          Legal links only — the social text links were removed here and
+          render nowhere on the page. */}
       <footer
-        className={`absolute inset-x-0 bottom-0 z-30 px-4 py-3 sm:px-8 ${chrome.footerBar}`}
+        className={`absolute inset-x-0 bottom-0 z-30 p-[13px] text-center text-[13px] ${chrome.footerBar}`}
       >
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] leading-relaxed sm:text-xs">
-          <span>© 2026 Melted Mindz Records</span>
-          {FOOTER_ITEMS.map((item) => (
-            <span key={item.label} className="flex items-center gap-3">
-              <span aria-hidden="true">|</span>
-              {item.href ? (
-                <Link href={item.href} className={chrome.footerLink}>
+        <p>
+          <span>© {new Date().getFullYear()} Melted Mindz Records</span>
+          <br />
+          <span className="links-footer-links">
+            {FOOTER_ITEMS.map((item) =>
+              item.href ? (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={chrome.footerLink}
+                >
                   {item.label}
                 </Link>
               ) : (
-                <span>{item.label}</span>
-              )}
-            </span>
-          ))}
-          {socials.map((social) => (
-            <span key={social.label} className="flex items-center gap-3">
-              <span aria-hidden="true">|</span>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${name} on ${social.label}`}
-                className={chrome.footerLink}
-              >
-                {social.label}
-              </a>
-            </span>
-          ))}
+                <span key={item.label}>{item.label}</span>
+              ),
+            )}
+            {/* Re-opens the cookie preferences modal so a visitor can
+                change their choice after deciding (see CookieConsent) —
+                the same control as the main-site footer's "Cookie
+                settings" button. */}
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className={chrome.footerLink}
+            >
+              Cookie Settings
+            </button>
+          </span>
         </p>
       </footer>
 
