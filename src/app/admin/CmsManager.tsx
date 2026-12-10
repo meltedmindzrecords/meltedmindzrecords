@@ -554,7 +554,7 @@ function Editor({
       <div className="sticky bottom-0 -mx-5 mt-8 flex flex-wrap justify-end gap-3 border-t border-white/10 bg-zinc-950/95 px-5 py-4 sm:-mx-8 sm:px-8">
         <button type="button" onClick={onCancel} className="admin-btn">Cancel</button>
         <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-          {saving ? "Saving…” : isNew ? `Add ${config.singular}` : "Save changes"}
+          {saving ? "Saving…" : isNew ? `Add ${config.singular}` : "Save changes"}
         </button>
       </div>
     </form>
@@ -656,7 +656,7 @@ export function FieldInput({
           </div>
           <div className="flex flex-col gap-2">
             <label className="admin-btn cursor-pointer text-center focus-within:outline focus-within:outline-2 focus-within:outline-white">
-              {uploading ? "Uploading…” : `${src ? "Replace" : "Upload"} ${isVideo ? "video" : "image"}`}
+              {uploading ? "Uploading…" : `${src ? "Replace" : "Upload"} ${isVideo ? "video" : "image"}`}
               <input
                 type="file"
                 accept={isVideo ? "video/mp4,video/quicktime,video/webm" : "image/*"}
