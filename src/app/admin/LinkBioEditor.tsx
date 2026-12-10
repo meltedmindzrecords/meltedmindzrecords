@@ -248,9 +248,10 @@ export default function LinkBioEditor({
         )}
       </div>
       <p className="mt-1 text-[13px] leading-5 text-white/60">
-        How this artist&apos;s page at links.meltedmindzrecords.com looks. The
-        artist can change the same settings in the Artist Portal — the last
-        save wins. Saved separately from the artist details above.
+        How this artist&apos;s page at meltedmindzrecords.com/links/{slug}{" "}
+        looks. The artist can change the same settings in the Artist Portal
+        — the last save wins. Saved separately from the artist details
+        above.
       </p>
 
       {notice && (

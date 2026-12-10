@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { LinkIcon } from "@/components/Icons";
-import { present } from "@/components/LinkButtons";
+import LinksArtistHero, {
+  type LinksChrome,
+} from "@/components/LinksArtistHero";
 import {
   findMovedArtist,
   getArtist,
@@ -20,11 +19,11 @@ import {
   type Release,
 } from "@/lib/content";
 import {
+  LINK_BIO_LABELS,
   orderLinkBio,
   type LinkBioKey,
   type LinkBioTheme,
 } from "@/lib/linkBio";
-import { PUBLIC_SITE_URL } from "@/lib/site";
 
 // Content is edited in Supabase; refresh at most once a minute.
 export const revalidate = 60;
@@ -62,98 +61,101 @@ function latestRelease(artist: Artist, releases: Release[]) {
   return { release: rel, href, cta: "Listen now" };
 }
 
-/** The button text for a link icon label. */
-function displayText(label: string): string {
-  return label === "Website" ? "Official Website" : label;
-}
-
 /**
- * The three looks a link page can have. Midnight is the PR #26 look,
- * exactly as built: black page, white text, first button solid molten,
- * the rest outlined. Molten is a molten-red page with black buttons and
- * text; bone is off-white (#F2EFE8) with black buttons and text.
- * The label and the artist pick between them in their editors; no row
- * (or a NULL theme) means midnight.
+ * Theme → chrome mapping. The stored themes (midnight/molten/bone) do not
+ * change. On this photo-full-bleed page the theme governs the CHROME, not
+ * the photo: the header/nav text treatment, the slide-in panels, the
+ * footer bar and the cookie-banner accents. The photo itself is never
+ * recoloured or washed with a theme colour.
+ *
+ * - midnight (default, the Vanity look): white nav text on the photo,
+ *   black translucent footer bar with white text, white panels with
+ *   black text and molten-red accents.
+ * - molten: same white nav text and white panels, but the footer bar is
+ *   molten-red (#ff3d2e) with black text and the panel accents are
+ *   molten-red.
+ * - bone: same white nav text on the photo, but the chrome goes
+ *   off-white (#F2EFE8) — footer bar and panels — with black text and
+ *   molten-red accents kept as the label's red.
  */
-type ThemeClasses = {
-  page: string;
-  heroFade: string;
-  topLink: string;
-  genre: string;
-  coverBg: string;
-  featured: string;
-  eyebrow: string;
-  featuredMeta: string;
-  firstButton: string;
-  restButton: string;
-  soon: string;
-  footer: string;
-};
-
-const THEME_CLASSES: Record<LinkBioTheme, ThemeClasses> = {
+const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
   midnight: {
-    page: "min-h-screen bg-black text-white",
-    heroFade: "absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black",
-    topLink: "caps text-[11px] tracking-[0.28em] text-white/80 transition hover:text-white",
-    genre: "eyebrow mb-3 text-white/70",
-    coverBg: "bg-zinc-900",
-    featured:
-      "mb-6 flex items-center gap-4 border border-white/15 bg-white/5 p-3 transition hover:border-white hover:bg-white/10",
-    eyebrow: "eyebrow mb-1 block text-molten",
-    featuredMeta: "mt-1.5 block text-xs text-white/60",
-    firstButton:
-      "caps flex w-full items-center gap-3 bg-molten px-5 py-4 text-[13px] text-black transition hover:-translate-y-0.5 hover:bg-white",
-    restButton:
-      "caps flex w-full items-center gap-3 border border-white/25 px-5 py-4 text-[13px] text-white transition hover:border-white hover:bg-white hover:text-black",
-    soon: "py-6 text-center text-sm text-white/50",
-    footer: "caps text-[11px] tracking-[0.28em] text-white/50 transition hover:text-white",
+    navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuPanel: "bg-black/85 text-white backdrop-blur-sm",
+    footerBar: "bg-black/55 text-white backdrop-blur-sm",
+    footerLink: "underline-offset-4 hover:underline",
+    panel: "bg-white text-black",
+    panelHeading: "font-script text-5xl leading-none text-black",
+    panelText: "text-black/80",
+    panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
+    signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
+    signupInput:
+      "border border-black/30 bg-white text-black placeholder:text-black/50 focus:border-black",
+    panelFooterLink: "underline underline-offset-4",
   },
   molten: {
-    page: "min-h-screen bg-molten text-black",
-    heroFade: "absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-[#ff3d2e]",
-    topLink: "caps text-[11px] tracking-[0.28em] text-black/70 transition hover:text-black",
-    genre: "eyebrow mb-3 text-black/70",
-    coverBg: "bg-black/10",
-    featured:
-      "mb-6 flex items-center gap-4 border border-black/20 bg-black/5 p-3 transition hover:border-black hover:bg-black/10",
-    eyebrow: "eyebrow mb-1 block text-black",
-    featuredMeta: "mt-1.5 block text-xs text-black/60",
-    firstButton:
-      "caps flex w-full items-center gap-3 bg-black px-5 py-4 text-[13px] text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black",
-    restButton:
-      "caps flex w-full items-center gap-3 border border-black/40 px-5 py-4 text-[13px] text-black transition hover:border-black hover:bg-black hover:text-white",
-    soon: "py-6 text-center text-sm text-black/60",
-    footer: "caps text-[11px] tracking-[0.28em] text-black/50 transition hover:text-black",
+    navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuPanel: "bg-white text-black",
+    footerBar: "bg-molten text-black",
+    footerLink: "underline-offset-4 hover:underline",
+    panel: "bg-white text-black",
+    panelHeading: "font-script text-5xl leading-none text-black",
+    panelText: "text-black/80",
+    panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
+    signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
+    signupInput:
+      "border border-black/30 bg-white text-black placeholder:text-black/50 focus:border-black",
+    panelFooterLink: "underline underline-offset-4",
   },
   bone: {
-    page: "min-h-screen bg-[#F2EFE8] text-black",
-    heroFade: "absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-[#F2EFE8]",
-    topLink: "caps text-[11px] tracking-[0.28em] text-black/70 transition hover:text-black",
-    genre: "eyebrow mb-3 text-black/70",
-    coverBg: "bg-black/10",
-    featured:
-      "mb-6 flex items-center gap-4 border border-black/15 bg-black/5 p-3 transition hover:border-black hover:bg-black/10",
-    eyebrow: "eyebrow mb-1 block text-molten",
-    featuredMeta: "mt-1.5 block text-xs text-black/60",
-    firstButton:
-      "caps flex w-full items-center gap-3 bg-black px-5 py-4 text-[13px] text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black",
-    restButton:
-      "caps flex w-full items-center gap-3 border border-black/40 px-5 py-4 text-[13px] text-black transition hover:border-black hover:bg-black hover:text-white",
-    soon: "py-6 text-center text-sm text-black/50",
-    footer: "caps text-[11px] tracking-[0.28em] text-black/50 transition hover:text-black",
+    navText: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuButton: "text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]",
+    menuPanel: "bg-[#F2EFE8] text-black",
+    footerBar: "bg-[#F2EFE8] text-black",
+    footerLink: "underline-offset-4 hover:underline",
+    panel: "bg-[#F2EFE8] text-black",
+    panelHeading: "font-script text-5xl leading-none text-black",
+    panelText: "text-black/80",
+    panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
+    signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
+    signupInput:
+      "border border-black/30 bg-[#F2EFE8] text-black placeholder:text-black/50 focus:border-black",
+    panelFooterLink: "underline underline-offset-4",
   },
 };
 
 /**
- * Major-label link page: full-bleed artist photo as the hero, the name
- * in huge display type, the latest release featured with its cover, then
- * big full-width link buttons. Dark and minimal — no bio, no stats, no
- * pills. Only links the artist actually has are shown; nothing is ever
- * invented. There is no tour link field on the artist record, so no tour
- * button renders. The label or the artist can change which links show, in
- * what order, and which of the three looks the page uses, from their
- * link-in-bio settings; with no settings saved, the page is exactly this
- * default.
+ * Vanity-style single-screen artist mini-site: the artist's photo
+ * full-bleed as the whole page, transparent header (artist name as the
+ * wordmark, five nav items top-right), Tour/Signup slide-in panels,
+ * Shop/Listen/Watch linking out, and a thin legal footer bar.
+ *
+ * Settings contract (unchanged from the PR #26 build): the page reads
+ * the artist's link-in-bio settings via getLinkBioSettings(). A null
+ * row (or NULL link_order) means the default order; [] means no links.
+ * Only links with a URL on file ever render — nothing is invented.
+ * The stored theme values are unchanged; see THEME_CHROME above for
+ * what they now govern.
+ *
+ * Nav mapping (fixed nav order: Shop, Tour, Listen, Watch, Signup —
+ * link_order governs WHICH of Shop/Listen/Watch/socials appear, and
+ * the socials' relative order in the footer, not the nav sequence):
+ * - Shop: only when shopUrl exists and 'shop' is visible per settings.
+ * - Listen: the latest matched release's listenLink() (release
+ *   link_url, else spotify/apple/youtube) when a release matches —
+ *   an upcoming release uses its first pre-save link instead — else
+ *   the first visible artist streaming URL in link_order order
+ *   (spotify → apple_music → amazon_music). Omitted when none exists.
+ *   Release name-matching is used exactly as-is; a mismatch (e.g. a
+ *   release credited to an old name) is a data issue, not fixed here.
+ * - Watch: only when youtubeUrl exists and 'youtube' is visible.
+ * - Tour / Signup: always shown — they are panels, not link keys.
+ * - Socials + website (instagram, tiktok, x, facebook, website):
+ *   small plain text links in the footer bar, in link_order order,
+ *   only when the URL exists and the key is visible. The homepage
+ *   shows no social icons, and there is no store in this rebuild.
  */
 export default async function ArtistLinks({ params }: Props) {
   const { artist } = await params;
@@ -171,128 +173,58 @@ export default async function ArtistLinks({ params }: Props) {
     getLinkBioSettings(info.id),
   ]);
 
-  const featured = latestRelease(info, releases);
-  const theme = THEME_CLASSES[settings?.theme ?? "midnight"];
-
-  // Curated order: listen, watch, follow, shop, website — unless the
-  // label or the artist saved their own order (and which links to show)
-  // in the link-in-bio settings. No row, or link_order NULL, is this
-  // default exactly. An empty link_order shows no links at all.
-  const links = present(
-    orderLinkBio(
-      [
-        { key: "spotify", label: "Spotify", href: info.spotifyUrl },
-        { key: "apple_music", label: "Apple Music", href: info.appleMusicUrl },
-        { key: "amazon_music", label: "Amazon Music", href: info.amazonMusicUrl },
-        { key: "youtube", label: "YouTube", href: info.youtubeUrl },
-        { key: "instagram", label: "Instagram", href: info.instagramUrl },
-        { key: "tiktok", label: "TikTok", href: info.tiktokUrl },
-        { key: "x", label: "X", href: info.xUrl },
-        { key: "facebook", label: "Facebook", href: info.facebookUrl },
-        { key: "shop", label: "Shop", href: info.shopUrl },
-        { key: "website", label: "Website", href: info.websiteUrl },
-      ] satisfies { key: LinkBioKey; label: string; href: string | null }[],
-      settings?.linkOrder ?? null,
-    ),
+  // The artist's links, in the saved order (or the default order when
+  // link_order is NULL), with keys hidden by the settings dropped —
+  // then only links with a URL on file survive. An empty link_order
+  // shows no links at all.
+  const links = orderLinkBio(
+    [
+      { key: "spotify", label: "Spotify", href: info.spotifyUrl },
+      { key: "apple_music", label: "Apple Music", href: info.appleMusicUrl },
+      { key: "amazon_music", label: "Amazon Music", href: info.amazonMusicUrl },
+      { key: "youtube", label: "YouTube", href: info.youtubeUrl },
+      { key: "instagram", label: "Instagram", href: info.instagramUrl },
+      { key: "tiktok", label: "TikTok", href: info.tiktokUrl },
+      { key: "x", label: "X", href: info.xUrl },
+      { key: "facebook", label: "Facebook", href: info.facebookUrl },
+      { key: "shop", label: "Shop", href: info.shopUrl },
+      { key: "website", label: "Website", href: info.websiteUrl },
+    ] satisfies { key: LinkBioKey; label: string; href: string | null }[],
+    settings?.linkOrder ?? null,
+  ).filter(
+    (l): l is { key: LinkBioKey; label: string; href: string } => !!l.href,
   );
+  const byKey = new Map(links.map((l) => [l.key, l.href] as const));
+
+  const shopHref = byKey.get("shop") ?? null;
+  const watchHref = byKey.get("youtube") ?? null;
+
+  // Listen: latest matched release first, else the first visible
+  // streaming URL in the saved link order.
+  const featured = latestRelease(info, releases);
+  const listenHref =
+    featured?.href ??
+    links.find((l) =>
+      ["spotify", "apple_music", "amazon_music"].includes(l.key),
+    )?.href ??
+    null;
+
+  const socials = links
+    .filter((l) =>
+      ["instagram", "tiktok", "x", "facebook", "website"].includes(l.key),
+    )
+    .map((l) => ({ label: LINK_BIO_LABELS[l.key], href: l.href }));
 
   return (
-    <div className={theme.page}>
-      {/* Hero: the artist's photo full-bleed, the name huge over it. */}
-      <header className="relative h-[62svh] min-h-[420px] w-full overflow-hidden">
-        <Image
-          src={info.image}
-          alt={info.name}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[50%_25%]"
-          unoptimized={!isOptimizable(info.image)}
-        />
-        <div
-          className={theme.heroFade}
-          aria-hidden="true"
-        />
-        <p className="absolute inset-x-0 top-5 text-center">
-          <Link
-            href={PUBLIC_SITE_URL}
-            className={theme.topLink}
-          >
-            Melted Mindz Records
-          </Link>
-        </p>
-        <div className="absolute inset-x-0 bottom-0 px-5 pb-7">
-          {info.genre ? (
-            <p className={theme.genre}>{info.genre}</p>
-          ) : null}
-          <h1 className="display text-[13vw] leading-[0.86] sm:text-7xl md:text-8xl">
-            {info.name}
-          </h1>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-md px-5 pb-16 pt-8">
-        {/* Latest release, featured with its cover. */}
-        {featured ? (
-          <a
-            href={featured.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={theme.featured}
-          >
-            <span className={`relative block h-20 w-20 shrink-0 overflow-hidden ${theme.coverBg}`}>
-              <Image
-                src={featured.release.cover}
-                alt=""
-                fill
-                sizes="80px"
-                className="object-cover"
-                unoptimized={!isOptimizable(featured.release.cover)}
-              />
-            </span>
-            <span className="min-w-0">
-              <span className={theme.eyebrow}>Latest release</span>
-              <span className="display block truncate text-xl leading-none">
-                {featured.release.title}
-              </span>
-              <span className={theme.featuredMeta}>
-                {featured.release.type} · {featured.cta}
-              </span>
-            </span>
-          </a>
-        ) : null}
-
-        {/* Big full-width link buttons. The first is solid molten, the
-            rest outlined — the same treatment as the site's stream buttons. */}
-        {links.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            {links.map(({ label, href }, i) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${info.name} on ${label}`}
-                className={i === 0 ? theme.firstButton : theme.restButton}
-              >
-                <LinkIcon label={label} className="text-lg" />
-                {displayText(label)}
-              </a>
-            ))}
-          </div>
-        ) : featured ? null : (
-          <p className={theme.soon}>Links coming soon.</p>
-        )}
-      </main>
-
-      <footer className="pb-10 text-center">
-        <Link
-          href={PUBLIC_SITE_URL}
-          className={theme.footer}
-        >
-          Melted Mindz Records
-        </Link>
-      </footer>
-    </div>
+    <LinksArtistHero
+      name={info.name}
+      image={info.image}
+      imageOptimizable={isOptimizable(info.image)}
+      chrome={THEME_CHROME[settings?.theme ?? "midnight"]}
+      shopHref={shopHref}
+      listenHref={listenHref}
+      watchHref={watchHref}
+      socials={socials}
+    />
   );
 }
