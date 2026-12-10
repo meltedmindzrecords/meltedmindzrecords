@@ -13,6 +13,13 @@ import { NextResponse, type NextRequest } from "next/server";
  * site. Static assets, API routes and metadata files pass through
  * untouched on both hosts.
  *
+ * The artist link-in-bio pages live on links.meltedmindzrecords.com
+ * the same way: /<artist-slug> is the artist's link page, / is the
+ * roster of link pages. Requests rewrite internally to the /links/*
+ * routes (the URL the visitor sees stays root-level). The /links/*
+ * routes also work directly on any host, so the pages stay testable
+ * before the subdomain is live.
+ *
  * Localhost and preview deployments are unaffected: the old /admin
  * paths keep working there, so the portal stays testable before it
  * is live.
@@ -21,6 +28,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const MAIN_HOST = "meltedmindzrecords.com";
 const WWW_HOST = "www.meltedmindzrecords.com";
 const ADMIN_HOST = "admin.meltedmindzrecords.com";
+const LINKS_HOST = "links.meltedmindzrecords.com";
 
 /**
  * Admin sections under /admin (src/app/admin/). The dashboard is
@@ -133,9 +141,56 @@ function handleAdminHost(request: NextRequest): NextResponse {
   return NextResponse.rewrite(url);
 }
 
+/**
+ * Link-in-bio host (links.meltedmindzrecords.com): one page per artist
+ * at the root level — /b1ak3 is the artist's link page, / is the
+ * roster of link pages. Requests rewrite internally to the /links/*
+ * routes (the URL the visitor sees stays root-level). The /links/*
+ * routes also work directly on any host (localhost, preview, main
+ * site), so the pages stay testable before the subdomain is live.
+ */
+function handleLinksHost(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  const search = request.nextUrl.search;
+
+  // Old /links URLs on the links host canonicalize to the root-level
+  // path: /links → /, /links/b1ak3 → /b1ak3. (The links pages link
+  // /links/* paths; this is for bookmarks and pasted URLs.)
+  if (pathname === "/links") {
+    return NextResponse.redirect(sameHostUrl(request, `/${search}`), 308);
+  }
+  if (pathname.startsWith("/links/")) {
+    return NextResponse.redirect(
+      sameHostUrl(request, `${pathname.slice("/links".length) || "/"}${search}`),
+      308,
+    );
+  }
+
+  // Static assets, image optimization, API routes and metadata
+  // files pass through untouched.
+  if (
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/_vercel/") ||
+    pathname.startsWith("/api/") ||
+    isMetadataPath(pathname)
+  ) {
+    return NextResponse.next();
+  }
+
+  // Rewrite to the real /links/* route; the visitor's URL stays
+  // root-level. RSC rewrite headers propagate automatically.
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? "/links" : `/links${pathname}`;
+  return NextResponse.rewrite(url);
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hostname = requestHostname(request);
+
+  if (hostname === LINKS_HOST) {
+    return handleLinksHost(request);
+  }
 
   if (hostname === ADMIN_HOST) {
     return handleAdminHost(request);

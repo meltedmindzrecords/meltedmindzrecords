@@ -7,6 +7,7 @@ import { SITE_IMAGES_BUCKET } from "@/lib/supabaseBrowser";
 import { releaseInstant } from "@/lib/time";
 
 import { useAdmin } from "./AdminShell";
+import LinkBioEditor from "./LinkBioEditor";
 import { slugify, type CmsConfig, type Field, type Row } from "./cms";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
@@ -505,6 +506,36 @@ function Editor({
           </div>
         ))}
       </div>
+      {config.table === "artists" && (
+        <div className="mt-8 border-t border-white/10 pt-6">
+          {initial.id ? (
+            <LinkBioEditor
+              artistId={initial.id}
+              slug={String(values.slug ?? initial.slug ?? "")}
+              urls={{
+                spotify: previewSrc(values.spotify_url),
+                apple_music: previewSrc(values.apple_music_url),
+                amazon_music: previewSrc(values.amazon_music_url),
+                youtube: previewSrc(values.youtube_url),
+                instagram: previewSrc(values.instagram_url),
+                tiktok: previewSrc(values.tiktok_url),
+                x: previewSrc(values.x_url),
+                facebook: previewSrc(values.facebook_url),
+                shop: previewSrc(values.shop_url),
+                website: previewSrc(values.website_url),
+              }}
+            />
+          ) : (
+            <div>
+              <h3 className="text-lg font-semibold">Link in Bio</h3>
+              <p className="mt-1 text-[14px] text-white/60">
+                Save this artist first — link-in-bio settings appear once the
+                artist exists.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       <div className="sticky bottom-0 -mx-5 mt-8 flex flex-wrap justify-end gap-3 border-t border-white/10 bg-zinc-950/95 px-5 py-4 sm:-mx-8 sm:px-8">
         <button type="button" onClick={onCancel} className="admin-btn">Cancel</button>
         <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">

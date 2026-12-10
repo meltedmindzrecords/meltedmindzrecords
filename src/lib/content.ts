@@ -1,6 +1,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  normalizeLinkOrder,
+  normalizeTheme,
+  type LinkBioSettings,
+} from "@/lib/linkBio";
 import { releaseInstant } from "@/lib/time";
+
+export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
 
 export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
 
@@ -14,6 +21,8 @@ export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
  */
 
 export type Artist = {
+  /** Supabase row id (null for the built-in fallback artists). Needed to load the artist's link-in-bio settings. */
+  id: number | null;
   slug: string;
   name: string;
   genre: string;
@@ -89,6 +98,7 @@ const noLinks = {
 
 export const fallbackArtists: Artist[] = [
   {
+    id: null,
     slug: "lil-rappy",
     name: "B1AK3",
     genre: "Melodic Rap / Hip-Hop",
@@ -107,6 +117,7 @@ export const fallbackArtists: Artist[] = [
     isLegacy: false,
   },
   {
+    id: null,
     slug: "rachel-ann",
     name: "Rachel Ann",
     genre: "Alternative / Pop-Punk",
@@ -116,6 +127,7 @@ export const fallbackArtists: Artist[] = [
     isLegacy: false,
   },
   {
+    id: null,
     slug: "okay-boomhauer",
     name: "Okay Boomhauer",
     genre: "Rock / Alternative (Band)",
@@ -134,6 +146,7 @@ export const fallbackArtists: Artist[] = [
     isLegacy: false,
   },
   {
+    id: null,
     slug: "everstatic",
     name: "Everstatic",
     genre: "Alternative / Rock",
@@ -277,6 +290,7 @@ export async function getArtists(): Promise<Artist[]> {
     .map((r) => {
       const name = str(r.name);
       return {
+        id: numId(r.id),
         slug: str(r.slug, slugify(name)),
         name,
         genre: str(r.genre),
@@ -309,6 +323,45 @@ export async function getArtists(): Promise<Artist[]> {
 export async function getArtist(slug: string): Promise<Artist | null> {
   const artists = await getArtists();
   return artists.find((a) => a.slug === slug) ?? null;
+}
+
+/** A Supabase bigint id as a number, or null when it isn't one. */
+function numId(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
+  return null;
+}
+
+/**
+ * An artist's link-in-bio settings (public.artist_link_bio_settings).
+ * Null when there is no row, the artist has no id (built-in fallback), or
+ * the table is absent (before the settings migration runs) — the page then
+ * renders the default look, so the site never breaks on the old schema.
+ */
+export async function getLinkBioSettings(artistId: number | null): Promise<LinkBioSettings | null> {
+  if (!artistId) return null;
+  const supabase = getClient();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("artist_link_bio_settings")
+      .select("link_order,theme")
+      .eq("artist_id", artistId)
+      .maybeSingle();
+    if (error) {
+      console.warn(`[cms] artist_link_bio_settings: ${error.message} (using default link page)`);
+      return null;
+    }
+    if (!data) return null;
+    const row = data as Row;
+    return {
+      linkOrder: normalizeLinkOrder(row.link_order),
+      theme: normalizeTheme(row.theme),
+    };
+  } catch (err) {
+    console.warn("[cms] artist_link_bio_settings unreachable (using default link page)", err);
+    return null;
+  }
 }
 
 /** The artist whose OLD page address this was (their page moved), if any. */
