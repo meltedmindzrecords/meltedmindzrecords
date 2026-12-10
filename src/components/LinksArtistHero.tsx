@@ -5,6 +5,42 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { openCookiePreferences } from "@/lib/cookie-consent";
+import type { LinkBioTabFont } from "@/lib/linkBio";
+
+/**
+ * Tab-font classes, by the artist's chosen tab font. 'great-vibes' is
+ * the Vanity default (Great Vibes script, 26px, as the page looks now).
+ * The other three are the artist's own branding: clean sans (the
+ * site's Inter Tight), bold display (the site's Roboto Flex) and
+ * classic serif (Playfair Display). Sizes differ per face because the
+ * same point size reads very differently across them — script at 26px
+ * is the reference the others are sized against.
+ */
+const TAB_FONT_CLASSES: Record<
+  LinkBioTabFont,
+  { nav: string; menu: string; heading: string }
+> = {
+  "great-vibes": {
+    nav: "font-script text-[26px] leading-none",
+    menu: "font-script text-[28px] leading-none",
+    heading: "font-script text-5xl leading-none",
+  },
+  sans: {
+    nav: "font-sans text-[19px] font-semibold tracking-wide leading-none",
+    menu: "font-sans text-[20px] font-semibold tracking-wide leading-none",
+    heading: "font-sans text-4xl font-bold leading-none",
+  },
+  display: {
+    nav: "font-display text-[22px] font-semibold tracking-[0.06em] leading-none",
+    menu: "font-display text-[24px] font-semibold tracking-[0.06em] leading-none",
+    heading: "font-display text-5xl leading-none",
+  },
+  serif: {
+    nav: "font-serif text-[24px] italic leading-none",
+    menu: "font-serif text-[26px] italic leading-none",
+    heading: "font-serif text-5xl italic leading-none",
+  },
+};
 
 /**
  * Vanity-style single-screen artist mini-site (client half).
@@ -21,7 +57,9 @@ import { openCookiePreferences } from "@/lib/cookie-consent";
  * The server page decides WHICH nav items and footer links exist (from
  * the artist's URLs and link-in-bio settings); this component only
  * renders what it is given and never invents a link. Tour and Signup
- * are always shown — they are panels, not links.
+ * are panels, not links — they show unless the artist hid that tab.
+ * The tabs' font and text colour are the ARTIST's branding (tab_font /
+ * tab_color in the settings); the theme chrome stays the label's look.
  */
 
 export type LinksChrome = {
@@ -56,6 +94,14 @@ export type LinksHeroProps = {
   image: string;
   imageOptimizable: boolean;
   chrome: LinksChrome;
+  /** The artist's chosen tab font ('great-vibes' = the Vanity look). */
+  tabFont: LinkBioTabFont;
+  /** The artist's brand colour for the tab text (#RRGGBB), or null = theme colours. */
+  tabColor: string | null;
+  /** Tour panel tab — false when the artist hid it. */
+  showTour: boolean;
+  /** Signup panel tab — false when the artist hid it. */
+  showSignup: boolean;
   /** Outbound shop URL, when the artist has one and 'shop' is visible. */
   shopHref: string | null;
   /** Listen target: latest matched release, else first visible streaming URL. */
@@ -98,6 +144,10 @@ export default function LinksArtistHero({
   image,
   imageOptimizable,
   chrome,
+  tabFont,
+  tabColor,
+  showTour,
+  showSignup,
   shopHref,
   listenHref,
   watchHref,
@@ -147,10 +197,22 @@ export default function LinksArtistHero({
     setPanel(next);
   }
 
-  const navLinkClass =
-    "font-script text-[26px] leading-none transition hover:opacity-70";
-  const menuItemClass =
-    "font-script block w-full py-2 text-left text-[28px] leading-none";
+  const font = TAB_FONT_CLASSES[tabFont];
+  // The artist's brand colour, when they set one, tints the tab text
+  // (desktop nav, Menu button, mobile menu items). An inline style
+  // beats the theme's text-white class; unset keeps the theme colours.
+  const tabStyle = tabColor ? { color: tabColor } : undefined;
+  const visibleTabLabels = [
+    ...(shopHref ? ["Shop"] : []),
+    ...(showTour ? ["Tour"] : []),
+    ...(listenHref ? ["Listen"] : []),
+    ...(watchHref ? ["Watch"] : []),
+    ...(showSignup ? ["Signup"] : []),
+  ];
+  const hasTabs = visibleTabLabels.length > 0;
+
+  const navLinkClass = `${font.nav} transition hover:opacity-70`;
+  const menuItemClass = `${font.menu} block w-full py-2 text-left`;
 
   return (
     <div className="relative h-[100svh] w-full overflow-hidden bg-black text-white">
@@ -181,67 +243,81 @@ export default function LinksArtistHero({
           {name}
         </p>
 
-        {/* Desktop nav: the five items, always in this order. */}
-        <nav
-          aria-label={`${name} — Shop, Tour, Listen, Watch, Signup`}
-          className="hidden items-start gap-6 md:flex lg:gap-8"
-        >
-          {shopHref ? (
-            <a
-              href={shopHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${navLinkClass} ${chrome.navText}`}
-            >
-              Shop
-            </a>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => openPanel("tour")}
-            className={`${navLinkClass} ${chrome.navText}`}
+        {/* Desktop nav: the visible tabs, always in this order. */}
+        {hasTabs ? (
+          <nav
+            aria-label={`${name} — ${visibleTabLabels.join(", ")}`}
+            className="hidden items-start gap-6 md:flex lg:gap-8"
           >
-            Tour
-          </button>
-          {listenHref ? (
-            <a
-              href={listenHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${navLinkClass} ${chrome.navText}`}
-            >
-              Listen
-            </a>
-          ) : null}
-          {watchHref ? (
-            <a
-              href={watchHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${navLinkClass} ${chrome.navText}`}
-            >
-              Watch
-            </a>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => openPanel("signup")}
-            className={`${navLinkClass} ${chrome.navText}`}
-          >
-            Signup
-          </button>
-        </nav>
+            {shopHref ? (
+              <a
+                href={shopHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={tabStyle}
+                className={`${navLinkClass} ${chrome.navText}`}
+              >
+                Shop
+              </a>
+            ) : null}
+            {showTour ? (
+              <button
+                type="button"
+                onClick={() => openPanel("tour")}
+                style={tabStyle}
+                className={`${navLinkClass} ${chrome.navText}`}
+              >
+                Tour
+              </button>
+            ) : null}
+            {listenHref ? (
+              <a
+                href={listenHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={tabStyle}
+                className={`${navLinkClass} ${chrome.navText}`}
+              >
+                Listen
+              </a>
+            ) : null}
+            {watchHref ? (
+              <a
+                href={watchHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={tabStyle}
+                className={`${navLinkClass} ${chrome.navText}`}
+              >
+                Watch
+              </a>
+            ) : null}
+            {showSignup ? (
+              <button
+                type="button"
+                onClick={() => openPanel("signup")}
+                style={tabStyle}
+                className={`${navLinkClass} ${chrome.navText}`}
+              >
+                Signup
+              </button>
+            ) : null}
+          </nav>
+        ) : null}
 
-        {/* Mobile nav: a Menu that reveals the same five items, same order. */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-label="Menu"
-          className={`font-script text-[26px] leading-none md:hidden ${chrome.menuButton}`}
-        >
-          Menu
-        </button>
+        {/* Mobile nav: a Menu that reveals the same visible tabs, same order. */}
+        {hasTabs ? (
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-label="Menu"
+            style={tabStyle}
+            className={`${font.nav} md:hidden ${chrome.menuButton}`}
+          >
+            Menu
+          </button>
+        ) : null}
       </header>
 
       {menuOpen ? (
@@ -255,25 +331,30 @@ export default function LinksArtistHero({
               target="_blank"
               rel="noopener noreferrer"
               role="menuitem"
+              style={tabStyle}
               className={menuItemClass}
             >
               Shop
             </a>
           ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openPanel("tour")}
-            className={menuItemClass}
-          >
-            Tour
-          </button>
+          {showTour ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => openPanel("tour")}
+              style={tabStyle}
+              className={menuItemClass}
+            >
+              Tour
+            </button>
+          ) : null}
           {listenHref ? (
             <a
               href={listenHref}
               target="_blank"
               rel="noopener noreferrer"
               role="menuitem"
+              style={tabStyle}
               className={menuItemClass}
             >
               Listen
@@ -285,19 +366,23 @@ export default function LinksArtistHero({
               target="_blank"
               rel="noopener noreferrer"
               role="menuitem"
+              style={tabStyle}
               className={menuItemClass}
             >
               Watch
             </a>
           ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openPanel("signup")}
-            className={menuItemClass}
-          >
-            Signup
-          </button>
+          {showSignup ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => openPanel("signup")}
+              style={tabStyle}
+              className={menuItemClass}
+            >
+              Signup
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -359,7 +444,7 @@ export default function LinksArtistHero({
             className={`links-panel-in absolute inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto sm:max-w-md ${chrome.panel}`}
           >
             <div className="flex items-start justify-between gap-4 px-6 pt-6">
-              <h2 className={chrome.panelHeading}>
+              <h2 className={`${font.heading} ${chrome.panelHeading}`}>
                 {panel === "tour" ? "Tour Dates" : "Signup"}
               </h2>
               <button
