@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * Atlantic-style roster: a 6-column grid of exact square photos (13.75vw
  * columns, 1.2875vw / 1.6667vw gaps, centred in 88.9375vw) with the
  * artist name centred on each one, a mailing-list block in the grid flow,
- * and "+ Load More". The "Artists" / "Legacy Artists" tabs and the
+ * and "Load More". The "Artists" / "Legacy Artists" tabs and the
  * "Select an Artist" dropdown live in the site header (Navbar), not on
  * this page — Atlantic has no page heading and no separate filter row;
  * the grid starts at once below the header.
@@ -34,7 +34,7 @@ export default async function ArtistsPage() {
       <ArtistGrid
         artists={currentArtists}
         legacyArtists={legacyArtists}
-        mailingTitle="New Music, Shows & Releases — Straight To Your Inbox"
+        mailingTitle="Join Our Mailing List To Hear The Latest From All Our Artists"
       />
     </div>
   );

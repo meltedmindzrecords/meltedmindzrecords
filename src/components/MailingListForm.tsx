@@ -67,7 +67,7 @@ export default function MailingListForm({
       <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
       {state === "done" ? (
         <p className={`${plain ? "" : "mx-auto "}mt-4 max-w-md text-white/70`}>
-          You&rsquo;re in. Watch your inbox.
+          Thank you for signing up!
         </p>
       ) : (
         <form
