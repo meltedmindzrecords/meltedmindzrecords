@@ -1,4 +1,5 @@
 import {
+  FaAmazon,
   FaBagShopping,
   FaInstagram,
   FaSpotify,
@@ -9,7 +10,7 @@ import {
   FaFacebook,
   FaGlobe,
 } from "react-icons/fa6";
-import { SiAmazonmusic, SiApplemusic } from "react-icons/si";
+import { SiApplemusic } from "react-icons/si";
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   Spotify: FaSpotify,
@@ -19,8 +20,9 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   TikTok: FaTiktok,
   X: FaXTwitter,
   Facebook: FaFacebook,
-  // The Amazon Music mark itself (Simple Icons), not the Amazon "a".
-  "Amazon Music": SiAmazonmusic,
+  // No dedicated Amazon Music glyph in the installed react-icons version,
+  // so the Amazon brand mark stands in for it.
+  "Amazon Music": FaAmazon,
   Shop: FaBagShopping,
   Website: FaGlobe,
 };
