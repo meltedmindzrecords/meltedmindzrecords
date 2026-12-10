@@ -1,0 +1,440 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+/**
+ * Vanity-style single-screen artist mini-site (client half).
+ *
+ * The page is one fixed full-viewport hero: the artist's own photo
+ * full-bleed, no scroll, no sections below. Everything lives in the
+ * navigation — Shop, Tour, Listen, Watch, Signup — over a transparent
+ * header, with a thin legal footer bar at the very bottom. Tour and
+ * Signup open slide-in panels from the right; Shop, Listen and Watch
+ * link out in a new tab. There are no social icons on the page itself;
+ * socials appear as small plain text links in the footer bar.
+ *
+ * The server page decides WHICH nav items and footer links exist (from
+ * the artist's URLs and link-in-bio settings); this component only
+ * renders what it is given and never invents a link. Tour and Signup
+ * are always shown — they are panels, not links.
+ */
+
+export type LinksChrome = {
+  /** Header wordmark + nav text (white on the photo, with a shadow). */
+  navText: string;
+  /** Mobile "Menu" button. */
+  menuButton: string;
+  /** Mobile menu panel (same five items, same order). */
+  menuPanel: string;
+  /** Thin footer bar overlaid at the bottom of the hero. */
+  footerBar: string;
+  /** Footer text links. */
+  footerLink: string;
+  /** Slide-in panel shell (Tour / Signup). */
+  panel: string;
+  /** Panel heading ("Tour Dates", "Signup") — script font. */
+  panelHeading: string;
+  /** Panel body text. */
+  panelText: string;
+  /** Red X that closes a panel. */
+  panelClose: string;
+  /** Red "SIGN UP" button. */
+  signupButton: string;
+  /** Signup email input. */
+  signupInput: string;
+  /** Signup panel footer links. */
+  panelFooterLink: string;
+};
+
+export type LinksHeroProps = {
+  name: string;
+  image: string;
+  imageOptimizable: boolean;
+  chrome: LinksChrome;
+  /** Outbound shop URL, when the artist has one and 'shop' is visible. */
+  shopHref: string | null;
+  /** Listen target: latest matched release, else first visible streaming URL. */
+  listenHref: string | null;
+  /** Outbound YouTube URL, when the artist has one and 'youtube' is visible. */
+  watchHref: string | null;
+  /** Social + website text links for the footer bar, in link_order order. */
+  socials: { label: string; href: string }[];
+};
+
+type Panel = "tour" | "signup" | null;
+
+const LEGAL_LINKS = [
+  { label: "Terms of Use", href: "/terms-of-use" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  {
+    label: "Do Not Sell or Share My Personal Information",
+    href: "/do-not-sell",
+  },
+  { label: "Cookie Policy", href: "/cookie-policy" },
+] as const;
+
+export default function LinksArtistHero({
+  name,
+  image,
+  imageOptimizable,
+  chrome,
+  shopHref,
+  listenHref,
+  watchHref,
+  socials,
+}: LinksHeroProps) {
+  const [panel, setPanel] = useState<Panel>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [signupState, setSignupState] = useState<
+    "idle" | "loading" | "done" | "error"
+  >("idle");
+  const [signupError, setSignupError] = useState("");
+
+  useEffect(() => {
+    if (!panel) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPanel(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [panel]);
+
+  async function handleSignup(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email) return;
+    setSignupState("loading");
+    setSignupError("");
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, marketingConsent }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Something went wrong");
+      setSignupState("done");
+      setEmail("");
+      setMarketingConsent(false);
+    } catch (err) {
+      setSignupState("error");
+      setSignupError(err instanceof Error ? err.message : "Something went wrong");
+    }
+  }
+
+  function openPanel(next: Exclude<Panel, null>) {
+    setMenuOpen(false);
+    setPanel(next);
+  }
+
+  const navLinkClass =
+    "font-script text-[26px] leading-none transition hover:opacity-70";
+  const menuItemClass =
+    "font-script block w-full py-2 text-left text-[28px] leading-none";
+
+  return (
+    <div className="relative h-[100svh] w-full overflow-hidden bg-black text-white">
+      {/* The photo IS the page. */}
+      <Image
+        src={image}
+        alt={name}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[50%_25%]"
+        unoptimized={!imageOptimizable}
+      />
+      {/* Neutral legibility scrims, top and bottom — black only, never a
+          theme colour wash; the photo itself is never recoloured. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent"
+      />
+
+      {/* Transparent header: artist name as the wordmark, nav top-right. */}
+      <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-6">
+        <p className={`display text-[26px] leading-none sm:text-3xl ${chrome.navText}`}>
+          {name}
+        </p>
+
+        {/* Desktop nav: the five items, always in this order. */}
+        <nav
+          aria-label={`${name} — Shop, Tour, Listen, Watch, Signup`}
+          className="hidden items-start gap-6 md:flex lg:gap-8"
+        >
+          {shopHref ? (
+            <a
+              href={shopHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${navLinkClass} ${chrome.navText}`}
+            >
+              Shop
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => openPanel("tour")}
+            className={`${navLinkClass} ${chrome.navText}`}
+          >
+            Tour
+          </button>
+          {listenHref ? (
+            <a
+              href={listenHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${navLinkClass} ${chrome.navText}`}
+            >
+              Listen
+            </a>
+          ) : null}
+          {watchHref ? (
+            <a
+              href={watchHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${navLinkClass} ${chrome.navText}`}
+            >
+              Watch
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => openPanel("signup")}
+            className={`${navLinkClass} ${chrome.navText}`}
+          >
+            Signup
+          </button>
+        </nav>
+
+        {/* Mobile nav: a Menu that reveals the same five items, same order. */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-expanded={menuOpen}
+          aria-label="Menu"
+          className={`font-script text-[26px] leading-none md:hidden ${chrome.menuButton}`}
+        >
+          Menu
+        </button>
+      </header>
+
+      {menuOpen ? (
+        <div
+          className={`absolute inset-x-0 top-16 z-30 mx-4 px-5 py-4 md:hidden ${chrome.menuPanel}`}
+          role="menu"
+        >
+          {shopHref ? (
+            <a
+              href={shopHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className={menuItemClass}
+            >
+              Shop
+            </a>
+          ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => openPanel("tour")}
+            className={menuItemClass}
+          >
+            Tour
+          </button>
+          {listenHref ? (
+            <a
+              href={listenHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className={menuItemClass}
+            >
+              Listen
+            </a>
+          ) : null}
+          {watchHref ? (
+            <a
+              href={watchHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className={menuItemClass}
+            >
+              Watch
+            </a>
+          ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => openPanel("signup")}
+            className={menuItemClass}
+          >
+            Signup
+          </button>
+        </div>
+      ) : null}
+
+      {/* Thin legal footer bar at the very bottom of the hero. */}
+      <footer
+        className={`absolute inset-x-0 bottom-0 z-30 px-4 py-3 sm:px-8 ${chrome.footerBar}`}
+      >
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] leading-relaxed sm:text-xs">
+          <span>© 2026 {name}</span>
+          {LEGAL_LINKS.map((link) => (
+            <span key={link.href} className="flex items-center gap-3">
+              <span aria-hidden="true">|</span>
+              <Link href={link.href} className={chrome.footerLink}>
+                {link.label}
+              </Link>
+            </span>
+          ))}
+          {socials.map((social) => (
+            <span key={social.label} className="flex items-center gap-3">
+              <span aria-hidden="true">|</span>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${name} on ${social.label}`}
+                className={chrome.footerLink}
+              >
+                {social.label}
+              </a>
+            </span>
+          ))}
+        </p>
+      </footer>
+
+      {/* Slide-in panels (Tour / Signup). */}
+      {panel ? (
+        <>
+          <button
+            type="button"
+            aria-label="Close panel"
+            onClick={() => setPanel(null)}
+            className="absolute inset-0 z-40 cursor-default bg-black/40"
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={panel === "tour" ? "Tour Dates" : "Signup"}
+            className={`links-panel-in absolute inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto sm:max-w-md ${chrome.panel}`}
+          >
+            <div className="flex items-start justify-between gap-4 px-6 pt-6">
+              <h2 className={chrome.panelHeading}>
+                {panel === "tour" ? "Tour Dates" : "Signup"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPanel(null)}
+                aria-label="Close"
+                className={chrome.panelClose}
+              >
+                ✕
+              </button>
+            </div>
+
+            {panel === "tour" ? (
+              <div className={`flex-1 px-6 pb-8 pt-4 ${chrome.panelText}`}>
+                {/*
+                  There is no tour data source in this repo (no tour or
+                  Seated field on the artist record, no tour table), so
+                  the panel can only say plainly that there are no
+                  upcoming dates. Never invent a date, venue or ticket
+                  link. When a tour source is added, real dates list here.
+                */}
+                <p className="text-[15px] leading-relaxed">No upcoming dates</p>
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col px-6 pb-8 pt-4">
+                <p className={`text-[15px] leading-relaxed ${chrome.panelText}`}>
+                  Please sign up for the {name} mailing list and we&rsquo;ll
+                  keep you up to date on news, tours, music and much more.
+                </p>
+                {signupState === "done" ? (
+                  <p className={`mt-6 text-[15px] ${chrome.panelText}`} role="status">
+                    Thank you for signing up!
+                  </p>
+                ) : (
+                  <form onSubmit={handleSignup} className="mt-6">
+                    <label
+                      htmlFor="links-signup-email"
+                      className={`caps block text-[11px] tracking-[0.2em] ${chrome.panelText}`}
+                    >
+                      Email address *
+                    </label>
+                    <input
+                      id="links-signup-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email address"
+                      className={`mt-2 w-full px-4 py-3 text-[15px] outline-none ${chrome.signupInput}`}
+                    />
+                    <label
+                      className={`mt-4 flex items-start gap-3 text-left text-xs leading-relaxed ${chrome.panelText}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={marketingConsent}
+                        onChange={(e) => setMarketingConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
+                      />
+                      <span>
+                        Yes, email me news and marketing from Melted Mindz
+                        Records about {name}. See our{" "}
+                        <Link href="/privacy-policy" className="underline">
+                          Privacy Policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {signupState === "error" ? (
+                      <p className="mt-3 text-sm text-red-600" role="alert">
+                        {signupError}
+                      </p>
+                    ) : null}
+                    <button
+                      type="submit"
+                      disabled={signupState === "loading"}
+                      className={`caps mt-6 w-full px-6 py-3.5 text-[13px] disabled:opacity-50 ${chrome.signupButton}`}
+                    >
+                      {signupState === "loading" ? "Signing up…" : "Sign up"}
+                    </button>
+                  </form>
+                )}
+                <p
+                  className={`mt-auto pt-10 text-center text-[11px] leading-relaxed ${chrome.panelText}`}
+                >
+                  <Link href="/privacy-policy" className={chrome.panelFooterLink}>
+                    Privacy Policy
+                  </Link>
+                  {" | "}
+                  <Link href="/do-not-sell" className={chrome.panelFooterLink}>
+                    Your Privacy Choices
+                  </Link>
+                  {" | "}
+                  <Link href="/do-not-sell" className={chrome.panelFooterLink}>
+                    Do Not Sell My Personal Information
+                  </Link>
+                  <span className="mt-1 block">© 2026 {name}</span>
+                </p>
+              </div>
+            )}
+          </aside>
+        </>
+      ) : null}
+    </div>
+  );
+}

@@ -3,6 +3,10 @@
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-display-face), "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  /* Flowing italic script for the /links nav items and panel headings.
+     The variable is set by next/font/google in the links layout only
+     (src/app/links/layout.tsx), so the main site never loads the font. */
+  --font-script: var(--font-script-face), "Segoe Script", "Brush Script MT", cursive;
 }
 
 :root {
@@ -636,5 +640,253 @@ html.is-admin .grain {
   .admin-btn-sm:not(.admin-btn-block) {
     padding: 0.55rem 1.1rem;
     font-size: 14px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Cookie consent (src/components/CookieConsent.tsx)                    */
+/*                                                                     */
+/* These classes previously had NO rules anywhere in the repo, so the  */
+/* banner and the preferences modal rendered unstyled on the main      */
+/* site. The rules below style both variants the same way: a black     */
+/* bottom bar (banner) and a dark centred modal, with molten-red       */
+/* accents. The /links variant only changes the copy layout (long      */
+/* text, X dismiss, "Cookie Settings" on the right) via                */
+/* .cookie-banner--links — the main-site banner is unaffected apart    */
+/* from now actually being styled.                                     */
+/* ------------------------------------------------------------------ */
+
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  background: #000;
+  color: #fff;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 1rem 1.25rem 1.25rem;
+}
+.cookie-banner__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.cookie-banner__text {
+  margin-top: 0.5rem;
+  max-width: 56rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+}
+.cookie-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.cookie-banner__accept,
+.cookie-banner__decline,
+.cookie-banner__customise,
+.cookie-banner__settings {
+  border-radius: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cookie-banner__accept {
+  border-color: var(--molten);
+  background: var(--molten);
+  color: #000;
+}
+.cookie-banner__accept:hover,
+.cookie-banner__decline:hover,
+.cookie-banner__customise:hover,
+.cookie-banner__settings:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+.cookie-banner__policy {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+.cookie-banner__link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Links-page variant: long label copy, X top-right, "Cookie Settings"
+   on the right. The X saves accept-all (see CookieConsent.tsx). */
+.cookie-banner--links {
+  padding-right: 3.5rem;
+}
+.cookie-banner--links .cookie-banner__text {
+  max-width: 72rem;
+}
+.cookie-banner--links .cookie-banner__actions {
+  justify-content: flex-end;
+}
+.cookie-banner__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cookie-banner__close:hover {
+  color: var(--molten);
+}
+
+/* Preferences modal. */
+.cookie-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 1rem;
+}
+.cookie-modal {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+.cookie-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cookie-modal__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.cookie-modal__close {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cookie-modal__close:hover {
+  color: var(--molten);
+}
+.cookie-modal__intro {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.7);
+}
+.cookie-category {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cookie-category__name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.cookie-category__tag {
+  margin-left: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.6);
+}
+.cookie-category__desc {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.65);
+}
+.cookie-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.cookie-switch[data-on="true"] {
+  border-color: var(--molten);
+  background: var(--molten);
+}
+.cookie-switch:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+.cookie-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  height: calc(1.5rem - 6px);
+  width: calc(1.5rem - 6px);
+  border-radius: 9999px;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.cookie-switch[data-on="true"] .cookie-switch__knob {
+  transform: translateX(1.25rem);
+}
+.cookie-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* /links slide-in panels (Tour / Signup)                              */
+/* ------------------------------------------------------------------ */
+
+.links-panel-in {
+  animation: links-panel-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes links-panel-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links-panel-in {
+    animation: none !important;
   }
 }

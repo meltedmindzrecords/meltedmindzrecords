@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   OPEN_PREFERENCES_EVENT,
+  openCookiePreferences,
   readConsent,
   saveConsent,
   type ConsentState,
@@ -13,11 +14,11 @@ import {
 /**
  * The site's own cookie consent: banner + preferences modal.
  *
- * Mounted in the public-site layout only, so it never appears in /admin.
- * It renders nothing until it has mounted (consent lives in the browser,
- * so the first render can't know whether a choice already exists — and
- * rendering the banner server-side would flash it at visitors who have
- * already chosen).
+ * Mounted in the public-site layout and in the /links layout, so it
+ * never appears in /admin. It renders nothing until it has mounted
+ * (consent lives in the browser, so the first render can't know whether
+ * a choice already exists — and rendering the banner server-side would
+ * flash it at visitors who have already chosen).
  *
  * Behaviour:
  * - No saved consent -> banner shows. Accept all / Reject all save the
@@ -26,8 +27,22 @@ import {
  *   is not a choice). When a choice already exists, closing it just
  *   closes it — the visitor changes their mind through "Cookie settings"
  *   in the footer, which opens this modal again.
+ *
+ * Copy variants (same storage, same modal, same saveConsent either way):
+ * - "default" (the main site): short "We use cookies" banner.
+ * - "links" (the /links artist pages): the long label banner text,
+ *   headed "THIS WEBSITE USES COOKIES". Its copy says closing the box
+ *   counts as consent, so the X dismisses by saving accept-all through
+ *   the existing saveConsent — it does not merely hide the bar. A
+ *   "Cookie Settings" control opens the same preferences modal via
+ *   openCookiePreferences().
  */
-export default function CookieConsent() {
+export default function CookieConsent({
+  copy = "default",
+}: {
+  /** "links" = the long label banner text on the /links artist pages. */
+  copy?: "default" | "links";
+}) {
   const [mounted, setMounted] = useState(false);
   const [consent, setConsent] = useState<ConsentState | null>(null);
   const [bannerOpen, setBannerOpen] = useState(false);
@@ -86,48 +101,90 @@ export default function CookieConsent() {
     <>
       {bannerOpen && !prefsOpen && (
         <div
-          className="cookie-banner is-visible"
+          className={`cookie-banner is-visible${copy === "links" ? " cookie-banner--links" : ""}`}
           role="dialog"
           aria-live="polite"
           aria-label="Cookie consent"
         >
-          <p className="cookie-banner__title">We use cookies</p>
-          <p className="cookie-banner__text">
-            We use cookies to keep the site working and to understand how
-            it&rsquo;s used. Accept all for the full experience, or choose
-            what you&rsquo;re happy with — you can change your mind any time
-            from the footer.
-          </p>
-          <div className="cookie-banner__actions">
-            <button
-              type="button"
-              className="cookie-banner__accept"
-              onClick={() => choose(true, true)}
-            >
-              Accept all
-            </button>
-            <button
-              type="button"
-              className="cookie-banner__decline"
-              onClick={() => choose(false, false)}
-            >
-              Reject all
-            </button>
-            <button
-              type="button"
-              className="cookie-banner__customise"
-              onClick={openPreferences}
-            >
-              Customise
-            </button>
-          </div>
-          <p className="cookie-banner__policy">
-            Read the full{" "}
-            <Link href="/cookie-policy" className="cookie-banner__link">
-              Cookie Policy
-            </Link>
-            .
-          </p>
+          {copy === "links" ? (
+            <>
+              <button
+                type="button"
+                className="cookie-banner__close"
+                onClick={() => choose(true, true)}
+                aria-label="Close cookie banner"
+              >
+                ✕
+              </button>
+              <p className="cookie-banner__title">THIS WEBSITE USES COOKIES</p>
+              <p className="cookie-banner__text">
+                Melted Mindz Records (&ldquo;Melted Mindz&rdquo;) processes
+                your personal information to measure and improve Melted Mindz
+                Records websites and services, to assist our marketing
+                campaigns, and to provide personalized content and
+                advertising. We also share information about your use of our
+                site with our social media, advertising and analytics
+                partners. By continuing to use this website or by closing this
+                box, you are indicating your consent to our use of those
+                cookies. You can also update your cookie preferences by
+                clicking &ldquo;Cookie Settings&rdquo; on the right. For more
+                information see{" "}
+                <Link href="/privacy-policy" className="cookie-banner__link">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+              <div className="cookie-banner__actions">
+                <button
+                  type="button"
+                  className="cookie-banner__settings"
+                  onClick={openCookiePreferences}
+                >
+                  Cookie Settings
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="cookie-banner__title">We use cookies</p>
+              <p className="cookie-banner__text">
+                We use cookies to keep the site working and to understand how
+                it&rsquo;s used. Accept all for the full experience, or choose
+                what you&rsquo;re happy with — you can change your mind any time
+                from the footer.
+              </p>
+              <div className="cookie-banner__actions">
+                <button
+                  type="button"
+                  className="cookie-banner__accept"
+                  onClick={() => choose(true, true)}
+                >
+                  Accept all
+                </button>
+                <button
+                  type="button"
+                  className="cookie-banner__decline"
+                  onClick={() => choose(false, false)}
+                >
+                  Reject all
+                </button>
+                <button
+                  type="button"
+                  className="cookie-banner__customise"
+                  onClick={openPreferences}
+                >
+                  Customise
+                </button>
+              </div>
+              <p className="cookie-banner__policy">
+                Read the full{" "}
+                <Link href="/cookie-policy" className="cookie-banner__link">
+                  Cookie Policy
+                </Link>
+                .
+              </p>
+            </>
+          )}
         </div>
       )}
 
