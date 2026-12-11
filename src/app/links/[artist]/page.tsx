@@ -21,6 +21,8 @@ import {
 import {
   orderLinkBio,
   type LinkBioKey,
+  type LinkBioTab,
+  type LinkBioTabFont,
   type LinkBioTheme,
 } from "@/lib/linkBio";
 
@@ -91,7 +93,7 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
     footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
     footerLink: "",
     panel: "bg-white text-black",
-    panelHeading: "font-script text-5xl leading-none text-black",
+    panelHeading: "text-5xl leading-none text-black",
     panelText: "text-black/80",
     panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
     signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
@@ -106,7 +108,7 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
     footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
     footerLink: "",
     panel: "bg-white text-black",
-    panelHeading: "font-script text-5xl leading-none text-black",
+    panelHeading: "text-5xl leading-none text-black",
     panelText: "text-black/80",
     panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
     signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
@@ -121,7 +123,7 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
     footerBar: "bg-black/60 text-white font-['forevs',sans-serif]",
     footerLink: "",
     panel: "bg-[#F2EFE8] text-black",
-    panelHeading: "font-script text-5xl leading-none text-black",
+    panelHeading: "text-5xl leading-none text-black",
     panelText: "text-black/80",
     panelClose: "text-2xl leading-none text-molten transition hover:opacity-70",
     signupButton: "bg-molten text-black transition hover:bg-black hover:text-white",
@@ -147,20 +149,29 @@ const THEME_CHROME: Record<LinkBioTheme, LinksChrome> = {
  * Nav mapping (fixed nav order: Shop, Tour, Listen, Watch, Signup —
  * link_order governs WHICH of Shop/Listen/Watch appear, not the nav
  * sequence):
- * - Shop: only when shopUrl exists and 'shop' is visible per settings.
+ * - Shop: only when shopUrl exists, 'shop' is visible per settings,
+ *   and the artist has not hidden the Shop tab.
  * - Listen: the latest matched release's listenLink() (release
  *   link_url, else spotify/apple/youtube) when a release matches —
  *   an upcoming release uses its first pre-save link instead — else
  *   the first visible artist streaming URL in link_order order
- *   (spotify → apple_music → amazon_music). Omitted when none exists.
- *   Release name-matching is used exactly as-is; a mismatch (e.g. a
- *   release credited to an old name) is a data issue, not fixed here.
- * - Watch: only when youtubeUrl exists and 'youtube' is visible.
- * - Tour / Signup: always shown — they are panels, not link keys.
+ *   (spotify → apple_music → amazon_music). Omitted when none exists
+ *   or the artist hid the Listen tab. Release name-matching is used
+ *   exactly as-is; a mismatch (e.g. a release credited to an old name)
+ *   is a data issue, not fixed here.
+ * - Watch: only when youtubeUrl exists, 'youtube' is visible, and the
+ *   artist has not hidden the Watch tab.
+ * - Tour / Signup: panels, not link keys — always shown unless the
+ *   artist hid that tab in their tab-branding settings.
  * - Socials + website (instagram, tiktok, x, facebook, website):
  *   no longer rendered anywhere on the page — the footer bar holds
  *   only the legal items plus Cookie Settings. The homepage shows no
  *   social icons, and there is no store in this rebuild.
+ *
+ * Tab branding (the artist's, not Vanity's): the tabs' font, text
+ * colour and which tabs show come from the artist's settings
+ * (tab_font, tab_color, hidden_tabs). Defaults — Great Vibes script,
+ * no brand colour, all five tabs — reproduce the Vanity look exactly.
  */
 export default async function ArtistLinks({ params }: Props) {
   const { artist } = await params;
@@ -201,18 +212,28 @@ export default async function ArtistLinks({ params }: Props) {
   );
   const byKey = new Map(links.map((l) => [l.key, l.href] as const));
 
-  const shopHref = byKey.get("shop") ?? null;
-  const watchHref = byKey.get("youtube") ?? null;
+  // Tab branding: the artist's font, brand colour and hidden tabs.
+  // Defaults (no row, or a row from before the tab-branding migration)
+  // are the Vanity look: Great Vibes script, no brand colour, all tabs.
+  const tabFont: LinkBioTabFont = settings?.tabFont ?? "great-vibes";
+  const tabColor: string | null = settings?.tabColor ?? null;
+  const hiddenTabs: LinkBioTab[] = settings?.hiddenTabs ?? [];
+  const isTabHidden = (tab: LinkBioTab) => hiddenTabs.includes(tab);
+
+  const shopHref = isTabHidden("shop") ? null : (byKey.get("shop") ?? null);
+  const watchHref = isTabHidden("watch") ? null : (byKey.get("youtube") ?? null);
 
   // Listen: latest matched release first, else the first visible
-  // streaming URL in the saved link order.
+  // streaming URL in the saved link order. Hidden when the artist hid
+  // the Listen tab, or when there is nothing to listen to.
   const featured = latestRelease(info, releases);
-  const listenHref =
-    featured?.href ??
-    links.find((l) =>
-      ["spotify", "apple_music", "amazon_music"].includes(l.key),
-    )?.href ??
-    null;
+  const listenHref = isTabHidden("listen")
+    ? null
+    : (featured?.href ??
+      links.find((l) =>
+        ["spotify", "apple_music", "amazon_music"].includes(l.key),
+      )?.href ??
+      null);
 
   return (
     <LinksArtistHero
@@ -220,6 +241,10 @@ export default async function ArtistLinks({ params }: Props) {
       image={info.image}
       imageOptimizable={isOptimizable(info.image)}
       chrome={THEME_CHROME[settings?.theme ?? "midnight"]}
+      tabFont={tabFont}
+      tabColor={tabColor}
+      showTour={!isTabHidden("tour")}
+      showSignup={!isTabHidden("signup")}
       shopHref={shopHref}
       listenHref={listenHref}
       watchHref={watchHref}

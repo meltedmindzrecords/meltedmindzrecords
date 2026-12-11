@@ -7,6 +7,11 @@
      The variable is set by next/font/google in the links layout only
      (src/app/links/layout.tsx), so the main site never loads the font. */
   --font-script: var(--font-script-face), "Segoe Script", "Brush Script MT", cursive;
+  /* Classic serif an artist can pick for their tabs instead of the
+     script. Same loading rule as --font-script above. Nothing on the
+     main site uses `font-serif`, so this token is links-only in
+     practice. */
+  --font-serif: var(--font-serif-face), Georgia, "Times New Roman", serif;
 }
 
 :root {

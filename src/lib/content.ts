@@ -1,7 +1,10 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  normalizeHiddenTabs,
   normalizeLinkOrder,
+  normalizeTabColor,
+  normalizeTabFont,
   normalizeTheme,
   type LinkBioSettings,
 } from "@/lib/linkBio";
@@ -337,6 +340,8 @@ function numId(v: unknown): number | null {
  * Null when there is no row, the artist has no id (built-in fallback), or
  * the table is absent (before the settings migration runs) — the page then
  * renders the default look, so the site never breaks on the old schema.
+ * A row from before the tab-branding migration (no tab columns) is also
+ * the default look: the normalizers fall back to the Vanity defaults.
  */
 export async function getLinkBioSettings(artistId: number | null): Promise<LinkBioSettings | null> {
   if (!artistId) return null;
@@ -345,7 +350,7 @@ export async function getLinkBioSettings(artistId: number | null): Promise<LinkB
   try {
     const { data, error } = await supabase
       .from("artist_link_bio_settings")
-      .select("link_order,theme")
+      .select("link_order,theme,tab_font,tab_color,hidden_tabs")
       .eq("artist_id", artistId)
       .maybeSingle();
     if (error) {
@@ -357,6 +362,9 @@ export async function getLinkBioSettings(artistId: number | null): Promise<LinkB
     return {
       linkOrder: normalizeLinkOrder(row.link_order),
       theme: normalizeTheme(row.theme),
+      tabFont: normalizeTabFont(row.tab_font),
+      tabColor: normalizeTabColor(row.tab_color),
+      hiddenTabs: normalizeHiddenTabs(row.hidden_tabs),
     };
   } catch (err) {
     console.warn("[cms] artist_link_bio_settings unreachable (using default link page)", err);
