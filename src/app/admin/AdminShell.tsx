@@ -166,6 +166,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               View site ↗
             </Link>
             {state === "admin" && (
+              <Link href="https://hr.meltedmindzrecords.com" target="_blank" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+                Melted Mindz HQ ↗
+              </Link>
+            )}
+            {state === "admin" && (
               <button type="button" onClick={() => setState("set-password")} className="text-white/70 hover:text-white">
                 Change password
               </button>
