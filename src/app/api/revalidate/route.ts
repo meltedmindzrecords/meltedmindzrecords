@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
  *
  * Who may call it: a signed-in label admin. The caller sends their Supabase
  * session token (Authorization: Bearer <access token>); we ask Supabase, as
- * that user, whether they are a portal admin (public.portal_is_admin()).
+ * that user, whether they are a site admin (public.site_is_admin()).
  * No extra secret to configure. Optionally, REVALIDATE_SECRET (if set in
  * Vercel) also works as `x-revalidate-secret` for scripts and webhooks.
  *
@@ -26,7 +26,7 @@ async function isAdmin(token: string): Promise<boolean> {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
-  const { data, error } = await supabase.rpc("portal_is_admin");
+  const { data, error } = await supabase.rpc("site_is_admin");
   return !error && data === true;
 }
 
