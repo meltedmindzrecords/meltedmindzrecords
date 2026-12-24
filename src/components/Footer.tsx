@@ -7,12 +7,13 @@ import { useState } from "react";
 
 import { LinkIcon } from "@/components/Icons";
 import { openCookiePreferences } from "@/lib/cookie-consent";
-import { ARTIST_TOOLS_URL, CONTACT_EMAIL, GET_SIGNED_URL, labelSocials } from "@/lib/site";
+import { ARTIST_TOOLS_URL, CONTACT_EMAIL, GET_SIGNED_URL, SHOP_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 
 const explore = [
   { href: "/artists", label: "Artists" },
   { href: "/releases", label: "Releases" },
+  { href: SHOP_URL, label: "Shop" },
   { href: "/news", label: "News" },
   { href: "/about", label: "About" },
 ];

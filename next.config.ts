@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.supabase.co",
       },
+      {
+        protocol: "https",
+        hostname: "shop.meltedmindzrecords.com",
+      },
+      {
+        protocol: "https",
+        hostname: "files.cdn.printful.com",
+      },
     ],
   },
 };

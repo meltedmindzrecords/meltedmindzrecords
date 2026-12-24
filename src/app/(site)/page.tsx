@@ -5,6 +5,7 @@ import HeroVideo from "@/components/HeroVideo";
 import Marquee from "@/components/Marquee";
 import Reveal from "@/components/Reveal";
 import SectionHead from "@/components/SectionHead";
+import MerchSection from "@/components/MerchSection";
 import VinylCover from "@/components/VinylCover";
 import { SocialIcons, StreamButtons } from "@/components/LinkButtons";
 import {
@@ -279,6 +280,9 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* OFFICIAL MERCHANDISE */}
+      <MerchSection index={idx()} />
 
       {/* ARTIST SPOTLIGHT */}
       {s.show_spotlight && spot && (

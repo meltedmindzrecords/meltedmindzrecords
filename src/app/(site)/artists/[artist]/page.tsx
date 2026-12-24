@@ -6,6 +6,7 @@ import ArtistGrid from "@/components/ArtistGrid";
 import { LinkIcon } from "@/components/Icons";
 import { present } from "@/components/LinkButtons";
 import MailingListForm from "@/components/MailingListForm";
+import { SHOP_URL } from "@/lib/site";
 import {
   findMovedArtist,
   getArtist,
@@ -117,6 +118,12 @@ export default async function ArtistProfile({ params }: Props) {
             ))}
           </div>
         )}
+        <a
+          href={SHOP_URL}
+          className="caps mt-8 inline-flex min-h-11 items-center border border-white px-5 py-3 text-[12px] text-white transition hover:bg-white hover:text-black"
+        >
+          Melted Mindz Shop →
+        </a>
         {/* Artist mailing list — Atlantic's unboxed layout and Atlantic's
             exact label-wide heading (measured live on Atlantic's artist
             pages); the consent text is still auto-filled with this
