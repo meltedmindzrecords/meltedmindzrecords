@@ -1,4 +1,5 @@
 import Image from "next/image";
+import SafeImage from "@/components/SafeImage";
 
 import type { Release } from "@/lib/content";
 import { isOptimizable } from "@/lib/content";
@@ -40,14 +41,13 @@ export default function VinylCover({
 
       {/* The sleeve */}
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-900 shadow-[0_30px_80px_rgba(0,0,0,0.7)] transition-transform duration-700 ease-out group-hover:-rotate-1 group-hover:scale-[1.02]">
-        <Image
+        <SafeImage
           src={release.cover}
           alt={`${release.title} cover art`}
-          fill
-          priority={priority}
+          fallbackTitle={release.title}
+          fallbackSubtitle={release.artist}
           sizes={sizes}
-          className="object-cover"
-          unoptimized={!isOptimizable(release.cover)}
+          priority={priority}
         />
       </div>
     </div>

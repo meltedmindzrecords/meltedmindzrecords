@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Apply for an internship" };
+
 import Link from "next/link";
 
 export default function InternshipApplicationPage() {

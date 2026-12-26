@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 import ArtistSelect from "@/components/ArtistSelect";
 import { useArtistsView } from "@/components/ArtistsViewContext";
-import { ARTIST_TOOLS_URL, GET_SIGNED_URL, labelSocials } from "@/lib/site";
+import { ARTIST_TOOLS_URL, GET_SIGNED_URL, SHOP_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 import { LinkIcon } from "@/components/Icons";
 
@@ -15,6 +15,7 @@ import { LinkIcon } from "@/components/Icons";
 const bar = [
   { href: "/artists", label: "Artists" },
   { href: "/releases", label: "Releases" },
+  { href: SHOP_URL, label: "Shop" },
   { href: "/about", label: "About" },
 ];
 
@@ -22,6 +23,7 @@ const bar = [
 const primary = [
   { href: "/artists", label: "Artists" },
   { href: "/releases", label: "Releases" },
+  { href: SHOP_URL, label: "Shop" },
   { href: "/news", label: "News" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -132,7 +134,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                   <Link
                     key={l.href}
                     href={l.href}
-                    className={`caps text-[14px] transition hover:text-white ${
+                    className={`caps inline-flex min-h-11 items-center text-[14px] transition hover:text-white ${
                       isActive(l.href) ? "text-white" : "text-white/70"
                     }`}
                   >
@@ -177,7 +179,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               key={l.href}
               href={l.href}
               tabIndex={open ? 0 : -1}
-              className={`display text-[4.2rem] leading-[1] transition sm:text-[6.5rem] ${
+              className={`display text-[3.6rem] leading-[1] transition sm:text-[6.5rem] ${
                 isActive(l.href) ? "text-white" : "text-white hover:text-white/60"
               }`}
             >
@@ -192,7 +194,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               key={l.href}
               href={l.href}
               tabIndex={open ? 0 : -1}
-              className="caps text-[13px] text-white/60 hover:text-white"
+              className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
             >
               {l.label}
             </Link>
@@ -200,7 +202,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           <a
             href={toolsUrl}
             tabIndex={open ? 0 : -1}
-            className="caps text-[13px] text-white/60 hover:text-white"
+            className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
           >
             For Artists
           </a>
@@ -225,7 +227,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                 rel="noopener noreferrer"
                 aria-label={s.label}
                 tabIndex={open ? 0 : -1}
-                className="text-xl text-white/70 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center text-xl text-white/90 hover:text-white"
               >
                 <LinkIcon label={s.label} />
               </a>

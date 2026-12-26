@@ -11,8 +11,8 @@ import { useId, useState } from "react";
  * roster grid; "plain" is the unboxed detail-page layout — no card,
  * left-aligned heading, inline email field + button, consent text below.
  * Pass consentArtistName on the artist detail page only: the checkbox then
- * reads the Amity Music Group wording with that artist's name auto-filled
- * ("Yes, email me news and marketing from Amity Music Group about {Artist}.").
+ * reads the Melted Mindz Records wording with that artist's name auto-filled
+ * ("Yes, email me news and marketing from Melted Mindz Records about {Artist}.").
  * The name comes from the artist record the page already loads, so no
  * per-artist text is stored anywhere — a new artist gets the right text
  * automatically. The roster and footer forms keep the Melted Mindz wording.
@@ -105,7 +105,7 @@ export default function MailingListForm({
             <span>
               {consentArtistName ? (
                 <>
-                  Yes, email me news and marketing from Amity Music Group about{" "}
+                  Yes, email me news and marketing from Melted Mindz Records about{" "}
                   {consentArtistName}. You can unsubscribe anytime — our{" "}
                   <Link href="/privacy-policy" className="underline hover:text-white">
                     Privacy Policy

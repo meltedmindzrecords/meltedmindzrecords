@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import ArtistGrid from "@/components/ArtistGrid";
+import ArtistCard from "@/components/ArtistCard";
 import { LinkIcon } from "@/components/Icons";
-import { present } from "@/components/LinkButtons";
+import { present, StreamButtons } from "@/components/LinkButtons";
 import MailingListForm from "@/components/MailingListForm";
+import ReleaseCard from "@/components/ReleaseCard";
+import SafeImage from "@/components/SafeImage";
+import SectionHead from "@/components/SectionHead";
+import Tall from "@/components/Tall";
+import { SHOP_URL } from "@/lib/site";
 import {
   findMovedArtist,
   getArtist,
   getArtists,
-  isOptimizable,
+  getReleases,
+  isUpcoming,
+  listenLink,
+  outReleases,
+  presaveLinks,
+  releasesFor,
 } from "@/lib/content";
 
 // Content is edited in Supabase; refresh at most once a minute.
@@ -35,108 +45,179 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Atlantic-style artist page, from Atlantic's own code: two columns on
- * desktop — photo left (max-width 36%, margin-left 10%), text right
- * (max-width 40%, margins 4% left / 10% right): name, socials, then the
- * mailing list, unboxed like Atlantic's. Atlantic's template has no bio,
- * no releases, no tour dates and no player, so this page drops them too —
- * and no MMR artist has a bio on file, so no description block is
- * rendered. On phones the columns stack: a big title above the photo,
- * text below. Below the detail, the roster grid follows with no heading
- * (Atlantic has none) and excludes the current artist.
+ * Complete artist page from the fields the CMS actually holds: full-width
+ * press photo, genre, biography, labelled streaming and social buttons,
+ * latest release, discography, artist shop (only when set) and the clearly
+ * labelled label shop. Missing fields are omitted, never invented.
  */
 export default async function ArtistProfile({ params }: Props) {
   const { artist } = await params;
-  const [info, artists] = await Promise.all([getArtist(artist), getArtists()]);
+  const [info, artists, releases] = await Promise.all([getArtist(artist), getArtists(), getReleases()]);
 
   if (!info) {
-    // The artist's page address changed in /admin: send old links to the new page.
     const moved = await findMovedArtist(artist);
     if (moved) permanentRedirect(`/artists/${moved.slug}`);
     notFound();
   }
 
-  // Profile links in Atlantic's order: shopping bag first (only when the
-  // artist has a shop), then TikTok, Facebook, X, Instagram, Apple Music,
-  // Amazon Music, Spotify, YouTube, Website last (only when the artist
-  // has a website). Only links the artist actually has are shown — no
-  // shop URL means no bag, no website URL means no globe, and no link is
-  // ever invented.
-  const links = present([
-    { label: "Shop", href: info.shopUrl },
+  const own = releasesFor(info, releases);
+  const latest = outReleases(own)[0] ?? own[0] ?? null;
+  const upcoming = own.find((r) => isUpcoming(r)) ?? null;
+  const streamLinks = present([
+    { label: "Spotify", href: info.spotifyUrl },
+    { label: "Apple Music", href: info.appleMusicUrl },
+    { label: "YouTube", href: info.youtubeUrl },
+    { label: "Amazon Music", href: info.amazonMusicUrl },
+  ]);
+  const socialLinks = present([
+    { label: "Instagram", href: info.instagramUrl },
     { label: "TikTok", href: info.tiktokUrl },
     { label: "Facebook", href: info.facebookUrl },
     { label: "X", href: info.xUrl },
-    { label: "Instagram", href: info.instagramUrl },
-    { label: "Apple Music", href: info.appleMusicUrl },
-    { label: "Amazon Music", href: info.amazonMusicUrl },
-    { label: "Spotify", href: info.spotifyUrl },
-    { label: "YouTube", href: info.youtubeUrl },
     { label: "Website", href: info.websiteUrl },
   ]);
-  // "The Full Roster" stays in the same group as this artist: a legacy
-  // artist's page lists the other legacy artists, not the current roster.
-  const others = artists.filter((a) => a.slug !== info.slug && a.isLegacy === info.isLegacy);
+  const others = artists.filter((a) => a.slug !== info.slug && a.isLegacy === info.isLegacy).slice(0, 10);
 
   return (
-    <div className="artist-detail pb-24 pt-28 sm:pt-36">
-      {/* Photo column. The big title above the photo shows below 1024px
-          only; on desktop the title lives in the right column. */}
-      <div className="artistDetailLeftWrap">
-        <h1 className="artist-detail-title-mobile">{info.name}</h1>
-        <div className="detail relative aspect-square w-full overflow-hidden bg-zinc-900">
-          <Image
+    <div className="pb-24">
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="relative aspect-[4/5] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
+          <SafeImage
             src={info.image}
             alt={info.name}
-            fill
-            preload
-            sizes="(max-width: 1024px) 85vw, 36vw"
+            fallbackTitle={info.name}
+            fallbackSubtitle={info.genre || undefined}
+            sizes="100vw"
+            priority
             className="object-cover object-[50%_25%]"
-            unoptimized={!isOptimizable(info.image)}
           />
-        </div>
-      </div>
-      {/* Text column: name, socials, mailing list. */}
-      <div className="artistDetailRightWrap">
-        <h1 className="artist-detail-title">{info.name}</h1>
-        {links.length > 0 && (
-          <div className="artistDetailSocials">
-            {links.map(({ label, href }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={
-                  label === "Shop" ? `${info.name}'s shop` : `${info.name} on ${label}`
-                }
-                title={label === "Shop" ? "Shop" : label}
-              >
-                <LinkIcon label={label} className="block h-auto w-full" />
-              </a>
-            ))}
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/20" />
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1600px] px-5 pb-10 sm:px-10 sm:pb-14">
+            {info.genre ? <p className="caps text-[12px] text-white sm:text-[13px]">{info.genre}</p> : null}
+            <h1 className="display mt-3 break-words text-[18vw] text-white sm:text-[8rem] lg:text-[10rem]">
+              <Tall>{info.name}</Tall>
+            </h1>
+            <div className="mt-7 flex flex-wrap gap-3">
+              {upcoming && presaveLinks(upcoming)[0] ? (
+                <a href={presaveLinks(upcoming)[0].href} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center bg-molten px-7 py-3.5 text-[13px] text-black transition hover:bg-white">
+                  Pre-save {upcoming.title} ↗
+                </a>
+              ) : latest && listenLink(latest) ? (
+                <a href={listenLink(latest)!} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center bg-molten px-7 py-3.5 text-[13px] text-black transition hover:bg-white">
+                  Listen to {latest.title} ↗
+                </a>
+              ) : null}
+              {info.youtubeUrl ? (
+                <a href={info.youtubeUrl} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center border border-white px-7 py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black">
+                  Watch on YouTube ↗
+                </a>
+              ) : null}
+            </div>
           </div>
-        )}
-        {/* Artist mailing list — Atlantic's unboxed layout and Atlantic's
-            exact label-wide heading (measured live on Atlantic's artist
-            pages); the consent text is still auto-filled with this
-            artist's name. */}
-        <div className="artist-detail-mailing">
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
+        {/* Bio + links */}
+        <section className="grid gap-12 border-b border-white/10 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
+          <div>
+            <h2 className="caps text-[12px] text-white/80">About {info.name}</h2>
+            {info.bio ? (
+              <p className="mt-5 max-w-xl text-xl leading-[1.6] text-white/85">{info.bio}</p>
+            ) : (
+              <p className="mt-5 max-w-xl text-lg leading-8 text-white/70">
+                {info.name} is on the Melted Mindz Records roster
+                {info.genre ? `, working in ${info.genre}` : ""}. New music and announcements
+                will appear here as they are released.
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              {info.shopUrl ? (
+                <a href={info.shopUrl} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-11 items-center gap-2 bg-white px-6 py-3 text-[12px] text-black transition hover:bg-molten">
+                  <LinkIcon label="Shop" /> {info.name} shop ↗
+                </a>
+              ) : null}
+              <a href={SHOP_URL} className="caps inline-flex min-h-11 items-center border border-white px-6 py-3 text-[12px] text-white transition hover:bg-white hover:text-black">
+                Melted Mindz Shop →
+              </a>
+            </div>
+          </div>
+          <div className="space-y-10">
+            {streamLinks.length > 0 && (
+              <div>
+                <h2 className="caps text-[12px] text-white/80">Listen</h2>
+                <div className="mt-4">
+                  <StreamButtons links={streamLinks} />
+                </div>
+              </div>
+            )}
+            {socialLinks.length > 0 && (
+              <div>
+                <h2 className="caps text-[12px] text-white/80">Follow</h2>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {socialLinks.map(({ label, href }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="caps inline-flex min-h-11 items-center gap-2.5 border border-white/50 px-5 py-3 text-[12px] text-white transition hover:bg-white hover:text-black"
+                    >
+                      <LinkIcon label={label} className="text-base" /> {label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+            {streamLinks.length === 0 && socialLinks.length === 0 && (
+              <p className="text-white/70">
+                Streaming and social links for {info.name} will be added here once they are
+                confirmed in the label CMS.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Discography */}
+        <section aria-labelledby="artist-releases" className="py-16 lg:py-24">
+          <SectionHead eyebrow="Music" title="Releases" id="artist-releases" link={{ href: "/releases", label: "All releases" }} />
+          {own.length > 0 ? (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+              {own.map((release) => (
+                <ReleaseCard key={release.slug} release={release} showArtist={false} />
+              ))}
+            </div>
+          ) : (
+            <div className="border border-white/15 px-6 py-14 text-center">
+              <p className="text-lg text-white/80">No releases are listed for {info.name} yet.</p>
+              <Link href="/releases" className="caps mt-6 inline-flex min-h-11 items-center bg-white px-6 py-3 text-[12px] text-black transition hover:bg-molten">
+                Browse label releases
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Mailing list: the one form on this page; the footer form is suppressed here. */}
+        <section className="border-y border-white/10 py-14">
           <MailingListForm
-            title="Join Our Mailing List To Hear The Latest From All Our Artists"
+            title={`Get ${info.name} news first`}
             variant="plain"
             consentArtistName={info.name}
           />
-        </div>
-      </div>
-
-      {/* The roster grid follows the hero directly — Atlantic has no
-          heading above it on the detail page. */}
-      {others.length > 0 && (
-        <section className="artist-full-roster">
-          <ArtistGrid artists={others} />
         </section>
-      )}
+
+        {others.length > 0 && (
+          <section aria-labelledby="more-artists" className="pt-16 lg:pt-24">
+            <SectionHead eyebrow="The roster" title="More artists" id="more-artists" link={{ href: "/artists", label: "All artists" }} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+              {others.map((other) => (
+                <ArtistCard key={other.slug} artist={other} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

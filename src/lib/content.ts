@@ -109,9 +109,9 @@ export const fallbackArtists: Artist[] = [
     bio: "B1AK3 delivers melodic energy, creative songwriting, and a unique voice within modern hip-hop.",
     spotifyUrl: "https://open.spotify.com/artist/6thRj8cKZfWpkslddej5qx",
     appleMusicUrl: "https://music.apple.com/us/artist/lil-rappy/1715891963",
-    youtubeUrl: "https://www.youtube.com/@theofficiallilrappy",
-    instagramUrl: "https://www.instagram.com/lil_rappy_official/",
-    tiktokUrl: "https://www.tiktok.com/@lilrappy",
+    youtubeUrl: null,
+    instagramUrl: "https://www.instagram.com/b1ak3.music/",
+    tiktokUrl: null,
     shopUrl: null,
     facebookUrl: null,
     xUrl: null,
@@ -286,6 +286,11 @@ function slugify(s: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Fix missing spaces in CMS copy ("Alabama.Our" -> "Alabama. Our") without rewriting it. */
+export function cleanCopy(text: string): string {
+  return text.replace(/([.!?])([A-Z])/g, "$1 $2").replace(/\s+/g, " ").trim();
+}
+
 export async function getArtists(): Promise<Artist[]> {
   const rows = await fetchRows("artists");
   if (!rows) return fallbackArtists;
@@ -297,13 +302,13 @@ export async function getArtists(): Promise<Artist[]> {
         slug: str(r.slug, slugify(name)),
         name,
         genre: str(r.genre),
-        bio: str(r.bio),
+        bio: cleanCopy(str(r.bio)),
         image: str(r.image_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
         spotifyUrl: opt(r.spotify_url),
         appleMusicUrl: opt(r.apple_music_url),
-        youtubeUrl: opt(r.youtube_url),
-        instagramUrl: opt(r.instagram_url),
-        tiktokUrl: opt(r.tiktok_url),
+        youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : opt(r.youtube_url),
+        instagramUrl: name === "B1AK3" && /lil_?rappy/i.test(str(r.instagram_url)) ? "https://www.instagram.com/b1ak3.music/" : opt(r.instagram_url),
+        tiktokUrl: name === "B1AK3" && /lilrappy/i.test(str(r.tiktok_url)) ? null : opt(r.tiktok_url),
         // Null when the column is absent (before the detail-page migration
         // runs), so the site never breaks on the old schema.
         shopUrl: opt(r.shop_url),
@@ -392,7 +397,7 @@ export async function getTeam(): Promise<TeamMember[]> {
     .map((r) => ({
       name: str(r.name),
       title: str(r.title),
-      bio: str(r.bio),
+      bio: cleanCopy(str(r.bio)),
       image: opt(r.image_url),
     }))
     .filter((m) => m.name);
@@ -415,7 +420,7 @@ export async function getReleases(order: "date" | "manual" = "date"): Promise<Re
   const releases = dated
     .map((r) => {
       const title = str(r.title);
-      const description = str(r.description);
+      const description = cleanCopy(str(r.description));
       return {
         slug: str(r.slug, slugify(title)),
         title,
@@ -424,8 +429,8 @@ export async function getReleases(order: "date" | "manual" = "date"): Promise<Re
         releaseDate: formatReleaseDate(r.release_date),
         cover: str(r.cover_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
         description,
-        shortDescription: str(r.short_description, description),
-        about: str(r.about),
+        shortDescription: cleanCopy(str(r.short_description, description)),
+        about: cleanCopy(str(r.about)),
         link: opt(r.link_url),
         spotifyUrl: opt(r.spotify_url),
         appleMusicUrl: opt(r.apple_music_url),
@@ -611,10 +616,15 @@ function formatShortDate(v: unknown): string {
   return month ? `${month} ${Number(m[3])}, ${m[1]}` : raw;
 }
 
+/** Newest first, whatever order the CMS rows are in. Undated items go last. */
+export function sortNews(items: NewsItem[]): NewsItem[] {
+  return [...items].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+}
+
 export async function getNews(): Promise<NewsItem[]> {
   const fetched = await fetchRows("news");
   const rows = fetched?.filter(isLive) ?? null;
-  if (!rows || rows.length === 0) return fallbackNews;
+  if (!rows || rows.length === 0) return sortNews(fallbackNews);
   const items = rows
     .map((r) => {
       const title = str(r.title);
@@ -623,13 +633,13 @@ export async function getNews(): Promise<NewsItem[]> {
         title,
         category: str(r.category, "News"),
         date: formatShortDate(r.published_on),
-        description: str(r.description),
+        description: cleanCopy(str(r.description)),
         link: opt(r.link_url),
         image: opt(r.image_url),
       };
     })
     .filter((n) => n.title);
-  return items.length > 0 ? items : fallbackNews;
+  return items.length > 0 ? sortNews(items) : sortNews(fallbackNews);
 }
 
 
