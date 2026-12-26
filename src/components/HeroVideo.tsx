@@ -10,14 +10,18 @@ import { useEffect, useRef, useState } from "react";
 export default function HeroVideo({
   src,
   poster,
+  posterImage,
   className = "",
 }: {
   src: string;
   poster: string;
+  /** Real campaign artwork shown under/behind the video, so the hero is never a blank shape. */
+  posterImage?: string | null;
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
@@ -58,6 +62,11 @@ export default function HeroVideo({
 
   return (
     <>
+      {posterImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={posterImage} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
+      {!failed && (
       <video
         ref={ref}
         className={className}
@@ -71,15 +80,20 @@ export default function HeroVideo({
         tabIndex={-1}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onError={() => setFailed(true)}
+        style={{ opacity: playing ? 1 : 0 }}
       >
-        <source src={src} type="video/mp4" />
+        <source src={src} type="video/mp4" onError={() => setFailed(true)} />
       </video>
+      )}
+      {!failed && (
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? "Pause background video" : "Play background video"}
-        className="absolute bottom-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/80 opacity-70 transition hover:opacity-100 focus-visible:opacity-100 sm:bottom-6 sm:right-6"
+        className="caps absolute bottom-4 right-4 z-20 flex min-h-12 items-center gap-2 rounded-full bg-black/70 px-4 text-[11px] text-white ring-1 ring-white/40 transition hover:bg-black focus-visible:opacity-100 sm:bottom-6 sm:right-6"
       >
+        <span aria-hidden="true">{playing ? "Pause" : "Play"}</span>
         {playing ? (
           <span aria-hidden="true" className="flex gap-[3px]">
             <span className="h-2.5 w-[3px] bg-current" />
@@ -89,6 +103,7 @@ export default function HeroVideo({
           <span aria-hidden="true" className="ml-0.5 h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-current" />
         )}
       </button>
+      )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/SafeImage";
 import Reveal from "@/components/Reveal";
 import SectionHead from "@/components/SectionHead";
 import { SHOP_URL } from "@/lib/site";
@@ -81,10 +81,11 @@ export default async function MerchSection({ index }: { index: string }) {
             <Reveal key={product.href} delay={productIndex * 100}>
               <a href={product.href} className="group block">
                 <span className="relative block aspect-square overflow-hidden bg-zinc-900">
-                  <Image
+                  <SafeImage
                     src={product.image}
                     alt={product.name}
-                    fill
+                    fallbackTitle={product.name}
+                    fallbackSubtitle="Official merchandise"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />

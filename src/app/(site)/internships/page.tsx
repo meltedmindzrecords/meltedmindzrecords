@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Internships" };
+
 import Link from "next/link";
 
 import { getListings, type Listing } from "@/lib/content";

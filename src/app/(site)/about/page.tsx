@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { getTeam, initials, isOptimizable } from "@/lib/content";
+import { getArtists, getReleases, getTeam, initials, isOptimizable } from "@/lib/content";
+import SafeImage from "@/components/SafeImage";
 import { getSettings } from "@/lib/settings";
 
 // Content is edited in Supabase; refresh at most once a minute.
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [team, s] = await Promise.all([getTeam(), getSettings()]);
+  const [team, s, artists, releases] = await Promise.all([getTeam(), getSettings(), getArtists(), getReleases()]);
+  const rosterCount = artists.filter((a) => !a.isLegacy).length;
   const facts = [
     { label: "Founded", value: s.about_founded },
     { label: "Based in", value: s.about_based_in },
@@ -26,7 +28,7 @@ export default async function AboutPage() {
     <>
       {/* INTRO: centered, big type, room to breathe */}
       <section className="mx-auto max-w-[1600px] px-5 pb-20 pt-28 text-center sm:px-10 sm:pt-36 lg:pb-28">
-        <p className="caps text-[13px] text-white/60">About</p>
+        <p className="caps text-[13px] text-white/75">About</p>
         <h1 className="display mx-auto mt-5 max-w-6xl text-[19vw] sm:text-[9rem] lg:text-[11rem]">
           Melted Mindz Records
         </h1>
@@ -55,11 +57,44 @@ export default async function AboutPage() {
               key={f.label}
               className={`px-5 py-10 sm:px-10 sm:py-14 ${i > 0 ? "border-t border-white/15 sm:border-l sm:border-t-0" : ""}`}
             >
-              <dt className="caps text-[12px] text-white/50">{f.label}</dt>
+              <dt className="caps text-[12px] text-white/70">{f.label}</dt>
               <dd className="display mt-4 text-[2.4rem] sm:text-[2.8rem]">{f.value}</dd>
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* PROOF FROM THE LIVE CATALOGUE (real counts only) */}
+      <section className="border-b border-white/15">
+        <dl className="mx-auto grid max-w-[1600px] text-center sm:grid-cols-3">
+          {[
+            { label: "Artists on the roster", value: String(rosterCount) },
+            { label: "Releases in the catalogue", value: String(releases.length) },
+            { label: "Artist rights", value: "Artists keep theirs" },
+          ].map((f, i) => (
+            <div key={f.label} className={`px-5 py-10 sm:px-10 sm:py-14 ${i > 0 ? "border-t border-white/15 sm:border-l sm:border-t-0" : ""}`}>
+              <dt className="caps text-[12px] text-white/70">{f.label}</dt>
+              <dd className="display mt-4 text-[2.6rem] sm:text-[3.2rem]">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* WHAT THE LABEL DOES */}
+      <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-10 lg:py-28">
+        <h2 className="display text-[3.6rem] sm:text-[5.5rem]">What we do</h2>
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {[
+            { title: "Artist development", text: "Creative direction, branding and long-term career building with each artist on the roster." },
+            { title: "Releases & distribution", text: "Singles, EPs and albums released through the label, with artists keeping their rights." },
+            { title: "Promotion", text: "Release campaigns, press announcements and content that puts each record in front of its audience." },
+          ].map((card) => (
+            <article key={card.title} className="border border-white/15 p-7">
+              <h3 className="display text-[2.2rem]">{card.title}</h3>
+              <p className="mt-4 leading-7 text-white/75">{card.text}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       {/* STORY + MISSION */}
@@ -71,11 +106,11 @@ export default async function AboutPage() {
           </div>
           <div className="space-y-12 lg:col-span-5 lg:col-start-8">
             <div>
-              <p className="caps text-[13px] text-white/60">Mission</p>
+              <p className="caps text-[13px] text-white/75">Mission</p>
               <p className="mt-4 text-xl leading-snug">{s.about_mission}</p>
             </div>
             <div>
-              <p className="caps text-[13px] text-white/60">Vision</p>
+              <p className="caps text-[13px] text-white/75">Vision</p>
               <p className="mt-4 text-xl leading-snug">{s.about_vision}</p>
             </div>
           </div>
@@ -101,14 +136,14 @@ export default async function AboutPage() {
                         unoptimized={!isOptimizable(m.image)}
                       />
                     ) : (
-                      <span className="display absolute inset-0 flex items-center justify-center text-5xl text-white/50">
+                      <span className="display absolute inset-0 flex items-center justify-center text-5xl text-white/70">
                         {initials(m.name)}
                       </span>
                     )}
                   </div>
                   <h3 className="display mt-6 text-[2.6rem]">{m.name}</h3>
-                  {m.title && <p className="caps mt-2 text-[12px] leading-relaxed text-white/60">{m.title}</p>}
-                  {m.bio && <p className="mx-auto mt-4 max-w-md text-[15px] leading-7 text-white/60">{m.bio}</p>}
+                  {m.title && <p className="caps mt-2 text-[12px] leading-relaxed text-white/75">{m.title}</p>}
+                  {m.bio && <p className="mx-auto mt-4 max-w-md text-[15px] leading-7 text-white/75">{m.bio}</p>}
                 </li>
               ))}
             </ul>
@@ -131,7 +166,7 @@ export default async function AboutPage() {
             </Link>
           </div>
           {s.contact_email && (
-            <a href={`mailto:${s.contact_email}`} className="mt-8 inline-block text-sm text-white/50 hover:text-white">
+            <a href={`mailto:${s.contact_email}`} className="mt-8 inline-block text-sm text-white/70 hover:text-white">
               {s.contact_email}
             </a>
           )}

@@ -72,13 +72,17 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
 
   // The website editor (/admin) has no site footer.
   if (pathname?.startsWith("/admin")) return null;
+  // Artist pages carry their own artist-specific mailing form; showing the
+  // footer form immediately after it would duplicate the same fields.
+  const showNewsletter = !/^\/artists\/[^/]+$/.test(pathname ?? "");
   return (
     <footer className="border-t border-white/15 bg-black text-white">
       <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
         {/* Newsletter */}
-        <div className="flex flex-col items-center py-16 text-center lg:py-20">
+        {showNewsletter && (
+        <div id="newsletter" className="flex flex-col items-center py-16 text-center lg:py-20">
           <h2 className="display text-[3.2rem] sm:text-[4.2rem]">Stay up to date</h2>
-          <p className="mt-4 max-w-md text-base text-white/60">
+          <p className="mt-4 max-w-md text-base text-white/80">
             New releases and label news, straight to your inbox.
           </p>
 
@@ -99,7 +103,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="w-full min-w-0 border border-white/40 bg-white/10 px-4 py-3.5 text-base text-white outline-none placeholder:text-white/60 focus:border-white"
+                  className="w-full min-w-0 border border-white/40 bg-white/10 px-4 py-3.5 text-base text-white outline-none placeholder:text-white/80 focus:border-white"
                 />
                 <button
                   type="submit"
@@ -130,15 +134,16 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
             </form>
           )}
         </div>
+        )}
 
         {/* Directory: Explore / Company / Connect */}
         <div className="grid gap-10 border-t border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/40">Explore</h3>
+            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Explore</h3>
             <ul className="mt-4 space-y-2.5">
               {explore.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="caps text-[13px] text-white/75 hover:text-white">
+                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -147,17 +152,17 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </div>
 
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/40">Company</h3>
+            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Company</h3>
             <ul className="mt-4 space-y-2.5">
               {company.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="caps text-[13px] text-white/75 hover:text-white">
+                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
                     {l.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <a href={toolsUrl} className="caps text-[13px] text-white/75 hover:text-white">
+                <a href={toolsUrl} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
                   For Artists
                 </a>
               </li>
@@ -166,7 +171,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                   href={demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="caps text-[13px] text-white/75 hover:text-white"
+                  className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white"
                 >
                   Get Signed
                 </a>
@@ -175,7 +180,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </div>
 
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/40">Connect</h3>
+            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Connect</h3>
             <div className="mt-4 flex gap-5">
               {socials.map((s) => (
                 <a
@@ -184,7 +189,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="text-xl text-white/70 transition hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center text-xl text-white/85 transition hover:text-white"
                 >
                   <LinkIcon label={s.label} />
                 </a>
@@ -208,14 +213,14 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               height={150}
               className="h-9 w-9 rounded-full object-cover"
             />
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-white/75">
               © {new Date().getFullYear()} {footerText}
             </p>
           </div>
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-xs text-white/50 hover:text-white">
+                <Link href={l.href} className="inline-flex min-h-11 items-center text-xs text-white/80 hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -226,7 +231,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               <button
                 type="button"
                 onClick={openCookiePreferences}
-                className="text-xs text-white/50 hover:text-white"
+                className="inline-flex min-h-11 items-center text-xs text-white/80 hover:text-white"
               >
                 Cookie settings
               </button>

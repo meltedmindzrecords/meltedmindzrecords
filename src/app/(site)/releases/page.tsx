@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 
-import Countdown from "@/components/Countdown";
 import ReleaseCard from "@/components/ReleaseCard";
 import Reveal from "@/components/Reveal";
-import { getReleases, listenLink, outReleases, presaveLinks, streamLinks, upcomingReleases } from "@/lib/content";
+import { getReleases, outReleases, upcomingReleases } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 
 // Content is edited in Supabase; refresh at most once a minute.
@@ -11,81 +10,57 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Releases",
-  description: "Singles, EPs and albums from Melted Mindz Records.",
+  description: "Singles, EPs and albums from Melted Mindz Records: coming soon and out now.",
 };
 
 export default async function ReleasesPage() {
   const settings = await getSettings();
   const all = await getReleases(settings.releases_order === "manual" ? "manual" : "date");
-  // Not out yet: their own "Coming soon" row first, soonest first, each with a countdown.
   const now = Date.now();
   const upcoming = upcomingReleases(all, now);
-  const releases = upcoming.length > 0 ? outReleases(all, now) : all;
-  const cardWidth = "w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]";
+  const out = outReleases(all, now);
 
   return (
-    <>
-      <section className="mx-auto max-w-[1600px] px-5 pt-28 text-center sm:px-10 sm:pt-36">
-        <p className="rise caps text-[12px] text-molten sm:text-[13px]">The catalog</p>
-        <h1 className="display mt-3 overflow-hidden pb-[0.04em] text-[24vw] sm:text-[11rem]">
-          <span className="rise block" style={{ ["--d" as string]: "100ms" }}>Releases</span>
-        </h1>
-      </section>
+    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-10 sm:pt-36">
+      <p className="caps text-[12px] text-white/80 sm:text-[13px]">The catalogue</p>
+      <h1 className="display mt-4 text-[20vw] sm:text-[9rem] lg:text-[11rem]">Releases</h1>
+      <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
+        Every Melted Mindz Records release in the catalogue. Open a release for its story and
+        listening links, or use Listen now and Pre-save straight from the card.
+      </p>
 
       {upcoming.length > 0 && (
-        <section aria-labelledby="coming-soon" className="mx-auto max-w-[1600px] px-5 pt-14 sm:px-10 lg:pt-20">
-          <h2 id="coming-soon" className="caps flex items-center justify-center gap-3 text-[13px] text-molten sm:text-[14px]">
+        <section aria-labelledby="coming-soon" className="pt-16 lg:pt-24">
+          <h2 id="coming-soon" className="caps flex items-center gap-3 text-[13px] text-white sm:text-[14px]">
             <span className="pulse-dot inline-block h-2.5 w-2.5 rounded-full bg-molten" aria-hidden="true" />
             Coming soon
           </h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
             {upcoming.map((r, i) => (
-              <Reveal key={r.slug} delay={Math.min(i, 6) * 60} className={cardWidth}>
-                <ReleaseCard
-                  release={r}
-                  sizes="(max-width: 1024px) 50vw, 25vw"
-                  href={presaveLinks(r)[0]?.href ?? listenLink(r)}
-                  below={
-                    <Countdown
-                      to={r.releaseAt!}
-                      serverNow={now}
-                      size="sm"
-                      className="mt-4"
-                      before={presaveLinks(r)}
-                      after={streamLinks(r)}
-                      name={r.title}
-                    />
-                  }
-                />
+              <Reveal key={r.slug} delay={Math.min(i, 6) * 60}>
+                <ReleaseCard release={r} priority={i < 2} />
               </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {releases.length > 0 && (
-        <section
-          aria-labelledby={upcoming.length > 0 ? "out-now" : undefined}
-          className={`mx-auto max-w-[1600px] px-5 pb-24 sm:px-10 ${upcoming.length > 0 ? "pt-20 lg:pt-28" : "pt-14 lg:pt-20"}`}
-        >
-          {upcoming.length > 0 && (
-            <h2 id="out-now" className="caps mb-8 text-center text-[13px] text-white/70 sm:text-[14px]">
-              Out now
-            </h2>
-          )}
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
-            {releases.map((r, i) => (
-              <Reveal
-                key={r.slug}
-                delay={Math.min(i, 6) * 60}
-                className={cardWidth}
-              >
-                <ReleaseCard release={r} sizes="(max-width: 1024px) 50vw, 25vw" />
+      <section aria-labelledby="out-now" className="pt-16 lg:pt-24">
+        <h2 id="out-now" className="caps text-[13px] text-white sm:text-[14px]">Out now</h2>
+        {out.length > 0 ? (
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+            {out.map((r, i) => (
+              <Reveal key={r.slug} delay={Math.min(i, 6) * 60}>
+                <ReleaseCard release={r} />
               </Reveal>
             ))}
           </div>
-        </section>
-      )}
-    </>
+        ) : (
+          <p className="mt-10 border border-white/15 px-6 py-14 text-center text-lg text-white/80">
+            No released catalogue is listed yet. Coming-soon releases above are the next to land.
+          </p>
+        )}
+      </section>
+    </div>
   );
 }

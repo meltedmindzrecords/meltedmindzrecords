@@ -1,68 +1,53 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import SafeImage from "@/components/SafeImage";
+import Tall from "@/components/Tall";
 import type { Artist } from "@/lib/content";
-import { isOptimizable } from "@/lib/content";
 
 /**
- * Atlantic-style roster tile: the photo itself is the card. On hover the
- * inner content wrapper (photo + name) slants to perspective(90vw)
- * skewX(12deg) skewY(-6deg) from the bottom-right corner, over a 1s
- * transition (the card container itself transitions in 0.3s) — no
- * rotate, no sideways shift — so the card becomes a parallelogram
- * overlapping its neighbours. The tilt and shimmer are off below
- * 1025px (Atlantic switches them off at small widths). The name
- * overlay covers the whole tile, centred, dimmed rgba(0, 0, 0, 0.5)
- * behind the name; the name itself is white, 1vw / 1.68vw line-height,
- * 1px letter-spacing, full width, centred (4.8vw / 6.4vw below 1024px).
- * The name slants with the card (it sits inside the transformed
- * element) and shimmers: above 1024px, on hover the name is
- * nearly invisible (color rgba(0, 0, 0, 0.1)) while a 50px-wide white
- * band sweeps left-to-right across the text, repeating every 2s while
- * hovered. The name returns to solid white when the pointer leaves.
- * No entrance animation and no motion when not hovering.
+ * Roster tile: portrait press photo, name and genre in a legible gradient
+ * at the foot of the card (never centred over the artist's face), and the
+ * latest release when the page supplies one.
  */
 export default function ArtistCard({
   artist,
+  latestRelease,
   priority = false,
-  sizes = "(max-width: 1024px) 50vw, 17vw",
+  sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw",
 }: {
   artist: Artist;
+  latestRelease?: string | null;
   priority?: boolean;
   sizes?: string;
 }) {
-  const hasImage = Boolean(artist.image);
   return (
     <Link
       href={`/artists/${artist.slug}`}
-      aria-label={artist.name}
-      className="group artist-card relative block aspect-square bg-black hover:z-10"
+      aria-label={`${artist.name}${artist.genre ? `, ${artist.genre}` : ""}`}
+      className="group relative block aspect-[4/5] overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition hover:ring-white/40"
     >
-      {/* Inner content wrapper: this is the element that slants on hover
-          (Atlantic's .views-field.views-field-nothing). It is already
-          positioned (absolute), so Atlantic's hover `position: relative`
-          needs no separate rule here. */}
-      <div className="artist-card-tilt absolute inset-0">
-        {hasImage && (
-          <Image
-            src={artist.image}
-            alt=""
-            fill
-            priority={priority}
-            sizes={sizes}
-            className="object-cover object-[50%_25%]"
-            unoptimized={!isOptimizable(artist.image)}
-          />
-        )}
-        {/* Name overlay: covers the whole tile and dims it rgba(0, 0, 0, 0.5)
-            behind the centred name. Unchanged on hover. */}
-        <div
-          aria-hidden="true"
-          className="artist-name-overlay flex items-center justify-center p-4 text-center"
-        >
-          <span className="artist-name-shimmer">{artist.name}</span>
-        </div>
-      </div>
+      <SafeImage
+        src={artist.image}
+        alt={artist.name}
+        fallbackTitle={artist.name}
+        fallbackSubtitle={artist.genre || undefined}
+        sizes={sizes}
+        priority={priority}
+        className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-[1.05]"
+      />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black via-black/70 to-transparent" />
+      <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+        <span className="display block break-words text-[1.7rem] leading-[0.95] text-white sm:text-[2.1rem]">
+          <Tall>{artist.name}</Tall>
+        </span>
+        {artist.genre ? <span className="caps mt-2 block text-[11px] text-white/80">{artist.genre}</span> : null}
+        {latestRelease ? (
+          <span className="mt-2 block truncate text-[13px] text-white/85">
+            Latest: <span className="font-semibold text-white">{latestRelease}</span>
+          </span>
+        ) : null}
+      </span>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
     </Link>
   );
 }

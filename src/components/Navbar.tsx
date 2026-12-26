@@ -134,7 +134,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                   <Link
                     key={l.href}
                     href={l.href}
-                    className={`caps text-[14px] transition hover:text-white ${
+                    className={`caps inline-flex min-h-11 items-center text-[14px] transition hover:text-white ${
                       isActive(l.href) ? "text-white" : "text-white/70"
                     }`}
                   >
@@ -194,7 +194,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               key={l.href}
               href={l.href}
               tabIndex={open ? 0 : -1}
-              className="caps text-[13px] text-white/60 hover:text-white"
+              className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
             >
               {l.label}
             </Link>
@@ -202,7 +202,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           <a
             href={toolsUrl}
             tabIndex={open ? 0 : -1}
-            className="caps text-[13px] text-white/60 hover:text-white"
+            className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
           >
             For Artists
           </a>
@@ -227,7 +227,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                 rel="noopener noreferrer"
                 aria-label={s.label}
                 tabIndex={open ? 0 : -1}
-                className="text-xl text-white/70 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center text-xl text-white/90 hover:text-white"
               >
                 <LinkIcon label={s.label} />
               </a>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { getNews } from "@/lib/content";
+import SafeImage from "@/components/SafeImage";
+import { getNews, type NewsItem } from "@/lib/content";
 
 // Edited at /admin; refreshed right after a save, or within a minute.
 export const revalidate = 60;
@@ -10,55 +11,78 @@ export const metadata: Metadata = {
   description: "Press releases and announcements from Melted Mindz Records.",
 };
 
+function sourceLabel(item: NewsItem): string {
+  if (!item.link) return "Read more";
+  try {
+    const host = new URL(item.link).hostname.replace(/^www\./, "");
+    if (host.includes("substack")) return "Read on Substack ↗";
+    return `Read on ${host} ↗`;
+  } catch {
+    return "Read more ↗";
+  }
+}
+
 export default async function NewsPage() {
-  const [lead, ...rest] = await getNews();
+  const news = await getNews();
+  const [lead, ...rest] = news;
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
-      <p className="eyebrow text-white/50">Melted Mindz Records</p>
-      <h1 className="display mt-4 text-[22vw] sm:text-[11rem]">News</h1>
+      <p className="caps text-[12px] text-white/80">Melted Mindz Records</p>
+      <h1 className="display mt-4 text-[20vw] sm:text-[9rem] lg:text-[11rem]">News</h1>
+      <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
+        Label announcements and press releases, newest first. Full stories open on the
+        publication named on each card.
+      </p>
 
       {lead && (
-        <a
-          href={lead.link ?? undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-14 block border-t border-white pt-8"
-        >
-          <p className="eyebrow text-white/50">
-            {lead.category} · {lead.date}
-          </p>
-          <h2 className="mt-5 max-w-5xl text-4xl font-semibold leading-[1.1] tracking-tight group-hover:underline sm:text-6xl">
-            {lead.title}
-          </h2>
-          <p className="mt-6 max-w-2xl text-[17px] leading-8 text-white/60">{lead.description}</p>
-          <span className="mt-8 inline-block text-[12px] font-semibold uppercase tracking-[0.2em]">
-            Read the release →
-          </span>
-        </a>
+        <article className="mt-14 grid overflow-hidden border border-white/15 lg:grid-cols-2">
+          <div className="relative aspect-[16/10] bg-zinc-900 lg:aspect-auto lg:min-h-[420px]">
+            <SafeImage
+              src={lead.image}
+              alt=""
+              fallbackTitle={lead.title}
+              fallbackSubtitle={`${lead.category} · ${lead.date}`}
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              priority
+            />
+          </div>
+          <div className="flex flex-col justify-center p-7 sm:p-10">
+            <p className="caps text-[12px] text-white/75">{lead.category} · {lead.date}</p>
+            <h2 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">{lead.title}</h2>
+            {lead.description && <p className="mt-6 text-[17px] leading-8 text-white/75">{lead.description}</p>}
+            {lead.link && (
+              <a href={lead.link} target="_blank" rel="noopener noreferrer" className="caps mt-8 inline-flex min-h-11 w-fit items-center bg-white px-6 py-3 text-[12px] text-black transition hover:bg-molten">
+                {sourceLabel(lead)}
+              </a>
+            )}
+          </div>
+        </article>
       )}
 
       {rest.length > 0 && (
-        <ul className="mt-20 border-t border-white/10">
+        <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {rest.map((item) => (
-            <li key={item.slug} className="border-b border-white/10">
-              <a
-                href={item.link ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group grid gap-3 py-8 lg:grid-cols-12 lg:gap-8"
-              >
-                <p className="eyebrow text-white/50 lg:col-span-3">
-                  {item.category} · {item.date}
-                </p>
-                <div className="lg:col-span-8">
-                  <h3 className="text-2xl font-semibold leading-snug tracking-tight group-hover:underline sm:text-3xl">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-[15px] leading-7 text-white/60">{item.description}</p>
-                </div>
-                <span className="hidden text-right text-xl lg:col-span-1 lg:block">→</span>
-              </a>
+            <li key={item.slug} className="flex flex-col overflow-hidden border border-white/15">
+              <div className="relative aspect-[16/10] bg-zinc-900">
+                <SafeImage
+                  src={item.image}
+                  alt=""
+                  fallbackTitle={item.title}
+                  fallbackSubtitle={`${item.category} · ${item.date}`}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-6">
+                <p className="caps text-[11px] text-white/75">{item.category} · {item.date}</p>
+                <h3 className="mt-4 text-2xl font-semibold leading-snug tracking-tight">{item.title}</h3>
+                {item.description && <p className="mt-3 flex-1 text-[15px] leading-7 text-white/70">{item.description}</p>}
+                {item.link && (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" className="caps mt-6 inline-flex min-h-11 w-fit items-center border border-white/60 px-5 py-3 text-[11px] text-white transition hover:bg-white hover:text-black">
+                    {sourceLabel(item)}
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>

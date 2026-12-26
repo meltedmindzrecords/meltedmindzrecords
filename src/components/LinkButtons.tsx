@@ -21,8 +21,8 @@ export function StreamButtons({ links }: { links: NamedLink[] }) {
           rel="noopener noreferrer"
           className={
             i === 0
-              ? "caps inline-flex items-center gap-2.5 bg-molten px-6 py-3.5 text-[13px] text-black transition hover:-translate-y-0.5 hover:bg-white"
-              : "caps inline-flex items-center gap-2.5 border border-white/50 px-6 py-3.5 text-[13px] text-white transition hover:border-white hover:bg-white hover:text-black"
+              ? "caps inline-flex min-h-11 items-center gap-2.5 bg-molten px-6 py-3.5 text-[13px] text-black transition hover:-translate-y-0.5 hover:bg-white"
+              : "caps inline-flex min-h-11 items-center gap-2.5 border border-white/50 px-6 py-3.5 text-[13px] text-white transition hover:border-white hover:bg-white hover:text-black"
           }
         >
           <LinkIcon label={label} className="text-base" />
@@ -46,7 +46,7 @@ export function SocialIcons({
 }) {
   const shown = present(links);
   if (shown.length === 0) return null;
-  const box = size === "sm" ? "h-10 w-10 text-base" : "h-12 w-12 text-lg";
+  const box = size === "sm" ? "h-11 w-11 text-base" : "h-12 w-12 text-lg";
   return (
     <div className="flex flex-wrap gap-3">
       {shown.map(({ label, href }) => (
