@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getArtists, getReleases, getTeam, initials, isOptimizable } from "@/lib/content";
-import SafeImage from "@/components/SafeImage";
 import { getSettings } from "@/lib/settings";
 
 // Content is edited in Supabase; refresh at most once a minute.
@@ -11,6 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { canonical: "/about" },
   description:
     "Melted Mindz Records is an independent distribution label from Birmingham, Alabama, founded in 2024. Artists keep their rights.",
 };

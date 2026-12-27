@@ -76,8 +76,8 @@ export default function Marquee({
       <button
         type="button"
         onClick={() => setPaused((p) => !p)}
-        aria-label={paused ? "Play scrolling names" : "Pause scrolling names"}
-        className={`absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full opacity-60 transition hover:opacity-100 focus-visible:opacity-100 ${
+        aria-label={paused ? "Play scrolling ticker" : "Pause scrolling ticker"}
+        className={`absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full opacity-60 transition hover:opacity-100 focus-visible:opacity-100 ${
           tone === "molten" ? "bg-black/70 text-white" : "bg-white/80 text-black"
         }`}
       >

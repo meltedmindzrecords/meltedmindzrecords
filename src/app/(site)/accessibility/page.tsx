@@ -1,6 +1,6 @@
 export default function AccessibilityPage() {
   return (
-    <main className="min-h-screen bg-black px-6 py-24 text-white">
+    <div className="min-h-screen bg-black px-6 py-24 text-white">
       <div className="mx-auto max-w-5xl">
 
         <h1 className="mb-6 text-4xl font-bold">
@@ -344,6 +344,6 @@ export default function AccessibilityPage() {
 
       </div>
 
-    </main>
+    </div>
   );
 }
