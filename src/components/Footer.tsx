@@ -136,8 +136,14 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
         </div>
         )}
 
+        <div aria-hidden="true" className="select-none overflow-hidden border-t border-white/15 pt-10">
+          <p className="display whitespace-nowrap text-[13.5vw] leading-[0.82] text-white/[0.13] lg:text-[10rem]">
+            Melted Mindz
+          </p>
+        </div>
+
         {/* Directory: Explore / Company / Connect */}
-        <div className="grid gap-10 border-t border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Explore</h3>
             <ul className="mt-4 space-y-2.5">
@@ -176,6 +182,24 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                   Get Signed
                 </a>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Industry</h3>
+            <ul className="mt-4 space-y-2.5">
+              {[
+                { href: "/contact", label: "Press" },
+                { href: "/contact", label: "Sync & licensing" },
+                { href: "/contact", label: "Partnerships" },
+                { href: "/contact", label: "Artist submissions" },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

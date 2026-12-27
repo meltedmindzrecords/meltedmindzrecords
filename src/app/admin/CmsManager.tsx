@@ -70,7 +70,9 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
     if (!config.fields.some((f) => f.type === "artist")) return;
     supabase
       .from("artists")
-      .select("name")
+      .select("name,visible,slug")
+      .eq("visible", true)
+      .neq("slug", "dj-alexxpiinksz")
       .order("sort_order")
       .then(({ data }) => setArtistNames((data ?? []).map((a) => String(a.name))));
   }, [supabase, config.fields]);

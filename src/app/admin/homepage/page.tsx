@@ -11,10 +11,10 @@ import { PageHead, Toast, type ToastMsg } from "../Toast";
 type Opt = { slug: string; label: string; date?: number };
 
 const sections = [
-  { key: "show_ticker", label: "Scrolling ticker", help: "The red band of artist names and release titles under the top section." },
-  { key: "show_latest", label: "Latest release", help: "The spinning-vinyl section with the featured release." },
+  { key: "show_ticker", label: "Scrolling ticker", help: "The red band with the current campaign and latest release titles under the top section." },
+  { key: "show_latest", label: "Latest release", help: "The latest-releases section under the lead campaign." },
   { key: "show_spotlight", label: "Artist spotlight", help: "One artist, big photo and bio." },
-  { key: "show_all_artists", label: "“See all artists” button", help: "" },
+  { key: "show_all_artists", label: "Curated artists", help: "A selected artist feature on the homepage. The full roster always lives on the Artists page." },
   { key: "show_label", label: "“The label” section", help: "The closing text with the Get signed button." },
 ] as const;
 
@@ -36,7 +36,7 @@ export default function HomepageControls() {
       const [s, rel, art] = await Promise.all([
         loadStored(supabase),
         supabase.from("releases").select("slug,title,artist,release_date,visible,publish_at").order("sort_order"),
-        supabase.from("artists").select("slug,name,visible").order("sort_order"),
+        supabase.from("artists").select("slug,name,visible,is_legacy").order("sort_order"),
       ]);
       setStored(s);
       setFeatured(String(effective(s, "featured_release")));
@@ -49,7 +49,7 @@ export default function HomepageControls() {
           .filter((r) => r.visible !== false && (!r.publish_at || Date.parse(r.publish_at) <= now))
           .map((r) => ({ slug: r.slug, label: `${r.title}${r.artist ? ` (${r.artist})` : ""}`, date: Date.parse(r.release_date ?? "") || 0 }))
       );
-      setArtists((art.data ?? []).filter((a) => a.visible !== false).map((a) => ({ slug: a.slug, label: a.name })));
+      setArtists((art.data ?? []).filter((a) => a.visible !== false && a.is_legacy !== true && a.slug !== "dj-alexxpiinksz").map((a) => ({ slug: a.slug, label: a.name })));
     } catch (e) {
       setToast({ kind: "error", text: `Couldn't load: ${(e as Error).message}` });
     }

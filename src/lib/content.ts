@@ -248,7 +248,10 @@ async function fetchRows(table: string): Promise<Row[] | null> {
       console.warn(`[cms] ${table}: ${error.message} (using built-in content)`);
       return null;
     }
-    return data && data.length > 0 ? (data as Row[]) : null;
+    // A successful empty result is real information (everything is hidden
+    // or unpublished), not a failure: return [] so callers fail closed
+    // instead of resurrecting built-in fallback content.
+    return (data ?? []) as Row[];
   } catch (err) {
     console.warn(`[cms] ${table}: unreachable (using built-in content)`, err);
     return null;
@@ -291,10 +294,38 @@ export function cleanCopy(text: string): string {
   return text.replace(/([.!?])([A-Z])/g, "$1 $2").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * Artists flagged Hidden On Website in Artist Tools/HQ must never reach the
+ * public site, even if the separate website CMS row still has visible=true.
+ * The CMS `visible` flag remains the general mechanism (fetchRows filters it
+ * and RLS only exposes visible rows); this explicit guard covers the known
+ * cross-system mismatch until the CMS row is corrected. Matching is by
+ * normalised slug and name so a renamed slug cannot leak the artist.
+ */
+const HIDDEN_PUBLIC_ARTIST_SLUGS = new Set(["dj-alexxpiinksz"]);
+const HIDDEN_PUBLIC_ARTIST_NAMES = new Set(["dj alexxpiinksz"]);
+
+function normaliseArtistKey(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+export function isHiddenPublicArtist(input: { slug?: string; name?: string }): boolean {
+  const slug = (input.slug ?? "").trim().toLowerCase();
+  const name = normaliseArtistKey(input.name ?? "");
+  return HIDDEN_PUBLIC_ARTIST_SLUGS.has(slug) || HIDDEN_PUBLIC_ARTIST_NAMES.has(name);
+}
+
+function mentionsHiddenPublicArtist(text: string): boolean {
+  const normalised = ` ${normaliseArtistKey(text)} `;
+  return [...HIDDEN_PUBLIC_ARTIST_NAMES].some((name) => normalised.includes(` ${name} `));
+}
+
 export async function getArtists(): Promise<Artist[]> {
   const rows = await fetchRows("artists");
-  if (!rows) return fallbackArtists;
+  if (!rows) return fallbackArtists.filter((a) => !isHiddenPublicArtist(a));
+  if (rows.length === 0) return [];
   const artists = rows
+    .filter((r) => r.visible !== false)
     .map((r) => {
       const name = str(r.name);
       return {
@@ -324,8 +355,8 @@ export async function getArtists(): Promise<Artist[]> {
           : [],
       };
     })
-    .filter((a) => a.name && a.slug);
-  return artists.length > 0 ? artists : fallbackArtists;
+    .filter((a) => a.name && a.slug && !isHiddenPublicArtist(a));
+  return artists;
 }
 
 export async function getArtist(slug: string): Promise<Artist | null> {
@@ -393,6 +424,7 @@ function isLive(r: Row): boolean {
 export async function getTeam(): Promise<TeamMember[]> {
   const rows = await fetchRows("team");
   if (!rows) return fallbackTeam;
+  if (rows.length === 0) return [];
   const team = rows
     .map((r) => ({
       name: str(r.name),
@@ -401,13 +433,14 @@ export async function getTeam(): Promise<TeamMember[]> {
       image: opt(r.image_url),
     }))
     .filter((m) => m.name);
-  return team.length > 0 ? team : fallbackTeam;
+  return team;
 }
 
 export async function getReleases(order: "date" | "manual" = "date"): Promise<Release[]> {
   const fetched = await fetchRows("releases");
   const rows = fetched?.filter(isLive) ?? null;
-  if (!rows || rows.length === 0) return fallbackReleases;
+  if (!rows) return fallbackReleases.filter((r) => !mentionsHiddenPublicArtist(r.artist));
+  if (rows.length === 0) return [];
   // Newest first by release date (undated ones go last, keeping CMS order),
   // or the admin's own drag order when "My order" is chosen.
   const dated =
@@ -442,8 +475,8 @@ export async function getReleases(order: "date" | "manual" = "date"): Promise<Re
         releaseAt: releaseInstant(r.release_date, r.release_time),
       };
     })
-    .filter((r) => r.title);
-  return releases.length > 0 ? releases : fallbackReleases;
+    .filter((r) => r.title && !mentionsHiddenPublicArtist(r.artist));
+  return releases;
 }
 
 /** Not out yet: its release moment is still ahead. */
@@ -624,7 +657,9 @@ export function sortNews(items: NewsItem[]): NewsItem[] {
 export async function getNews(): Promise<NewsItem[]> {
   const fetched = await fetchRows("news");
   const rows = fetched?.filter(isLive) ?? null;
-  if (!rows || rows.length === 0) return sortNews(fallbackNews);
+  if (!rows)
+    return sortNews(fallbackNews.filter((n) => !mentionsHiddenPublicArtist(`${n.title} ${n.description}`)));
+  if (rows.length === 0) return [];
   const items = rows
     .map((r) => {
       const title = str(r.title);
@@ -638,8 +673,8 @@ export async function getNews(): Promise<NewsItem[]> {
         image: opt(r.image_url),
       };
     })
-    .filter((n) => n.title);
-  return items.length > 0 ? sortNews(items) : sortNews(fallbackNews);
+    .filter((n) => n.title && !mentionsHiddenPublicArtist(`${n.title} ${n.description}`));
+  return sortNews(items);
 }
 
 

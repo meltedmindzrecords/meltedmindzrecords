@@ -40,7 +40,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: info.name,
     description: info.bio || `${info.name} on Melted Mindz Records.`,
-    openGraph: { images: [info.image] },
+    alternates: { canonical: `/artists/${info.slug}` },
+    openGraph: {
+      title: `${info.name} | Melted Mindz Records`,
+      description: info.bio || `${info.name} on Melted Mindz Records.`,
+      images: [info.image],
+      type: "profile",
+    },
+    twitter: { card: "summary_large_image", images: [info.image] },
   };
 }
 
@@ -76,7 +83,7 @@ export default async function ArtistProfile({ params }: Props) {
     { label: "X", href: info.xUrl },
     { label: "Website", href: info.websiteUrl },
   ]);
-  const others = artists.filter((a) => a.slug !== info.slug && a.isLegacy === info.isLegacy).slice(0, 10);
+  const others = artists.filter((a) => a.slug !== info.slug && a.isLegacy === info.isLegacy).slice(0, 5);
 
   return (
     <div className="pb-24">

@@ -7,6 +7,7 @@ import { socialLinks } from "@/lib/settingsSchema";
 // Contact details are edited at /admin/settings; refresh at most once a minute.
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: "/contact" },
   description: "Contact Melted Mindz Records: press, sync and licensing, partnerships, demos and general enquiries.",
 };
 export const revalidate = 60;
@@ -15,7 +16,7 @@ export default async function Contact() {
   const s = await getSettings();
   const socials = socialLinks(s, "contact");
   return (
-    <main className="min-h-screen bg-black text-white">
+    <div className="bg-black text-white">
 
       {/* HERO */}
       <section className="border-b border-white/10 px-6 pb-20 pt-32 sm:px-10 lg:px-16">
@@ -195,6 +196,6 @@ export default async function Contact() {
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

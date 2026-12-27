@@ -8,6 +8,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Artists",
+  alternates: { canonical: "/artists" },
   description: "The Melted Mindz Records roster: artists, genres and latest releases.",
 };
 
@@ -29,10 +30,15 @@ export default async function ArtistsPage() {
     <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-10 sm:pt-36">
       <p className="caps text-[12px] text-white/80 sm:text-[13px]">Melted Mindz Records</p>
       <h1 className="display mt-4 text-[20vw] sm:text-[9rem] lg:text-[11rem]">Artists</h1>
-      <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
-        The current Melted Mindz Records roster. Search by name or filter by genre, then open an
-        artist for their music, links and latest release.
-      </p>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <p className="max-w-2xl text-lg leading-8 text-white/75">
+          The complete public Melted Mindz Records roster. Search by name or filter by genre, then
+          open an artist for their music, links and latest release.
+        </p>
+        <p className="caps border border-white/20 px-5 py-3 text-[12px] text-white/85">
+          {currentArtists.length} {currentArtists.length === 1 ? "artist" : "artists"}
+        </p>
+      </div>
       <div className="mt-12">
         <ArtistGrid artists={currentArtists} legacyArtists={legacyArtists} latestBySlug={latestBySlug} />
       </div>

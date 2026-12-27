@@ -17,6 +17,7 @@ const bar = [
   { href: "/releases", label: "Releases" },
   { href: SHOP_URL, label: "Shop" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 // Everything, in the full-screen menu.
@@ -76,7 +77,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          solid ? "bg-black" : "bg-gradient-to-b from-black/60 to-transparent"
+          solid ? "border-b border-white/10 bg-black/95 backdrop-blur" : "bg-gradient-to-b from-black/70 to-transparent"
         }`}
       >
         <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:h-20 sm:px-10">
@@ -134,8 +135,9 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                   <Link
                     key={l.href}
                     href={l.href}
-                    className={`caps inline-flex min-h-11 items-center text-[14px] transition hover:text-white ${
-                      isActive(l.href) ? "text-white" : "text-white/70"
+                    aria-current={isActive(l.href) ? "page" : undefined}
+                    className={`caps relative inline-flex min-h-11 items-center text-[14px] transition hover:text-white ${
+                      isActive(l.href) ? "text-white after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-molten" : "text-white/70"
                     }`}
                   >
                     {l.label}
@@ -144,6 +146,12 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               </div>
             )}
 
+            <Link
+              href="/#newsletter"
+              className="caps hidden min-h-11 items-center border border-white/60 px-5 text-[12px] text-white transition hover:bg-white hover:text-black md:inline-flex"
+            >
+              Newsletter
+            </Link>
             <button
               onClick={() => setOpenOn(open ? null : pathname)}
               className="relative -mr-2 flex h-11 w-11 shrink-0 items-center justify-center"

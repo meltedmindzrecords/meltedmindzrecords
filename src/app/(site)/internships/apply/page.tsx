@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function InternshipApplicationPage() {
   return (
-    <main className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
+    <div className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl text-center">
@@ -280,6 +280,6 @@ export default function InternshipApplicationPage() {
       </div>
 
 
-    </main>
+    </div>
   );
 }

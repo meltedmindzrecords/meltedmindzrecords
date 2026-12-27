@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/settings";
 // Openings are edited at /admin/careers; refresh at most once a minute.
 export const metadata: Metadata = {
   title: "Careers",
+  alternates: { canonical: "/careers" },
   description: "Careers and opportunities at Melted Mindz Records.",
 };
 export const revalidate = 60;
@@ -15,7 +16,7 @@ export default async function CareersPage() {
   const [s, openings] = await Promise.all([getSettings(), getListings("career")]);
   const roles = s.careers_future_roles.split("\n").map((r) => r.trim()).filter(Boolean);
   return (
-    <main className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
+    <div className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl text-center">
@@ -157,6 +158,6 @@ export default async function CareersPage() {
 
       </section>
 
-    </main>
+    </div>
   );
 }

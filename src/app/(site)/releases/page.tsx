@@ -10,6 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Releases",
+  alternates: { canonical: "/releases" },
   description: "Singles, EPs and albums from Melted Mindz Records: coming soon and out now.",
 };
 
@@ -24,10 +25,15 @@ export default async function ReleasesPage() {
     <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-10 sm:pt-36">
       <p className="caps text-[12px] text-white/80 sm:text-[13px]">The catalogue</p>
       <h1 className="display mt-4 text-[20vw] sm:text-[9rem] lg:text-[11rem]">Releases</h1>
-      <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
-        Every Melted Mindz Records release in the catalogue. Open a release for its story and
-        listening links, or use Listen now and Pre-save straight from the card.
-      </p>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <p className="max-w-2xl text-lg leading-8 text-white/75">
+          Every Melted Mindz Records release in the catalogue. Open a release for its story and
+          listening links, or use Listen now and Pre-save straight from the card.
+        </p>
+        <p className="caps border border-white/20 px-5 py-3 text-[12px] text-white/85">
+          {all.length} {all.length === 1 ? "release" : "releases"}
+        </p>
+      </div>
 
       {upcoming.length > 0 && (
         <section aria-labelledby="coming-soon" className="pt-16 lg:pt-24">

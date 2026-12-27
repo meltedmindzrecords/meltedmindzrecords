@@ -22,7 +22,7 @@ export default async function InternshipsPage() {
   const [s, listed] = await Promise.all([getSettings(), getListings("internship")]);
   const programs = listed ?? builtInPrograms;
   return (
-    <main className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
+    <div className="min-h-screen bg-black px-6 pb-24 pt-32 text-white">
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl text-center">
@@ -123,6 +123,6 @@ export default async function InternshipsPage() {
       </section>
 
 
-    </main>
+    </div>
   );
 }

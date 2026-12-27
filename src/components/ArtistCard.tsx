@@ -24,11 +24,11 @@ export default function ArtistCard({
     <Link
       href={`/artists/${artist.slug}`}
       aria-label={`${artist.name}${artist.genre ? `, ${artist.genre}` : ""}`}
-      className="group relative block aspect-[4/5] overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition hover:ring-white/40"
+      className="group relative block aspect-[4/5] overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition hover:ring-white/40 focus-visible:ring-2 focus-visible:ring-white"
     >
       <SafeImage
         src={artist.image}
-        alt={artist.name}
+        alt=""
         fallbackTitle={artist.name}
         fallbackSubtitle={artist.genre || undefined}
         sizes={sizes}
