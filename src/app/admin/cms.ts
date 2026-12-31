@@ -1,5 +1,7 @@
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+export { slugify } from "@/lib/rows";
+
 export type FieldType =
   | "text" | "textarea" | "url" | "image" | "video" | "date" | "time" | "datetime" | "bool" | "number" | "select" | "artist";
 
@@ -228,9 +230,3 @@ export const allConfigs = [artistsConfig, releasesConfig, newsConfig, teamConfig
 
 export const adminPath = (c: CmsConfig) => `/admin/${c.path ?? c.table}`;
 
-export function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}

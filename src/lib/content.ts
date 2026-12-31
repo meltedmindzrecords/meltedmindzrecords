@@ -16,7 +16,7 @@ import {
   mergeReleases,
   releaseDateKey,
 } from "@/lib/portalReleases";
-import { numId, opt, slugify, str } from "@/lib/rows";
+import { numId, opt, optUrl, slugify, str } from "@/lib/rows";
 import { releaseInstant } from "@/lib/time";
 
 export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
@@ -348,19 +348,19 @@ export const getArtists = cache(async (): Promise<Artist[]> => {
         name,
         genre: str(r.genre),
         bio: cleanCopy(str(r.bio)),
-        image: str(r.image_url, FALLBACK_LOGO_PATH),
-        spotifyUrl: opt(r.spotify_url),
-        appleMusicUrl: opt(r.apple_music_url),
-        youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : opt(r.youtube_url),
-        instagramUrl: name === "B1AK3" && /lil_?rappy/i.test(str(r.instagram_url)) ? "https://www.instagram.com/b1ak3.music/" : opt(r.instagram_url),
-        tiktokUrl: name === "B1AK3" && /lilrappy/i.test(str(r.tiktok_url)) ? null : opt(r.tiktok_url),
+        image: optUrl(r.image_url) ?? FALLBACK_LOGO_PATH,
+        spotifyUrl: optUrl(r.spotify_url),
+        appleMusicUrl: optUrl(r.apple_music_url),
+        youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : optUrl(r.youtube_url),
+        instagramUrl: name === "B1AK3" && /lil_?rappy/i.test(str(r.instagram_url)) ? "https://www.instagram.com/b1ak3.music/" : optUrl(r.instagram_url),
+        tiktokUrl: name === "B1AK3" && /lilrappy/i.test(str(r.tiktok_url)) ? null : optUrl(r.tiktok_url),
         // Null when the column is absent (before the detail-page migration
         // runs), so the site never breaks on the old schema.
-        shopUrl: opt(r.shop_url),
-        facebookUrl: opt(r.facebook_url),
-        xUrl: opt(r.x_url),
-        amazonMusicUrl: opt(r.amazon_music_url),
-        websiteUrl: opt(r.website_url),
+        shopUrl: optUrl(r.shop_url),
+        facebookUrl: optUrl(r.facebook_url),
+        xUrl: optUrl(r.x_url),
+        amazonMusicUrl: optUrl(r.amazon_music_url),
+        websiteUrl: optUrl(r.website_url),
         // False when the column is absent (before the is_legacy migration
         // runs), so the site never breaks on the old schema.
         isLegacy: r.is_legacy === true,
@@ -437,7 +437,7 @@ export const getTeam = cache(async (): Promise<TeamMember[]> => {
       name: str(r.name),
       title: str(r.title),
       bio: cleanCopy(str(r.bio)),
-      image: opt(r.image_url),
+      image: optUrl(r.image_url),
     }))
     .filter((m) => m.name);
   return team;
@@ -457,18 +457,18 @@ function mapReleaseRow(r: Row): Release {
     releaseDate: formatReleaseDate(r.release_date),
     // Portal artwork may be cover_url null (held in the private
     // artwork_path, which the view never exposes): default cover then.
-    cover: str(r.cover_url, FALLBACK_LOGO_PATH),
+    cover: optUrl(r.cover_url) ?? FALLBACK_LOGO_PATH,
     description,
     shortDescription: cleanCopy(str(r.short_description, description)),
     about: cleanCopy(str(r.about)),
-    link: opt(r.link_url),
-    spotifyUrl: opt(r.spotify_url),
-    appleMusicUrl: opt(r.apple_music_url),
-    youtubeUrl: opt(r.youtube_url),
+    link: optUrl(r.link_url),
+    spotifyUrl: optUrl(r.spotify_url),
+    appleMusicUrl: optUrl(r.apple_music_url),
+    youtubeUrl: optUrl(r.youtube_url),
     featured: r.featured === true,
-    presaveUrl: opt(r.presave_url),
-    presaveSpotifyUrl: opt(r.presave_spotify_url),
-    presaveAppleMusicUrl: opt(r.presave_apple_music_url),
+    presaveUrl: optUrl(r.presave_url),
+    presaveSpotifyUrl: optUrl(r.presave_spotify_url),
+    presaveAppleMusicUrl: optUrl(r.presave_apple_music_url),
     releaseAt: releaseInstant(r.release_date, r.release_time),
   };
 }
@@ -763,8 +763,8 @@ export const getNews = cache(async (): Promise<NewsItem[]> => {
         category: str(r.category, "News"),
         date: formatShortDate(r.published_on),
         description: cleanCopy(str(r.description)),
-        link: opt(r.link_url),
-        image: opt(r.image_url),
+        link: optUrl(r.link_url),
+        image: optUrl(r.image_url),
       };
     })
     .filter((n) => n.title && !mentionsHiddenPublicArtist(`${n.title} ${n.description}`));
@@ -806,7 +806,7 @@ export const getListings = cache(async (kind: "career" | "internship"): Promise<
         title: str(r.title),
         description: str(r.description),
         details: str(r.details),
-        applyUrl: opt(r.apply_url),
+        applyUrl: optUrl(r.apply_url),
       }))
       .filter((l) => l.title);
   } catch (err) {

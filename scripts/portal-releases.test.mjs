@@ -19,7 +19,7 @@ import {
   realCover,
   releaseDateKey,
 } from "../src/lib/portalReleases.ts";
-import { numId, opt, slugify, str } from "../src/lib/rows.ts";
+import { numId, opt, optUrl, slugify, str } from "../src/lib/rows.ts";
 
 const cmsRelease = {
   slug: "still-with-me",
@@ -316,4 +316,12 @@ test("shared row normalisation: str/opt/numId/slugify", () => {
   assert.equal(numId(null), null);
   assert.equal(slugify("Still With Me!"), "still-with-me");
   assert.equal(slugify("  Drown (feat. Gutzombie) "), "drown-feat-gutzombie");
+});
+
+test("optUrl only allows https and site-relative URLs", () => {
+  assert.equal(optUrl("https://open.spotify.com/track/x"), "https://open.spotify.com/track/x");
+  assert.equal(optUrl("/release covers/drown.jpg"), "/release covers/drown.jpg");
+  for (const bad of ["javascript:alert(1)", "data:text/html,x", "http://example.com", "//evil.example.com", "not a url", "", null]) {
+    assert.equal(optUrl(bad), null, String(bad));
+  }
 });

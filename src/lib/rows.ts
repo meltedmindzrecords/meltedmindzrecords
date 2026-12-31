@@ -29,3 +29,20 @@ export function slugify(s: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/**
+ * A public-safe URL: https:// absolute, or a site-relative path.
+ * Anything else (javascript:, data:, http:, protocol-relative) is
+ * rejected to null, so a bad CMS/portal value can never reach a
+ * public href or image src.
+ */
+export function optUrl(v: unknown): string | null {
+  const value = opt(v);
+  if (!value) return null;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
