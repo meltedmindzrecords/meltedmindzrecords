@@ -80,12 +80,24 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
       <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
         {/* Newsletter */}
         {showNewsletter && (
-        <div id="newsletter" className="flex flex-col items-center py-20 text-center lg:py-24">
-          <p className="caps text-[12px] tracking-[0.3em] text-white/60">Innovate. Inspire. Amplify.</p>
-          <h2 className="display type-section mt-5">Stay up to date</h2>
-          <p className="mt-4 max-w-md text-base text-white/80">
-            New releases and label news, straight to your inbox.
-          </p>
+        <div id="newsletter" className="relative grid gap-14 py-24 lg:min-h-[86svh] lg:grid-cols-2 lg:items-center lg:py-32">
+          <span aria-hidden="true" className="mono absolute right-[8%] top-16 hidden text-white/35 lg:block">×</span>
+          <span aria-hidden="true" className="mono absolute bottom-24 left-[46%] hidden text-white/35 lg:block">×</span>
+          <span aria-hidden="true" className="mono absolute right-[38%] top-[58%] hidden text-molten/70 lg:block">×</span>
+          <div>
+            <p className="mono text-[11px] uppercase tracking-[0.28em] text-white/60">① Mailing list</p>
+            <h2 className="grotesk mt-6 text-[2.8rem] leading-[1.05] sm:text-[3.6rem]">
+              Innovate.
+              <br />
+              Inspire.
+              <br />
+              Amplify.
+            </h2>
+            <p className="mt-6 max-w-md text-base leading-7 text-white/80">
+              New music, drops and label news from the roster. No spam.
+            </p>
+          </div>
+          <div>
 
           {state === "done" ? (
             <p className="mt-6 max-w-md text-white/70">
@@ -109,7 +121,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
                 <button
                   type="submit"
                   disabled={state === "loading"}
-                  className="caps shrink-0 bg-molten px-6 py-3.5 text-[13px] text-black transition hover:bg-white disabled:opacity-50"
+                  className="mono shrink-0 border border-white px-6 py-3.5 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black disabled:opacity-50"
                 >
                   {state === "loading" ? "Joining…" : "Sign up"}
                 </button>
@@ -134,6 +146,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               {state === "error" && <p className="mt-3 text-sm text-white">{error}</p>}
             </form>
           )}
+          </div>
         </div>
         )}
 
@@ -144,7 +157,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
         {/* Directory: Explore / Company / Connect */}
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Explore</h3>
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Explore</h3>
             <ul className="mt-4 space-y-2.5">
               {explore.map((l) => (
                 <li key={l.href}>
@@ -157,7 +170,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </div>
 
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Company</h3>
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Company</h3>
             <ul className="mt-4 space-y-2.5">
               {company.map((l) => (
                 <li key={l.href}>
@@ -185,7 +198,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </div>
 
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Industry</h3>
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Industry</h3>
             <ul className="mt-4 space-y-2.5">
               {[
                 { href: "/contact", label: "Press" },
@@ -203,21 +216,22 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
           </div>
 
           <div>
-            <h3 className="caps text-[12px] tracking-[0.2em] text-white/70">Connect</h3>
-            <div className="mt-4 flex gap-5">
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Connect</h3>
+            <ul className="mt-2">
               {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="flex h-11 w-11 items-center justify-center text-xl text-white/85 transition hover:text-white"
-                >
-                  <LinkIcon label={s.label} />
-                </a>
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mono inline-flex min-h-11 items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-white/85 transition hover:text-white"
+                  >
+                    <LinkIcon label={s.label} />
+                    {s.label}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
             {contactEmail && (
               <a href={`mailto:${contactEmail}`} className="mt-4 block text-[15px] text-white/80 hover:text-white">
                 {contactEmail}
@@ -236,14 +250,14 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               height={150}
               className="h-9 w-9 rounded-full object-cover"
             />
-            <p className="text-xs text-white/75">
+            <p className="mono text-[10px] uppercase tracking-[0.12em] text-white/65">
               © {new Date().getFullYear()} {footerText}
             </p>
           </div>
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-11 items-center text-xs text-white/80 hover:text-white">
+                <Link href={l.href} className="mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-white/70 hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -254,7 +268,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               <button
                 type="button"
                 onClick={openCookiePreferences}
-                className="inline-flex min-h-11 items-center text-xs text-white/80 hover:text-white"
+                className="mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-white/70 hover:text-white"
               >
                 Cookie settings
               </button>

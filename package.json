@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test scripts/portal-releases.test.mjs"
+    "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.111.0",
