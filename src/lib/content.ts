@@ -27,8 +27,10 @@ export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
  * falls back to the built-in content below, so the site never breaks.
  * Tables and seed rows: see supabase/cms.sql.
  *
- * Releases additionally merge in the Artist Portal's public releases
- * (public.portal_public_releases view -- Approved/Scheduled/Live, dated,
+ * Flow: Artist Tools -> Website Admin -> Main Site. Releases pulled
+ * into Admin are served from the CMS copy. Releases not yet pulled
+ * merge in from the Artist Portal's public fallback view
+ * (public.portal_public_releases -- Approved/Scheduled/Live, dated,
  * visible artist only; see supabase/website-release-sync-migration.sql).
  * CMS rows win duplicates. Before that migration runs, the view is
  * missing, the portal fetch returns [], and releases behave exactly as

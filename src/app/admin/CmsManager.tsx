@@ -276,6 +276,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
                         )}
                         {r.featured === true && <Badge tone="accent">Homepage hero</Badge>}
                         {config.table === "releases" && isFutureRelease(r) && <Badge tone="accent">Countdown on</Badge>}
+                        {config.table === "releases" && r.portal_release_id != null && <Badge tone="muted">From Artist Tools</Badge>}
                       </div>
                       {config.viewUrl && r.visible !== false && !scheduled && (
                         <a
@@ -319,7 +320,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
               </p>
             )
           )}
-          {config.table === "releases" && <PortalReleasesPanel cmsRows={rows} />}
+          {config.table === "releases" && <PortalReleasesPanel cmsRows={rows} onChanged={afterChange} />}
         </>
       )}
 
