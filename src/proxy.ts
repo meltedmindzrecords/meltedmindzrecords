@@ -37,11 +37,8 @@ const LINKS_HOST = "links.meltedmindzrecords.com";
 const ADMIN_SECTIONS = new Set([
   "activity",
   "artists",
-  "careers",
   "homepage",
-  "internships",
   "media",
-  "news",
   "newsletter",
   "releases",
   "settings",

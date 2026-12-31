@@ -70,10 +70,10 @@ export const artistsConfig: CmsConfig = {
   autoAlphaOrder: true,
   singular: "artist",
   plural: "Artists",
-  intro: "The roster on the Artists page, the spotlight on the home page and each artist's own page.",
+  intro: "The roster wall on Home and the Artists page. Tapping an artist opens their panel — there are no standalone artist pages.",
   // Absolute public-site URL: a relative path would resolve on the admin
   // subdomain (admin.meltedmindzrecords.com) instead of the public site.
-  viewUrl: (r) => `${PUBLIC_SITE_URL}/artists/${String(r.slug ?? "")}`,
+  viewUrl: () => `${PUBLIC_SITE_URL}/artists`,
   titleKey: "name",
   subtitle: (r) => String(r.genre ?? ""),
   imageKey: "image_url",
@@ -101,7 +101,7 @@ export const artistsConfig: CmsConfig = {
       key: "slug",
       label: "Page address",
       type: "text",
-      help: "meltedmindzrecords.com/artists/… (made from the name if left empty). If you change it, the old address keeps working and forwards to the new one.",
+      help: "Internal identifier made from the name if left empty. Artists have no standalone page address.",
     },
     // No `order` field here on purpose: the Order number is automatic for
     // artists (A–Z on save), so there is nothing to type in.
@@ -110,7 +110,7 @@ export const artistsConfig: CmsConfig = {
       key: "is_legacy",
       label: "Legacy artist",
       type: "bool",
-      help: "Tick to move this artist to the Legacy Artists tab. They leave the main Artists roster, the home page spotlight and “Select an Artist”, but their own artist page keeps working.",
+      help: "Tick to move this artist to the Legacy view on the Artists page. They leave the main roster wall.",
     },
   ],
 };
@@ -119,9 +119,9 @@ export const releasesConfig: CmsConfig = {
   table: "releases",
   singular: "release",
   plural: "Releases",
-  intro: "Music on the Releases page and the home page. The newest one is featured on the home page unless you pick another under Homepage. Pull releases approved in Artist Tools into this Admin below — the pulled copy here is what the main site serves.",
-  viewUrl: () => `${PUBLIC_SITE_URL}/releases`,
-  orderNote: "The Releases page lists newest first. To use this order instead, choose “My order” under Homepage.",
+  intro: "Music in the home campaign section. There are no release pages — campaigns link straight to streaming. Pull releases approved in Artist Tools into this Admin below — the pulled copy here is what the main site serves.",
+  viewUrl: () => PUBLIC_SITE_URL,
+  orderNote: "Campaigns list newest first. To use this order instead, choose “My order” under Homepage.",
   titleKey: "title",
   subtitle: (r) => [r.artist, r.type, r.release_date].filter(Boolean).join(" · "),
   imageKey: "cover_url",
@@ -149,29 +149,6 @@ export const releasesConfig: CmsConfig = {
   ],
 };
 
-export const newsConfig: CmsConfig = {
-  table: "news",
-  singular: "news post",
-  plural: "News",
-  intro: "Press releases and announcements on the News page. The first one shows largest.",
-  viewUrl: () => `${PUBLIC_SITE_URL}/news`,
-  titleKey: "title",
-  subtitle: (r) => [r.category, r.published_on].filter(Boolean).join(" · "),
-  imageKey: "image_url",
-  fields: [
-    { key: "title", label: "Headline", type: "text", required: true, full: true },
-    { key: "category", label: "Category", type: "select", options: ["Press Release", "News", "Announcement", "Feature"] },
-    { key: "published_on", label: "Date", type: "date" },
-    { key: "description", label: "Summary", type: "textarea", full: true },
-    { key: "link_url", label: "Link to the full story", type: "url", full: true, help: "For example your Substack post." },
-    { key: "image_url", label: "Image (optional)", type: "image", full: true },
-    { key: "slug", label: "Short name", type: "text", help: "Made from the headline if left empty." },
-    publishAt,
-    order,
-    visible,
-  ],
-};
-
 export const teamConfig: CmsConfig = {
   table: "team",
   singular: "team member",
@@ -191,42 +168,10 @@ export const teamConfig: CmsConfig = {
   ],
 };
 
-const listingFields = (what: string): Field[] => [
-  { key: "title", label: "Title", type: "text", required: true, full: true },
-  { key: "details", label: "Details line (optional)", type: "text", full: true, help: "For example: Remote · Part-time · Paid" },
-  { key: "description", label: "Description", type: "textarea", full: true },
-  { key: "apply_url", label: "Apply link (optional)", type: "url", full: true, help: `Adds an Apply button to the ${what}.` },
-  order,
-  visible,
-];
-
-export const careersConfig: CmsConfig = {
-  table: "listings",
-  path: "careers",
-  filter: { kind: "career" },
-  singular: "opening",
-  plural: "Careers",
-  intro: "Open jobs on the Careers page. While there are none, the page shows “No Current Open Positions” (its text is under Settings → Careers).",
-  titleKey: "title",
-  subtitle: (r) => String(r.details ?? ""),
-  viewUrl: () => `${PUBLIC_SITE_URL}/careers`,
-  fields: listingFields("opening"),
-};
-
-export const internshipsConfig: CmsConfig = {
-  table: "listings",
-  path: "internships",
-  filter: { kind: "internship" },
-  singular: "program",
-  plural: "Internships",
-  intro: "The programs on the Internships page.",
-  titleKey: "title",
-  subtitle: (r) => String(r.details ?? ""),
-  viewUrl: () => `${PUBLIC_SITE_URL}/internships`,
-  fields: listingFields("program"),
-};
-
-export const allConfigs = [artistsConfig, releasesConfig, newsConfig, teamConfig, careersConfig, internshipsConfig];
+// News/careers/internships/link-bio admin retired Dec 31, 2026 with their public pages
+// (lean Rebellion-matched structure). Existing listings rows stay in the
+// database untouched; only the editor UI is gone.
+export const allConfigs = [artistsConfig, releasesConfig, teamConfig];
 
 export const adminPath = (c: CmsConfig) => `/admin/${c.path ?? c.table}`;
 

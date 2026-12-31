@@ -4,7 +4,6 @@ import RevealObserver from "@/components/RevealObserver";
 import SectionIndicator from "@/components/SectionIndicator";
 import SubscribeSlot from "@/components/SubscribeSlot";
 import CookieConsent from "@/components/CookieConsent";
-import { ArtistsViewProvider } from "@/components/ArtistsViewContext";
 import { getSettings } from "@/lib/settings";
 import { chromeFrom } from "@/lib/settingsSchema";
 
@@ -19,10 +18,6 @@ import { chromeFrom } from "@/lib/settingsSchema";
 // lib/cookie-consent.ts + components/CookieConsent.tsx is the site's only
 // consent banner. Do not add a third-party consent script back here.
 //
-// The artists roster header (Navbar) and the artists page share the roster
-// view state — the "Artists" / "Legacy Artists" tabs in the header switch
-// the grid in place, and the header's "Select an Artist" dropdown lists
-// the roster — so both are wrapped in ArtistsViewProvider.
 export default async function SiteLayout({
   children,
 }: Readonly<{
@@ -37,11 +32,9 @@ export default async function SiteLayout({
       >
         Skip to content
       </a>
-      <ArtistsViewProvider>
-        <Navbar chrome={chrome} />
+      <Navbar chrome={chrome} />
 
-        <main id="main-content" className="flex-1">{children}</main>
-      </ArtistsViewProvider>
+      <main id="main-content" className="flex-1">{children}</main>
 
       <Footer chrome={chrome} />
 

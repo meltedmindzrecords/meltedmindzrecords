@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import SafeImage from "@/components/SafeImage";
@@ -11,8 +10,9 @@ import Tall from "@/components/Tall";
  * releases -- featured first, then newest out / next up -- one at a
  * time. Auto-advance is pausable, stops on hover/focus, and never
  * starts under prefers-reduced-motion. Prev/next and dots are real
- * buttons; the cover links to the structured release page and the
- * single action is the release's real smartlink / pre-save.
+ * buttons; cover and title are not internal links (there are no
+ * standalone release pages) -- the single action is the release's
+ * external smartlink / pre-save, absent when none exists.
  */
 
 export type Campaign = {
@@ -78,28 +78,22 @@ export default function CampaignRotator({ campaigns }: { campaigns: Campaign[] }
           <p className="caps mt-3 text-[16px] text-white/90">
             <Tall>{campaign.artist}</Tall>
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            {campaign.actionHref ? (
-              campaign.actionExternal ? (
-                <a href={campaign.actionHref} target="_blank" rel="noopener noreferrer" className="mono inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black">
-                  {campaign.actionLabel}
-                </a>
-              ) : (
-                <Link href={campaign.actionHref} className="mono inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black">
-                  {campaign.actionLabel}
-                </Link>
-              )
-            ) : null}
-            <Link href={`/releases/${campaign.slug}`} className="mono inline-flex min-h-11 items-center border border-white/50 px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black">
-              Release details
-            </Link>
-          </div>
+          {campaign.actionHref && campaign.actionExternal ? (
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href={campaign.actionHref} target="_blank" rel="noopener noreferrer" className="mono inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black">
+                {campaign.actionLabel}
+              </a>
+            </div>
+          ) : null}
         </div>
-        <Link
-          href={`/releases/${campaign.slug}`}
-          aria-label={`${campaign.title} by ${campaign.artist} — release details`}
-          className="card-lift group relative block aspect-square w-44 overflow-hidden shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/15 sm:w-full"
-        >
+        {campaign.actionHref && campaign.actionExternal ? (
+          <a
+            href={campaign.actionHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${campaign.actionLabel} — ${campaign.title} by ${campaign.artist}`}
+            className="card-lift group relative block aspect-square w-44 overflow-hidden shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/15 sm:w-full"
+          >
           <SafeImage
             src={campaign.cover}
             alt={`${campaign.title} cover art`}
@@ -110,7 +104,21 @@ export default function CampaignRotator({ campaigns }: { campaigns: Campaign[] }
             className="card-img object-cover transition duration-700 group-hover:scale-[1.04]"
           />
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
-        </Link>
+          </a>
+        ) : (
+          <div className="card-lift group relative block aspect-square w-44 overflow-hidden shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/15 sm:w-full">
+          <SafeImage
+            src={campaign.cover}
+            alt={`${campaign.title} cover art`}
+            fallbackTitle={campaign.title}
+            fallbackSubtitle={campaign.artist}
+            sizes="(max-width: 640px) 176px, 260px"
+            priority
+            className="card-img object-cover transition duration-700 group-hover:scale-[1.04]"
+          />
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
+          </div>
+        )}
       </div>
 
       {campaigns.length > 1 ? (

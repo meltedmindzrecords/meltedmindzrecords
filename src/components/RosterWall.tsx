@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import SafeImage from "@/components/SafeImage";
@@ -17,9 +16,10 @@ import SafeImage from "@/components/SafeImage";
  * Tapping a tile opens the artist sheet: a black panel anchored to
  * the bottom, tilted -1deg like a pasted poster, grid peeking
  * behind -- portrait left, mono eyebrow, name, short bio, latest
- * release with its real smartlink, prev/next, outlined Back. The
- * full artist page (/artists/[slug]) stays one tap deeper and is
- * the shareable/SEO URL. Keyboard: tiles are buttons, Escape
+ * release with its external smartlink (no button when none exists),
+ * prev/next, outlined Back. The panel is the whole artist surface:
+ * there are no standalone artist pages. Keyboard: tiles are
+ * buttons, Escape
  * closes, focus moves in, is trapped, and returns to the tile.
  */
 
@@ -229,7 +229,7 @@ export default function RosterWall({
                 </h3>
                 <p className="mt-8 max-w-xl text-[17px] leading-8 text-white/85">
                   {open.bio ||
-                    `${open.name} is on the Melted Mindz Records roster${open.genre ? `, working in ${open.genre}` : ""}. New music and announcements will appear on the full artist page as they are released.`}
+                    `${open.name} is on the Melted Mindz Records roster${open.genre ? `, working in ${open.genre}` : ""}. New music and announcements will appear here as they are released.`}
                 </p>
                 {open.latestTitle ? (
                   <div className="mt-12 border-t border-white/15 pt-8">
@@ -237,24 +237,15 @@ export default function RosterWall({
                       Latest release{open.latestMeta ? ` · ${open.latestMeta}` : ""}
                     </p>
                     <p className="grotesk mt-3 break-words text-[1.9rem] text-white">{open.latestTitle}</p>
-                    {open.latestHref ? (
-                      open.latestExternal ? (
-                        <a
-                          href={open.latestHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mono mt-6 inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black"
-                        >
-                          Listen now
-                        </a>
-                      ) : (
-                        <Link
-                          href={open.latestHref}
-                          className="mono mt-6 inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black"
-                        >
-                          Release details
-                        </Link>
-                      )
+                    {open.latestHref && open.latestExternal ? (
+                      <a
+                        href={open.latestHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mono mt-6 inline-flex min-h-11 items-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black"
+                      >
+                        Listen now
+                      </a>
                     ) : null}
                   </div>
                 ) : null}
@@ -273,12 +264,6 @@ export default function RosterWall({
                     ))}
                   </p>
                 ) : null}
-                <Link
-                  href={`/artists/${open.slug}`}
-                  className="mono mt-4 inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] text-white underline underline-offset-4 hover:text-molten"
-                >
-                  Full artist page — meltedmindzrecords.com/artists/{open.slug}
-                </Link>
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-6 pb-8 sm:px-12 lg:px-16">
