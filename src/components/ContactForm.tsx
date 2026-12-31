@@ -3,19 +3,11 @@
 import { useState } from "react";
 
 /**
- * Contact form, underline-only in the paper system. There is no
- * email backend behind this site, so submitting honestly composes
- * a message in the visitor's own mail app addressed to the label —
- * nothing is sent from, or stored by, the website. Demo
- * submissions are routed to the Get Signed page instead.
+ * Contact form, underline-only, fields name / email /
+ * artist-project / message, outlined submit disabled until valid.
+ * No email backend: submitting composes in the visitor's mail app.
  */
-export default function ContactForm({
-  contactEmail,
-  demoUrl,
-}: {
-  contactEmail: string;
-  demoUrl?: string;
-}) {
+export default function ContactForm({ contactEmail }: { contactEmail: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [project, setProject] = useState("");
@@ -82,7 +74,7 @@ export default function ContactForm({
 
       <div>
         <label htmlFor="contact-project" className={labelClass}>
-          Artist / project <span className="normal-case tracking-normal">(if relevant)</span>
+          Artist / project
         </label>
         <input
           id="contact-project"
@@ -116,27 +108,8 @@ export default function ContactForm({
           disabled={!valid}
           className="mono inline-flex min-h-12 items-center border border-current px-8 py-4 text-[11px] uppercase tracking-[0.18em] transition enabled:hover:bg-[#111] enabled:hover:text-[#e7e5e0] disabled:cursor-not-allowed disabled:opacity-35"
         >
-          Send via email
+          Send
         </button>
-        <p className="mono mt-6 text-[11px] uppercase leading-relaxed tracking-[0.14em] opacity-55">
-          {contactEmail
-            ? "Opens your mail app, addressed to the label — nothing is sent from this site."
-            : "Email is not configured right now — reach the label through the links below."}
-        </p>
-        {demoUrl ? (
-          <p className="mono mt-4 text-[11px] uppercase leading-relaxed tracking-[0.14em] opacity-55">
-            Submitting a demo? Use{" "}
-            <a
-              href={demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 opacity-100 transition hover:opacity-70"
-            >
-              Get signed ↗
-            </a>{" "}
-            so it reaches the right place.
-          </p>
-        ) : null}
       </div>
     </form>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -19,7 +18,6 @@ export default function SubscribeSlot() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [marketingConsent, setMarketingConsent] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -46,13 +44,12 @@ export default function SubscribeSlot() {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, marketingConsent }),
+        body: JSON.stringify({ email, marketingConsent: true }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Something went wrong");
       setState("done");
       setEmail("");
-      setMarketingConsent(false);
     } catch (err) {
       setState("error");
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -101,21 +98,6 @@ export default function SubscribeSlot() {
                 placeholder="you@example.com"
                 className="field-underline text-white placeholder:text-white/40"
               />
-              <label className="mt-4 flex items-start gap-3 text-left text-xs leading-relaxed text-white/70">
-                <input
-                  type="checkbox"
-                  checked={marketingConsent}
-                  onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
-                />
-                <span>
-                  Yes, email me news and marketing from Melted Mindz Records. See our{" "}
-                  <Link href="/privacy-policy" className="underline hover:text-white">
-                    Privacy Policy
-                  </Link>
-                  .
-                </span>
-              </label>
               {state === "error" ? (
                 <p className="mt-3 text-sm text-white" role="alert">{error}</p>
               ) : null}
@@ -139,10 +121,10 @@ export default function SubscribeSlot() {
           aria-expanded={open}
           aria-controls={`subscribe-panel-${id}`}
           aria-label="Open mailing list signup"
-          className="subscribe-slot flex h-14 w-[100px] flex-col items-center justify-center gap-2 px-3 text-white transition hover:brightness-125 sm:h-16 sm:w-[110px]"
+          className="subscribe-slot flex h-[132px] w-[100px] flex-col items-center justify-center gap-3 px-3 text-white transition hover:brightness-125 sm:h-16 sm:w-[110px]"
         >
           <span className="slot-line block w-full max-w-[64px]" aria-hidden="true" />
-          <span className="mono text-[12.5px] uppercase tracking-[0.08em] sm:text-[10px] sm:tracking-[0.22em]">Subscribe</span>
+          <span className="mono text-center text-[10px] uppercase leading-relaxed tracking-[0.14em]">Tap to<br />stay hot</span>
         </button>
       )}
     </div>

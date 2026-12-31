@@ -3,21 +3,13 @@ import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
 import SectionIndicator from "@/components/SectionIndicator";
 import SubscribeSlot from "@/components/SubscribeSlot";
-import CookieConsent from "@/components/CookieConsent";
 import { getSettings } from "@/lib/settings";
 import { chromeFrom } from "@/lib/settingsSchema";
 
-// Public-site chrome: menu bar, footer, the site's own cookie consent
-// (banner + preferences), scroll-reveal and grain. Only pages inside the
-// (site) route group get this layout — the admin portal (and API routes)
-// render under the minimal root layout, so the public menu, logo, footer
-// and cookie banner never appear on the admin, whatever hostname serves it.
-//
-// CookieYes is gone: Theodore removed it on the CookieYes side, and this
-// layout no longer loads its script — the custom consent system in
-// lib/cookie-consent.ts + components/CookieConsent.tsx is the site's only
-// consent banner. Do not add a third-party consent script back here.
-//
+// Public-site chrome: menu bar, footer, scroll-reveal and grain.
+// No cookie banner and no legal pages: Rebellion has neither
+// (Theodore, Dec 31 2026 — exact match). Compliance risk flagged
+// in the PR that removed them.
 export default async function SiteLayout({
   children,
 }: Readonly<{
@@ -38,7 +30,6 @@ export default async function SiteLayout({
 
       <Footer chrome={chrome} />
 
-      <CookieConsent />
 
       <SectionIndicator />
       <SubscribeSlot />
