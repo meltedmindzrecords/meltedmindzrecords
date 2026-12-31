@@ -1345,3 +1345,438 @@ html.js .reveal-color img { filter: none; transition: none; }
 }
 .paper input::placeholder, .paper textarea::placeholder { color: rgba(17,17,17,0.5); }
 .paper select { background-color: var(--paper); }
+
+/* ------------------------------------------------------------------ */
+/* Rebellion chrome: poster masthead/footer + mobile verbatim rules   */
+/* (Navbar/Footer/SubscribeSlot/SectionIndicator own the markup;     */
+/* these rules cover the shared objects and the mobile behaviour of  */
+/* hero nav, roster wall and artist sheet without touching them.)    */
+/* ------------------------------------------------------------------ */
+
+/* Visible keyboard focus in the chrome, in whatever ink the element
+   already carries (difference-blended white in the header, ink on
+   the paper footer). */
+.rebellion-focus:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Mobile masthead nav row: scrollable mono row, no visible scrollbar. */
+.rebellion-mobile-nav {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.rebellion-mobile-nav::-webkit-scrollbar { display: none; }
+
+/* Footer signature object: molten heat disc. Own CSS object — a hot
+   core cooling to a dark rim, with a soft heat halo. Slow breathing
+   glow only; no spin, no parallax. */
+.rebellion-heat-disc {
+  background:
+    radial-gradient(circle at 50% 46%, #fff3e2 0%, #ffb199 18%, var(--molten) 42%, #8f1408 68%, #1a0503 88%, #0a0a0a 100%);
+  box-shadow:
+    0 0 90px 18px rgba(255, 61, 46, 0.38),
+    0 30px 70px rgba(17, 17, 17, 0.35),
+    inset 0 -18px 44px rgba(0, 0, 0, 0.55),
+    inset 0 10px 30px rgba(255, 255, 255, 0.28);
+  animation: rebellion-heat-breathe 6s ease-in-out infinite;
+}
+@keyframes rebellion-heat-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+/* Subscribe panel entrance (bottom sheet on phones, see below). */
+.subscribe-panel {
+  animation: rebellion-sheet-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rebellion-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Rebellion mobile verbatim pass                                     */
+/* Breakpoints: ≤1024px mobile chrome, ≤480px phone. Numbers are    */
+/* the 390px render values (21px gutter = 5.3%). Desktop (>1024px)   */
+/* is untouched by everything below.                                 */
+/* Palette: paper grey #c7c7c7/#e2e2e2, near-black #161616,          */
+/* off-white #fefefe. Inner pages grey paper; hero, artist sheet,    */
+/* footer and subscribe go black on the phone; the header bar is     */
+/* solid near-black with a paper menu panel so it re-themes against  */
+/* every surface.                                                    */
+/* ------------------------------------------------------------------ */
+:root {
+  --reb-paper: #e2e2e2;
+  --reb-paper-deep: #c7c7c7;
+  --reb-black: #161616;
+  --reb-white: #fefefe;
+  --reb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reb-ease-big: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+/* Mobile chrome is desktop-hidden; the masthead is mobile-hidden. */
+.rebellion-mobile-chrome { display: none; }
+
+@media (max-width: 1024px) {
+  /* Hidden scrollbar + smooth scroll on mobile chrome widths
+     (the website editor keeps its scrollbar). */
+  html:not(:has(.admin)) { scrollbar-width: none; }
+  html:not(:has(.admin))::-webkit-scrollbar { display: none; }
+  html { scroll-behavior: smooth; }
+
+  .grain { opacity: 0.12; }
+
+  /* No section indicator, no in-hero nav on mobile: the fixed
+     bar + menu panel are the wayfinding. */
+  .rebellion-section-indicator { display: none !important; }
+  .hero-nav { display: none !important; }
+
+  .rebellion-masthead { display: none !important; }
+
+  /* Fixed bar: top 21px, width calc(100% - 42px), centred by the
+     gutter, 4px padding, space-between. min-height is the spec's
+     42px; rendered height is 52px because every control keeps a
+     ≥44px tap target (44 + 4 + 4) — deliberate deviation, tap
+     targets win over the 42px bar height. */
+  .rebellion-mobile-chrome {
+    display: block;
+    position: fixed;
+    top: 21px;
+    left: 21px;
+    right: 21px;
+    width: calc(100% - 42px);
+    z-index: 60;
+    transition: transform 0.22s var(--reb-ease), visibility 0s linear 0s;
+  }
+  .rebellion-mobile-chrome--hidden {
+    transform: translateY(calc(-100% - 21px));
+    visibility: hidden;
+    transition: transform 0.22s var(--reb-ease), visibility 0s linear 0.22s;
+  }
+  .rebellion-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 4px;
+    background: var(--reb-black);
+    color: var(--reb-white);
+    border: 1px solid rgba(254, 254, 254, 0.28);
+  }
+  /* Brand lockup ~104px wide. */
+  .rebellion-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 104px;
+    min-height: 44px;
+    flex-shrink: 0;
+    padding-left: 4px;
+  }
+
+  /* Menu panel under the bar, full inner width, paper against the
+     black bar. Clip-path wipe + per-link rise over ~1.1s. */
+  .rebellion-mobile-panel {
+    margin-top: 8px;
+    background: var(--reb-paper);
+    color: var(--reb-black);
+    border: 1px solid rgba(22, 22, 22, 0.35);
+    padding: 12px 21px 16px;
+    animation: rebellion-menu-wipe 1.1s var(--reb-ease-big) both;
+  }
+  .rebellion-mobile-panel-item {
+    animation: rebellion-menu-rise 0.9s var(--reb-ease) both;
+    animation-delay: calc(150ms + var(--i, 0) * 70ms);
+    border-bottom: 1px solid rgba(22, 22, 22, 0.16);
+  }
+  .rebellion-mobile-panel-item:last-child { border-bottom: 0; }
+}
+
+@keyframes rebellion-menu-wipe {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0% 0); }
+}
+@keyframes rebellion-menu-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  /* Phone tokens: 21px gutter, grey paper, near-black ink. */
+  :root {
+    --gutter: 21px;
+    --paper: #e2e2e2;
+    --paper-edge: #c7c7c7;
+    --ink: #161616;
+    --ink-soft: #161616;
+  }
+  body { font-size: 16px; }
+
+  /* Type: phone h1 37/42, grotesque uppercase display; mono UI
+     labels never below 12.5px (the 11px Tailwind labels lift to
+     12.5px here; form fields stay 16px via .field-underline so
+     iOS Safari does not zoom on focus). */
+  main h1 {
+    font-size: 37px;
+    line-height: 42px;
+    text-transform: uppercase;
+  }
+  .mono { font-size: 12.5px; }
+
+  /* Instagram leaves the bar on phones (it stays in the menu). */
+  .rebellion-bar-instagram { display: none !important; }
+
+  /* Hero: black field, signature object bleeding both edges at
+     110vw, bottom stack centred, heading 37/42. */
+  .hero-rebellion {
+    background: var(--reb-black);
+    color: var(--reb-white);
+  }
+  .hero-rebellion::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(22,22,22,0.25) 0%, transparent 32%, rgba(22,22,22,0.88) 78%, var(--reb-black) 100%);
+  }
+  .hero-rebellion > div[aria-hidden="true"] {
+    width: 110vw;
+    max-width: none;
+    left: -5vw;
+    right: -5vw;
+    top: 0;
+  }
+  .hero-rebellion .heat-glow > div {
+    padding-inline: 21px;
+    padding-bottom: 56px;
+    align-items: center;
+    text-align: center;
+    justify-content: flex-end;
+  }
+  .hero-rebellion .heat-glow > div > p { justify-content: center; }
+  .hero-rebellion h1 {
+    font-size: 37px;
+    line-height: 42px;
+    margin-top: auto;
+    text-transform: uppercase;
+  }
+  .hero-rebellion .hero-flip { color: var(--reb-white); }
+
+  /* Roster void grid (home wall + artists page share the
+     crop-marks structure): 2 × 115px cards, 113px column and row
+     gaps — 115 + 113 + 115 = 343px inside the 348px content box
+     at 390px, centred. Name 14.6px, genre 12.5px. The whole tile
+     is the button, so tap targets stay far above 44px. */
+  ul:has(> li .crop-marks) {
+    grid-template-columns: 115px 115px;
+    column-gap: 113px;
+    row-gap: 113px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  ul:has(> li .crop-marks) .crop-marks::before,
+  ul:has(> li .crop-marks) .crop-marks::after {
+    width: 10px;
+    height: 10px;
+  }
+  ul:has(> li .crop-marks) .crop-marks::before { left: -5px; top: -5px; }
+  ul:has(> li .crop-marks) .crop-marks::after { right: -5px; bottom: -5px; }
+  ul:has(> li .crop-marks) li > button > span.crop-marks + span.mono,
+  ul:has(> li .crop-marks) li > a > span.crop-marks + span.mono {
+    font-size: 14.6px;
+    line-height: 18px;
+  }
+
+  /* Artist sheet: full-bleed black poster, photo huge and
+     bleeding both edges (106vw, 399/601), copy back inside the
+     21px gutter, bottom controls keep ≥44px targets. */
+  .artist-sheet {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--reb-black);
+    overflow-x: hidden;
+  }
+  .artist-sheet > div:first-child {
+    padding: 0 0 112px;
+    gap: 0;
+  }
+  .artist-sheet > div:first-child > div:first-child {
+    width: 106vw;
+    max-width: none;
+    aspect-ratio: 399 / 601;
+    margin-left: -3vw;
+  }
+  .artist-sheet > div:first-child > div:nth-child(2) {
+    padding-inline: 21px;
+    padding-top: 28px;
+  }
+  .artist-sheet > div:last-child { padding-inline: 21px; }
+
+  /* Subscribe: full-width black bottom sheet, 21px padding,
+     centred heading, 100%-width submit. */
+  .subscribe-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88svh;
+    overflow-y: auto;
+    background: var(--reb-black);
+    color: var(--reb-white);
+    padding: 21px 21px calc(21px + env(safe-area-inset-bottom));
+  }
+  .subscribe-heading { text-align: center; }
+  .subscribe-submit { width: 100%; }
+
+  /* Footer: BLACK poster on phones (not paper), 104/21/50
+     padding, everything centred. */
+  .rebellion-footer {
+    background: var(--reb-black);
+    color: var(--reb-white);
+  }
+  .rebellion-footer .rebellion-footer-inner {
+    min-height: 0;
+    padding: 104px 21px 50px;
+    align-items: center;
+    text-align: center;
+  }
+  .rebellion-footer-slashes {
+    width: 100%;
+    justify-content: center;
+    color: rgba(254, 254, 254, 0.45) !important;
+  }
+  .rebellion-footer-main { width: 100%; }
+  .rebellion-footer-slogan { width: 100%; }
+  .rebellion-footer-headline {
+    width: 100%;
+    font-size: 37px;
+    line-height: 42px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .rebellion-footer-newsletter {
+    width: 100%;
+    max-width: none;
+    margin-top: 56px;
+    text-align: center;
+  }
+  .rebellion-footer-newsletter p { color: rgba(254, 254, 254, 0.78) !important; }
+  .rebellion-footer-form { width: 100%; }
+  .rebellion-footer-form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .rebellion-footer-form .field-underline {
+    width: 100%;
+    color: var(--reb-white);
+    border-bottom-color: rgba(254, 254, 254, 0.8);
+    text-align: center;
+  }
+  .rebellion-footer-form .field-underline::placeholder {
+    color: rgba(254, 254, 254, 0.45);
+  }
+  .rebellion-footer-submit {
+    width: 100%;
+    justify-content: center;
+    border-color: rgba(254, 254, 254, 0.85) !important;
+    color: var(--reb-white);
+  }
+  .rebellion-footer-form label { color: rgba(254, 254, 254, 0.7) !important; }
+  .rebellion-footer-form a { color: var(--reb-white); }
+
+  /* Heat-disc stage ~333px, centred. */
+  .rebellion-footer .rebellion-footer-disc {
+    width: min(333px, calc(100vw - 42px));
+    height: min(333px, calc(100vw - 42px));
+    margin: 64px auto 0;
+  }
+
+  /* Lean row stacks centred; spelled Instagram sits deep in the
+     stack (79px of air above it), CTA under it. */
+  .rebellion-footer-lean {
+    flex-direction: column;
+    align-items: center;
+    margin-top: 56px;
+    gap: 0;
+  }
+  .rebellion-footer-lean nav ul { justify-content: center; }
+  .rebellion-footer-cluster {
+    margin-left: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .rebellion-footer-instagram {
+    margin-top: 79px;
+    font-size: 16.6px;
+  }
+  .rebellion-footer-lean a { color: var(--reb-white); }
+  .rebellion-footer-cluster a:last-child {
+    border-color: rgba(254, 254, 254, 0.85) !important;
+  }
+
+  /* Copyright capped at 233px, centred, 40% opacity; legal mono
+     wraps centred under it. Links keep ≥44px tap height. */
+  .rebellion-footer-legal-row {
+    width: 100%;
+    align-items: center;
+    border-top-color: rgba(254, 254, 254, 0.18) !important;
+    margin-top: 48px;
+    padding-top: 8px;
+  }
+  .rebellion-footer-copyright {
+    max-width: 233px;
+    margin-inline: auto;
+    justify-content: center;
+    text-align: center;
+    color: var(--reb-white) !important;
+    opacity: 0.4;
+  }
+  .rebellion-footer-legal {
+    justify-content: center;
+    column-gap: 20px;
+  }
+  .rebellion-footer-legal a,
+  .rebellion-footer-legal button {
+    color: rgba(254, 254, 254, 0.65) !important;
+    text-align: center;
+  }
+}
+
+/* Loading: black heat-field, blinking mono label + ellipsis,
+   exit fade on Skip. */
+.rebellion-loading {
+  background:
+    radial-gradient(560px circle at 50% 42%, rgba(255, 61, 46, 0.32), transparent 65%),
+    radial-gradient(ellipse at 50% 115%, rgba(255, 61, 46, 0.22), transparent 60%),
+    var(--reb-black);
+  transition: opacity 0.32s var(--reb-ease);
+}
+.rebellion-loading--leaving { opacity: 0; pointer-events: none; }
+.rebellion-loading-label { animation: rebellion-loading-blink 1.1s steps(2, start) infinite; }
+.rebellion-loading-ellipsis { animation: rebellion-loading-blink 1.1s steps(2, start) infinite; }
+@keyframes rebellion-loading-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rebellion-mobile-chrome,
+  .rebellion-mobile-chrome--hidden { transition: none; }
+  .rebellion-mobile-panel,
+  .rebellion-mobile-panel-item,
+  .rebellion-loading-label,
+  .rebellion-loading-ellipsis,
+  .rebellion-heat-disc,
+  .subscribe-panel { animation: none !important; }
+  .rebellion-loading { transition: none; }
+  .hero-nav a { transition: none; }
+}

@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * Fixed subscribe coin-slot, bottom-right (gallery system): a small
  * dark-red slot that expands upward into a black panel with an
  * underline email field and an outlined button. Posts to the same
  * /api/newsletter endpoint as the footer form. Hidden on /contact
- * (the form there is the funnel) and admin. On phones the slot is
- * square and the panel becomes a bottom sheet.
+ * (the form there is the funnel) and admin. On phones (≤480px) the
+ * slot is a small ~100px fixed bottom-right tab and the panel opens
+ * as a full-width black bottom sheet (left/right 0, 21px padding,
+ * centred heading, 100%-width submit). The email field stays at
+ * 16px (.field-underline) so iOS Safari does not zoom on focus.
  */
 export default function SubscribeSlot() {
   const pathname = usePathname();
@@ -22,6 +25,15 @@ export default function SubscribeSlot() {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
   const emailId = `subscribe-email-${id}`;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (pathname?.startsWith("/contact") || pathname?.startsWith("/admin")) return null;
 
@@ -48,9 +60,9 @@ export default function SubscribeSlot() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[70] sm:bottom-6 sm:right-6">
+    <div className="subscribe-wrap fixed bottom-[21px] right-[21px] z-[70] sm:bottom-6 sm:right-6">
       {open ? (
-        <div className="w-[calc(100vw-2rem)] max-w-[340px] bg-[#0a0a0a] p-6 text-white shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
+        <div id={`subscribe-panel-${id}`} className="subscribe-panel w-[calc(100vw-42px)] max-w-[340px] bg-[#161616] p-6 text-[#fefefe] shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
           <div className="flex items-start justify-between gap-4">
             <p className="mono text-[11px] uppercase tracking-[0.2em] text-white/70">
               Mailing list
@@ -64,7 +76,7 @@ export default function SubscribeSlot() {
               Close
             </button>
           </div>
-          <p className="grotesk mt-2 text-[1.6rem] leading-tight">
+          <p className="subscribe-heading grotesk mt-2 text-[1.6rem] leading-tight">
             New music first.
           </p>
           <p className="mt-2 text-sm leading-6 text-white/70">
@@ -110,7 +122,7 @@ export default function SubscribeSlot() {
               <button
                 type="submit"
                 disabled={state === "loading"}
-                className="mono mt-6 flex min-h-11 w-full items-center justify-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black disabled:opacity-50"
+                className="subscribe-submit mono mt-6 flex min-h-11 w-full items-center justify-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black disabled:opacity-50"
               >
                 {state === "loading" ? "Joining…" : "Sign up"}
               </button>
@@ -124,12 +136,13 @@ export default function SubscribeSlot() {
             setOpen(true);
             requestAnimationFrame(() => inputRef.current?.focus());
           }}
-          aria-expanded={false}
+          aria-expanded={open}
+          aria-controls={`subscribe-panel-${id}`}
           aria-label="Open mailing list signup"
-          className="subscribe-slot flex h-16 w-16 flex-col items-center justify-center gap-2 px-3 text-white transition hover:brightness-125 sm:h-16 sm:w-[110px]"
+          className="subscribe-slot flex h-14 w-[100px] flex-col items-center justify-center gap-2 px-3 text-white transition hover:brightness-125 sm:h-16 sm:w-[110px]"
         >
           <span className="slot-line block w-full max-w-[64px]" aria-hidden="true" />
-          <span className="mono text-[10px] uppercase tracking-[0.22em]">Subscribe</span>
+          <span className="mono text-[12.5px] uppercase tracking-[0.08em] sm:text-[10px] sm:tracking-[0.22em]">Subscribe</span>
         </button>
       )}
     </div>

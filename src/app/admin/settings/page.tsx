@@ -92,19 +92,6 @@ const groups: Group[] = [
     fields: [{ key: "footer_text", label: "Bottom line (after “© year”)", type: "text", full: true }],
   },
   {
-    id: "careers",
-    title: "Careers and Internships pages",
-    intro: "Job openings and internship programs themselves are under Careers and Internships in the menu.",
-    view: `${PUBLIC_SITE_URL}/careers`,
-    fields: [
-      { key: "careers_intro", label: "Careers intro", type: "textarea" },
-      { key: "internships_intro", label: "Internships intro", type: "textarea" },
-      { key: "careers_none_title", label: "Heading when no jobs are open", type: "text" },
-      { key: "careers_none_text", label: "Text when no jobs are open", type: "textarea" },
-      { key: "careers_future_roles", label: "“Future opportunities” list (one per line)", type: "textarea", full: true },
-    ],
-  },
-  {
     id: "seo",
     title: "Search and sharing",
     intro: "How the site appears in Google and when a link is shared in a text or post.",

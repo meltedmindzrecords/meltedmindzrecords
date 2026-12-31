@@ -3,14 +3,6 @@ import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
-  normalizeHiddenTabs,
-  normalizeLinkOrder,
-  normalizeTabColor,
-  normalizeTabFont,
-  normalizeTheme,
-  type LinkBioSettings,
-} from "@/lib/linkBio";
-import {
   FALLBACK_LOGO_PATH,
   isPublicPortalReleaseRow,
   mergeReleases,
@@ -18,8 +10,6 @@ import {
 } from "@/lib/portalReleases";
 import { numId, opt, optUrl, slugify, str } from "@/lib/rows";
 import { releaseInstant } from "@/lib/time";
-
-export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
 
 export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
 export { FALLBACK_LOGO_PATH, isPlaceholderCover, realCover } from "@/lib/portalReleases";
@@ -373,55 +363,6 @@ export const getArtists = cache(async (): Promise<Artist[]> => {
   return artists;
 });
 
-export async function getArtist(slug: string): Promise<Artist | null> {
-  const artists = await getArtists();
-  return artists.find((a) => a.slug === slug) ?? null;
-}
-
-/**
- * An artist's link-in-bio settings (public.artist_link_bio_settings).
- * Null when there is no row, the artist has no id (built-in fallback), or
- * the table is absent (before the settings migration runs) — the page then
- * renders the default look, so the site never breaks on the old schema.
- * A row from before the tab-branding migration (no tab columns) is also
- * the default look: the normalizers fall back to the Vanity defaults.
- */
-export async function getLinkBioSettings(artistId: number | null): Promise<LinkBioSettings | null> {
-  if (!artistId) return null;
-  const supabase = getClient();
-  if (!supabase) return null;
-  try {
-    const { data, error } = await supabase
-      .from("artist_link_bio_settings")
-      .select("link_order,theme,tab_font,tab_color,hidden_tabs")
-      .eq("artist_id", artistId)
-      .maybeSingle();
-    if (error) {
-      console.warn(`[cms] artist_link_bio_settings: ${error.message} (using default link page)`);
-      return null;
-    }
-    if (!data) return null;
-    const row = data as Row;
-    return {
-      linkOrder: normalizeLinkOrder(row.link_order),
-      theme: normalizeTheme(row.theme),
-      tabFont: normalizeTabFont(row.tab_font),
-      tabColor: normalizeTabColor(row.tab_color),
-      hiddenTabs: normalizeHiddenTabs(row.hidden_tabs),
-    };
-  } catch (err) {
-    console.warn("[cms] artist_link_bio_settings unreachable (using default link page)", err);
-    return null;
-  }
-}
-
-/** The artist whose OLD page address this was (their page moved), if any. */
-export async function findMovedArtist(slug: string): Promise<Artist | null> {
-  const artists = await getArtists();
-  if (artists.some((a) => a.slug === slug)) return null;
-  return artists.find((a) => a.previousSlugs?.includes(slug)) ?? null;
-}
-
 /** Scheduled rows (publish_at in the future) stay off the site until their time. */
 function isLive(r: Row): boolean {
   const at = typeof r.publish_at === "string" ? Date.parse(r.publish_at) : NaN;
@@ -673,144 +614,3 @@ export function streamLinks(release: Release): { label: string; href: string | n
 export function listenLink(release: Release): string | null {
   return release.link ?? release.spotifyUrl ?? release.appleMusicUrl ?? release.youtubeUrl;
 }
-
-
-/* ------------------------------------------------------------------ */
-/* News (table: public.news, edited at /admin)                         */
-/* ------------------------------------------------------------------ */
-
-export type NewsItem = {
-  slug: string;
-  title: string;
-  category: string;
-  date: string;
-  description: string;
-  link: string | null;
-  image: string | null;
-};
-
-export const fallbackNews: NewsItem[] = [
-  {
-    slug: "the-next-chapter-welcoming-lil-rappy",
-    title: "The Next Chapter of Melted Mindz Records: Welcoming B1AK3",
-    date: "Mar 29, 2026",
-    category: "Press Release",
-    description:
-      "Melted Mindz Records announces the next chapter of the label with the welcoming of B1AK3, highlighting the artist's journey and the continued growth of the Melted Mindz Records roster.",
-    link: "https://meltedmindzrecords.substack.com/p/the-next-chapter-of-melted-mindz",
-    image: null,
-  },
-  {
-    slug: "the-sonic-architect-welcoming-lucius",
-    title: "The Sonic Architect: Welcoming Lucius",
-    date: "Mar 29, 2026",
-    category: "Press Release",
-    description:
-      "Melted Mindz Records welcomes Lucius and introduces a new creative force to the label family.",
-    link: "https://meltedmindzrecords.substack.com/p/the-sonic-architect-welcoming-lucius",
-    image: null,
-  },
-  {
-    slug: "from-the-swamp-to-the-world-okay-boomhauer",
-    title: "From The Swamp To The World: Okay Boomhauer",
-    date: "Jul 8, 2026",
-    category: "Press Release",
-    description:
-      "Melted Mindz Records highlights Okay Boomhauer and the creative vision behind the artist.",
-    link: "https://open.substack.com/pub/meltedmindzrecords/p/from-the-swamp-to-the-world-okay",
-    image: null,
-  },
-  {
-    slug: "in-the-grip-of-the-undead-gutzombie",
-    title: "In The Grip Of The Undead: GutZombie",
-    date: "Jul 8, 2026",
-    category: "Press Release",
-    description:
-      "Melted Mindz Records showcases GutZombie and their unique artistic identity.",
-    link: "https://open.substack.com/pub/meltedmindzrecords/p/in-the-grip-of-the-undead-gutzombie",
-    image: null,
-  },
-];
-
-const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "2026-03-29" -> "Mar 29, 2026". */
-function formatShortDate(v: unknown): string {
-  const raw = str(v);
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
-  if (!m) return raw;
-  const month = SHORT_MONTHS[Number(m[2]) - 1];
-  return month ? `${month} ${Number(m[3])}, ${m[1]}` : raw;
-}
-
-/** Newest first, whatever order the CMS rows are in. Undated items go last. */
-export function sortNews(items: NewsItem[]): NewsItem[] {
-  return [...items].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
-}
-
-export const getNews = cache(async (): Promise<NewsItem[]> => {
-  const fetched = await fetchRows("news");
-  const rows = fetched?.filter(isLive) ?? null;
-  if (!rows)
-    return sortNews(fallbackNews.filter((n) => !mentionsHiddenPublicArtist(`${n.title} ${n.description}`)));
-  if (rows.length === 0) return [];
-  const items = rows
-    .map((r) => {
-      const title = str(r.title);
-      return {
-        slug: str(r.slug, slugify(title)),
-        title,
-        category: str(r.category, "News"),
-        date: formatShortDate(r.published_on),
-        description: cleanCopy(str(r.description)),
-        link: optUrl(r.link_url),
-        image: optUrl(r.image_url),
-      };
-    })
-    .filter((n) => n.title && !mentionsHiddenPublicArtist(`${n.title} ${n.description}`));
-  return sortNews(items);
-});
-
-
-/* ------------------------------------------------------------------ */
-/* Careers + internship listings (table: public.listings)              */
-/* ------------------------------------------------------------------ */
-
-export type Listing = {
-  id: number;
-  title: string;
-  description: string;
-  details: string;
-  applyUrl: string | null;
-};
-
-/** Visible listings of one kind, in admin order. null = the table couldn't be read (use the built-in text). */
-export const getListings = cache(async (kind: "career" | "internship"): Promise<Listing[] | null> => {
-  const supabase = getClient();
-  if (!supabase) return null;
-  try {
-    const { data, error } = await supabase
-      .from("listings")
-      .select("*")
-      .eq("kind", kind)
-      .eq("visible", true)
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
-    if (error) {
-      console.warn(`[cms] listings: ${error.message} (using built-in content)`);
-      return null;
-    }
-    return (data as Row[])
-      .map((r) => ({
-        id: Number(r.id),
-        title: str(r.title),
-        description: str(r.description),
-        details: str(r.details),
-        applyUrl: optUrl(r.apply_url),
-      }))
-      .filter((l) => l.title);
-  } catch (err) {
-    console.warn("[cms] listings unreachable (using built-in content)", err);
-    return null;
-  }
-});

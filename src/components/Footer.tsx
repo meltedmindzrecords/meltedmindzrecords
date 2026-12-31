@@ -1,28 +1,27 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { LinkIcon } from "@/components/Icons";
 import { openCookiePreferences } from "@/lib/cookie-consent";
-import { ARTIST_TOOLS_URL, CONTACT_EMAIL, GET_SIGNED_URL, SHOP_URL, labelSocials } from "@/lib/site";
+import { GET_SIGNED_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 
-const explore = [
-  { href: "/artists", label: "Artists" },
-  { href: "/releases", label: "Releases" },
-  { href: SHOP_URL, label: "Shop" },
-  { href: "/news", label: "News" },
-  { href: "/about", label: "About" },
-];
-
-const company = [
-  { href: "/contact", label: "Contact" },
-  { href: "/careers", label: "Careers" },
-  { href: "/internships", label: "Internships" },
-];
+/**
+ * Rebellion-system footer: one full-height paper poster, not a
+ * directory. Slash ornaments top, circled-① + slogan stacked one word
+ * per line at ~18%, scattered × marks, a molten heat disc as the
+ * signature object at centre, the newsletter form folded into the
+ * poster, and a lean bottom row (Artists / About / Contact,
+ * spelled-out Instagram, outlined Get signed CTA). No Shop and no
+ * For Artists link: the public site is exactly Home / Artists /
+ * About / Contact + Instagram (Artist Tools is backend infra).
+ * Tiny grey mono copyright + legal row along the bottom edge.
+ * Phone (≤480px) inverts to the black poster: centred, 104/21/50
+ * padding, ~333px heat disc, spelled Instagram deep in the stack,
+ * full-width underline newsletter (globals.css .rebellion-footer-*).
+ */
 
 const legal = [
   { href: "/privacy-policy", label: "Privacy Policy" },
@@ -36,8 +35,6 @@ const legal = [
 export default function Footer({ chrome }: { chrome?: SiteChrome }) {
   const socials = chrome?.socials ?? labelSocials;
   const demoUrl = chrome?.demoUrl ?? GET_SIGNED_URL;
-  const toolsUrl = chrome?.artistToolsUrl ?? ARTIST_TOOLS_URL;
-  const contactEmail = chrome?.contactEmail ?? CONTACT_EMAIL;
   const footerText = chrome?.footerText ?? "Melted Mindz Records. Birmingham, Alabama.";
   const pathname = usePathname();
   const [email, setEmail] = useState("");
@@ -69,195 +66,167 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
     }
   }
 
-
   // The website editor (/admin) has no site footer.
   if (pathname?.startsWith("/admin")) return null;
-  // Artist pages carry their own artist-specific mailing form; showing the
-  // footer form immediately after it would duplicate the same fields.
-  const showNewsletter = !/^\/artists\/[^/]+$/.test(pathname ?? "");
+  // Artists live in the roster panel only (no standalone artist
+  // pages), so the poster newsletter shows on every public page.
+
+  const instagram =
+    socials.find((s) => /instagram/i.test(s.label)) ??
+    labelSocials.find((s) => /instagram/i.test(s.label));
+
+  const leanLinks = [
+    { href: "/artists", label: "Artists" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
+
   return (
-    <footer className="border-t border-white/15 bg-black text-white">
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
-        {/* Newsletter */}
-        {showNewsletter && (
-        <div id="newsletter" className="relative grid gap-14 py-24 lg:min-h-[86svh] lg:grid-cols-2 lg:items-center lg:py-32">
-          <span aria-hidden="true" className="mono absolute right-[8%] top-16 hidden text-white/35 lg:block">×</span>
-          <span aria-hidden="true" className="mono absolute bottom-24 left-[46%] hidden text-white/35 lg:block">×</span>
-          <span aria-hidden="true" className="mono absolute right-[38%] top-[58%] hidden text-molten/70 lg:block">×</span>
-          <div>
-            <p className="mono text-[11px] uppercase tracking-[0.28em] text-white/60">① Mailing list</p>
-            <h2 className="grotesk mt-6 text-[2.8rem] leading-[1.05] sm:text-[3.6rem]">
-              Innovate.
-              <br />
-              Inspire.
-              <br />
-              Amplify.
+    <footer className="paper rebellion-footer relative overflow-hidden text-[var(--ink)]">
+      <div className="rebellion-footer-inner relative flex min-h-[100svh] flex-col px-5 pb-6 pt-7 sm:px-10">
+        {/* Slash ornaments along the top edge. */}
+        <div aria-hidden="true" className="rebellion-footer-slashes mono flex select-none items-start justify-between text-[13px] tracking-[0.35em] text-[rgba(17,17,17,0.45)]">
+          <span>{"///////"}</span>
+          <span className="hidden sm:inline">{"\\\\\\"}</span>
+        </div>
+
+        {/* Scattered × marks. */}
+        <span aria-hidden="true" className="mono absolute right-[12%] top-[18%] hidden select-none text-[rgba(17,17,17,0.4)] sm:block">×</span>
+        <span aria-hidden="true" className="mono absolute left-[46%] top-[64%] hidden select-none text-[rgba(17,17,17,0.4)] lg:block">×</span>
+        <span aria-hidden="true" className="mono absolute right-[30%] top-[38%] hidden select-none text-[var(--molten)] lg:block">×</span>
+        <span aria-hidden="true" className="mono absolute bottom-[26%] left-[6%] hidden select-none text-[rgba(17,17,17,0.4)] sm:block">×</span>
+
+        {/* Slogan block at ~18% (col 3), newsletter folded into the
+            poster opposite it (col 9) so the centred disc sits in
+            clear space between them. Stacked on mobile. */}
+        <div id="newsletter" className="rebellion-footer-main relative z-10 scroll-mt-8 lg:grid lg:flex-1 lg:grid-cols-12 lg:items-start">
+          <div className="rebellion-footer-slogan lg:col-start-3 lg:col-span-3 lg:pt-[9vh]">
+            <p className="mono text-[13px] tracking-[0.1em]">①</p>
+            <h2 className="rebellion-footer-headline grotesk mt-4 text-[40px] leading-[1.08]">
+              <span className="block">Innovate.</span>
+              <span className="block">Inspire.</span>
+              <span className="block">Amplify.</span>
             </h2>
-            <p className="mt-6 max-w-md text-base leading-7 text-white/80">
-              New music, drops and label news from the roster. No spam.
-            </p>
           </div>
-          <div>
 
-          {state === "done" ? (
-            <p className="mt-6 max-w-md text-white/70">
-              {doneMessage || "You’re in. New releases and label news will land in your inbox."}
-            </p>
-          ) : (
-            <form onSubmit={handleSubmit} className="mt-7 w-full max-w-xl">
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full min-w-0 border border-white/40 bg-white/10 px-4 py-3.5 text-base text-white outline-none placeholder:text-white/80 focus:border-white"
-                />
-                <button
-                  type="submit"
-                  disabled={state === "loading"}
-                  className="mono shrink-0 border border-white px-6 py-3.5 text-[11px] uppercase tracking-[0.18em] text-white transition hover:bg-white hover:text-black disabled:opacity-50"
-                >
-                  {state === "loading" ? "Joining…" : "Sign up"}
-                </button>
-              </div>
-              <label className="mt-4 flex items-start gap-3 text-left text-xs leading-relaxed text-white/70">
-                <input
-                  type="checkbox"
-                  checked={marketingConsent}
-                  onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
-                />
-                <span>
-                  Yes, email me news and marketing from Melted Mindz Records
-                  about artists, releases, events, and exclusive content. See
-                  our{" "}
-                  <Link href="/privacy-policy" className="underline hover:text-white">
-                    Privacy Policy
-                  </Link>
-                  .
-                </span>
-              </label>
-              {state === "error" && <p className="mt-3 text-sm text-white">{error}</p>}
-            </form>
-          )}
+          <div className="rebellion-footer-newsletter mt-10 max-w-md lg:col-start-9 lg:col-span-3 lg:mt-0 lg:max-w-none lg:pt-[9vh]">
+                <p className="mono text-[11px] uppercase tracking-[0.22em] text-[rgba(17,17,17,0.6)]">
+                  Mailing list
+                </p>
+                <p className="mt-3 text-[15px] leading-6 text-[rgba(17,17,17,0.78)]">
+                  New music, drops and label news from the roster. No spam.
+                </p>
+                {state === "done" ? (
+                  <p className="mt-6 text-[15px] leading-6" role="status">
+                    {doneMessage || "You’re in. New releases and label news will land in your inbox."}
+                  </p>
+                ) : (
+                  <form onSubmit={handleSubmit} className="rebellion-footer-form mt-5 w-full">
+                    <div className="rebellion-footer-form-row flex items-end gap-4">
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor="footer-email" className="sr-only">
+                          Email address
+                        </label>
+                        <input
+                          id="footer-email"
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="Email address"
+                          className="field-underline text-[var(--ink)] placeholder:text-[rgba(17,17,17,0.45)]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={state === "loading"}
+                        className="rebellion-footer-submit rebellion-focus mono inline-flex min-h-11 shrink-0 items-center border border-[rgba(17,17,17,0.8)] px-5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:opacity-50"
+                      >
+                        {state === "loading" ? "Joining…" : "Sign up"}
+                      </button>
+                    </div>
+                    <label className="mt-4 flex items-start gap-3 text-left text-xs leading-relaxed text-[rgba(17,17,17,0.66)]">
+                      <input
+                        type="checkbox"
+                        checked={marketingConsent}
+                        onChange={(e) => setMarketingConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-molten"
+                      />
+                      <span>
+                        Yes, email me news and marketing from Melted Mindz Records
+                        about artists, releases, events, and exclusive content. See
+                        our{" "}
+                        <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-[var(--ink)]">
+                          Privacy Policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {state === "error" && (
+                      <p className="mt-3 text-sm" role="alert">{error}</p>
+                    )}
+                  </form>
+                )}
           </div>
         </div>
-        )}
 
-        <div aria-hidden="true" className="select-none overflow-hidden border-t border-white/15 pt-10">
-          <p className="display footer-wordmark">Melted Mindz Records</p>
-        </div>
+        {/* Signature object: molten heat disc, centred on the poster
+            (in flow and smaller on mobile so it never covers the form). */}
+        <div
+          aria-hidden="true"
+          className="rebellion-heat-disc rebellion-footer-disc pointer-events-none relative mx-auto my-12 h-44 w-44 shrink-0 rounded-full sm:h-56 sm:w-56 lg:absolute lg:left-1/2 lg:top-[44%] lg:my-0 lg:h-[300px] lg:w-[300px] lg:-translate-x-1/2 lg:-translate-y-1/2 xl:h-[340px] xl:w-[340px]"
+        />
 
-        {/* Directory: Explore / Company / Connect */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Explore</h3>
-            <ul className="mt-4 space-y-2.5">
-              {explore.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Company</h3>
-            <ul className="mt-4 space-y-2.5">
-              {company.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <a href={toolsUrl} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
-                  For Artists
-                </a>
-              </li>
-              <li>
-                <a
-                  href={demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white"
-                >
-                  Get Signed
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Industry</h3>
-            <ul className="mt-4 space-y-2.5">
-              {[
-                { href: "/contact", label: "Press" },
-                { href: "/contact", label: "Sync & licensing" },
-                { href: "/contact", label: "Partnerships" },
-                { href: "/contact", label: "Artist submissions" },
-              ].map((l) => (
+        {/* Lean bottom row: links left, spelled Instagram + CTA right. */}
+        <div className="rebellion-footer-lean relative z-10 mt-16 flex flex-wrap items-center gap-x-8 gap-y-2 lg:mt-0">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap items-center gap-x-7">
+              {leanLinks.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="caps inline-flex min-h-11 items-center text-[13px] text-white/85 hover:text-white">
+                  <Link
+                    href={l.href}
+                    className="rebellion-focus mono inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] underline-offset-4 hover:underline"
+                  >
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div>
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">Connect</h3>
-            <ul className="mt-2">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mono inline-flex min-h-11 items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-white/85 transition hover:text-white"
-                  >
-                    <LinkIcon label={s.label} />
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {contactEmail && (
-              <a href={`mailto:${contactEmail}`} className="mt-4 block text-[15px] text-white/80 hover:text-white">
-                {contactEmail}
+          </nav>
+          <div className="rebellion-footer-cluster ml-auto flex items-center gap-7">
+            {instagram && (
+              <a
+                href={instagram.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rebellion-footer-instagram rebellion-focus grotesk inline-flex min-h-11 items-center text-[15px] underline-offset-4 hover:underline"
+              >
+                Instagram
               </a>
             )}
+            <a
+              href={demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rebellion-focus mono inline-flex min-h-11 items-center border border-[rgba(17,17,17,0.8)] px-5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            >
+              Get signed
+            </a>
           </div>
         </div>
 
-        {/* Bottom bar: brand + legal */}
-        <div className="flex flex-col items-center gap-4 border-t border-white/15 py-6 sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo/Melted.Mindz.Records-Logo.jpg"
-              alt="Melted Mindz Records"
-              width={150}
-              height={150}
-              className="h-9 w-9 rounded-full object-cover"
-            />
-            <p className="mono text-[10px] uppercase tracking-[0.12em] text-white/65">
-              © {new Date().getFullYear()} {footerText}
-            </p>
-          </div>
-          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+        {/* Copyright bottom-left + legal mono row. */}
+        <div className="rebellion-footer-legal-row relative z-10 mt-2 flex flex-col gap-1 border-t border-[rgba(17,17,17,0.15)] pt-3 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
+          <p className="rebellion-footer-copyright mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-[var(--mono-grey)] lg:shrink-0">
+            © {new Date().getFullYear()} {footerText}
+          </p>
+          <ul className="rebellion-footer-legal flex flex-wrap items-center gap-x-5">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-white/70 hover:text-white">
+                <Link
+                  href={l.href}
+                  className="rebellion-focus mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-[var(--mono-grey)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+                >
                   {l.label}
                 </Link>
               </li>
@@ -268,7 +237,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
               <button
                 type="button"
                 onClick={openCookiePreferences}
-                className="mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-white/70 hover:text-white"
+                className="rebellion-focus mono inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.12em] text-[var(--mono-grey)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
               >
                 Cookie settings
               </button>

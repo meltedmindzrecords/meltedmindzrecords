@@ -15,6 +15,14 @@ export const metadata: Metadata = {
     "Melted Mindz Records is an independent distribution label from Birmingham, Alabama, founded in 2024. Artists keep their rights.",
 };
 
+/**
+ * ③ About, black-inverted verbatim top: title and lead set in from
+ * the left, a molten heat disc top-right, portrait bottom-left and
+ * the label story in mono uppercase across the right column, with
+ * the middle left empty. Facts, proof, terms, work, mission,
+ * leadership and the call to action continue below in the same
+ * black system.
+ */
 export default async function AboutPage() {
   const [team, s, artists, releases] = await Promise.all([getTeam(), getSettings(), getArtists(), getReleases()]);
   const rosterCount = artists.filter((a) => !a.isLegacy).length;
@@ -25,33 +33,82 @@ export default async function AboutPage() {
   ].filter((f) => f.value);
 
   return (
-    <>
-      {/* INTRO: centered, big type, room to breathe */}
-      <section className="mx-auto max-w-[1600px] px-5 pb-20 pt-28 text-center sm:px-10 sm:pt-36 lg:pb-28">
-        <p className="mono text-[11px] uppercase tracking-[0.22em] text-white/75">③ · About</p>
-        <h1 className="grotesk mx-auto mt-8 max-w-4xl text-[2.8rem] sm:text-[4rem]">
-          Melted Mindz Records
-        </h1>
-        <p className="mx-auto mt-10 max-w-3xl text-[22px] font-medium leading-[1.45] text-white/90 sm:text-3xl">
-          {s.about_intro}
-        </p>
-        {s.about_photo && (
-          <div className="relative mx-auto mt-14 aspect-[16/9] max-w-5xl overflow-hidden bg-zinc-900">
-            <Image
-              src={s.about_photo}
-              alt="Melted Mindz Records"
-              fill
-              sizes="(max-width: 1024px) 100vw, 1024px"
-              className="object-cover"
-              unoptimized={!isOptimizable(s.about_photo)}
-            />
+    <div className="bg-[#0a0a0a] text-[#f2f0eb]">
+      {/* INTRO: black, title + lead in from the left, heat disc
+          top-right, portrait bottom-left, story right, middle empty */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[4%] top-28 h-44 w-44 rounded-full opacity-90 blur-[1px] sm:h-60 sm:w-60 lg:right-[7%] lg:top-[15vh] lg:h-72 lg:w-72"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 45%, #fff7ed 0%, #ffb199 12%, #ff3d2e 34%, rgba(255,61,46,0.38) 58%, rgba(255,61,46,0) 74%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[4%] top-28 h-44 w-44 rounded-full border border-white/15 sm:h-60 sm:w-60 lg:right-[7%] lg:top-[15vh] lg:h-72 lg:w-72"
+        />
+        <div className="shell relative pb-24 pt-[18vh] lg:pb-32 lg:pt-[22vh]">
+          <div className="lg:pl-[18%]">
+            <p className="mono text-[11px] uppercase tracking-[0.22em] text-white/65">
+              Melted Mindz Records
+            </p>
+            <h1 className="grotesk mt-6 text-[3rem] text-white sm:text-[4rem]">
+              <span aria-hidden="true" className="mono mr-4 align-middle text-[1.2rem]">
+                ③
+              </span>
+              About
+            </h1>
+            <p className="mt-10 max-w-md text-[15px] leading-7 text-white/80">{s.about_intro}</p>
           </div>
-        )}
+
+          <div className="mt-20 grid gap-12 lg:mt-[16vh] lg:grid-cols-[23%_minmax(0,1fr)_43%] lg:gap-0">
+            {/* Portrait, bottom-left */}
+            <div className="relative aspect-[3/4] w-full max-w-sm overflow-hidden bg-zinc-900 lg:max-w-none">
+              {s.about_photo ? (
+                <Image
+                  src={s.about_photo}
+                  alt="Melted Mindz Records"
+                  fill
+                  sizes="(max-width: 1024px) 384px, 23vw"
+                  className="object-cover"
+                  unoptimized={!isOptimizable(s.about_photo)}
+                />
+              ) : (
+                <div className="absolute inset-0 flex flex-col justify-between border border-white/15 p-6">
+                  <p className="mono text-[11px] uppercase tracking-[0.2em] text-white/60">
+                    MMR{s.about_founded ? ` · Est. ${s.about_founded}` : ""}
+                  </p>
+                  <p className="grotesk text-[2rem] leading-tight text-white">
+                    Melted
+                    <br />
+                    Mindz
+                    <br />
+                    Records
+                  </p>
+                  <p className="mono text-[11px] uppercase leading-relaxed tracking-[0.16em] text-white/60">
+                    {s.about_based_in}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* The middle stays empty */}
+            <div aria-hidden="true" className="hidden lg:block" />
+
+            {/* Story, mono uppercase, right column */}
+            <div className="mono space-y-6 self-end text-[13px] uppercase leading-7 tracking-[0.04em] text-white/75">
+              {s.about_story_1 && <p>{s.about_story_1}</p>}
+              {s.about_story_2 && <p>{s.about_story_2}</p>}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* FACTS */}
       <section className="border-y border-white/15">
-        <dl className="mx-auto grid max-w-[1600px] text-center sm:grid-cols-3">
+        <dl className="shell grid text-center sm:grid-cols-3">
           {facts.map((f, i) => (
             <div
               key={f.label}
@@ -66,10 +123,10 @@ export default async function AboutPage() {
 
       {/* PROOF FROM THE LIVE CATALOGUE (real counts only) */}
       <section className="border-b border-white/15">
-        <dl className="mx-auto grid max-w-[1600px] text-center sm:grid-cols-3">
+        <dl className="shell grid text-center sm:grid-cols-3">
           {[
             { label: "Artists on the roster", value: String(rosterCount) },
-            { label: "Releases in the catalogue", value: String(releases.length) },
+            { label: "Releases", value: String(releases.length) },
             { label: "Artist rights", value: "Artists keep theirs" },
           ].map((f, i) => (
             <div key={f.label} className={`px-5 py-10 sm:px-10 sm:py-14 ${i > 0 ? "border-t border-white/15 sm:border-l sm:border-t-0" : ""}`}>
@@ -82,20 +139,17 @@ export default async function AboutPage() {
 
       {/* ARTIST-FIRST TERMS, stated only where they are signed */}
       <section className="border-b border-white/15">
-        <div className="mx-auto max-w-[1600px] px-5 py-14 text-center sm:px-10">
-          <p className="mono text-[11px] uppercase tracking-[0.22em] text-molten">02 · The deal</p>
+        <div className="shell py-14 text-center">
+          <p className="mono text-[11px] uppercase tracking-[0.22em] text-molten">The deal</p>
           <p className="mx-auto mt-5 max-w-3xl text-xl leading-relaxed text-white/90 sm:text-2xl">
             On signed distribution deals, artists keep ownership of their masters and the
             split runs 80/20 in the artist&rsquo;s favour. The label earns when the record does.
-          </p>
-          <p className="mono mx-auto mt-6 max-w-2xl text-[11px] uppercase leading-relaxed tracking-[0.14em] text-white/55">
-            Catalogue codes (MMR-YYYY-NNN) number each year&rsquo;s releases in release-date order
           </p>
         </div>
       </section>
 
       {/* WHAT THE LABEL DOES */}
-      <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-10 lg:py-28">
+      <section className="shell py-20 lg:py-28">
         <h2 className="display text-[3.6rem] sm:text-[5.5rem]">What we do</h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {[
@@ -111,13 +165,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* STORY + MISSION */}
-      <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-10 lg:py-28">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="mono space-y-6 text-[13px] uppercase leading-7 tracking-[0.04em] text-white/75 lg:col-span-5 lg:col-start-7">
-            {s.about_story_1 && <p>{s.about_story_1}</p>}
-            {s.about_story_2 && <p>{s.about_story_2}</p>}
-          </div>
+      {/* MISSION + VISION (the story itself sits in the intro) */}
+      <section className="shell pb-20 lg:pb-28">
+        <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-12 lg:col-span-5 lg:col-start-8">
             <div>
               <p className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">Mission</p>
@@ -134,7 +184,7 @@ export default async function AboutPage() {
       {/* LEADERSHIP */}
       {team.length > 0 && (
         <section className="border-t border-white/15">
-          <div className="mx-auto max-w-[1600px] px-5 py-20 sm:px-10 lg:py-28">
+          <div className="shell py-20 lg:py-28">
             <h2 className="display text-center text-[3.6rem] sm:text-[5.5rem]">Leadership</h2>
             <ul className="mx-auto mt-12 grid max-w-5xl gap-12 sm:grid-cols-2 sm:gap-8">
               {team.map((m) => (
@@ -167,15 +217,15 @@ export default async function AboutPage() {
 
       {/* CTA */}
       <section className="border-t border-white/15">
-        <div className="mx-auto max-w-[1600px] px-5 py-20 text-center sm:px-10 lg:py-28">
+        <div className="shell py-20 text-center lg:py-28">
           <p className="display mx-auto max-w-4xl text-[3.4rem] sm:text-[5.5rem]">
             {s.about_cta}
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <a href={s.demo_url} target="_blank" rel="noopener noreferrer" className="caps inline-block bg-white px-8 py-4 text-[14px] text-black transition hover:bg-zinc-200">
+            <a href={s.demo_url} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center bg-white px-8 py-4 text-[14px] text-black transition hover:bg-zinc-200">
               Get signed
             </a>
-            <Link href="/contact" className="caps inline-block border border-white px-8 py-4 text-[14px] text-white transition hover:bg-white hover:text-black">
+            <Link href="/contact" className="caps inline-flex min-h-12 items-center border border-white px-8 py-4 text-[14px] text-white transition hover:bg-white hover:text-black">
               Contact
             </Link>
           </div>
@@ -184,8 +234,15 @@ export default async function AboutPage() {
               {s.contact_email}
             </a>
           )}
+          <p className="mono mx-auto mt-14 max-w-3xl text-[11px] uppercase leading-relaxed tracking-[0.16em] text-white/60">
+            Careers &amp; internships — no open roles currently. Introduce yourself via{" "}
+            <Link href="/contact" className="text-white underline underline-offset-4 hover:text-molten">
+              Contact
+            </Link>
+            .
+          </p>
         </div>
       </section>
-    </>
+    </div>
   );
 }

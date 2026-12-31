@@ -1,6 +1,6 @@
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-black px-6 py-24 text-white">
+    <div className="min-h-screen bg-black px-6 pb-24 pt-36 lg:pt-40 text-white">
       <div className="mx-auto max-w-5xl">
 
         <h1 className="mb-6 text-4xl font-bold">
