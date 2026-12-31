@@ -10,6 +10,7 @@ import {
   isPublicPortalReleaseRow,
   linkedCmsRow,
   mergeReleases,
+  newPortalReleases,
   orphanedPulledRows,
   portalPullState,
   portalSnapshotOf,
@@ -156,3 +157,20 @@ test("orphaned pulled rows are flagged, hand-made rows are not", () => {
   assert.deepEqual(orphanedPulledRows([portalRow], cms).map((r) => r.id), [8]);
   assert.deepEqual(orphanedPulledRows([], cms).map((r) => r.id), [7, 8]);
 });
+
+test("pull-all imports new only: pulled and hand-made copies skipped", () => {
+  const fresh = { ...portalRow, id: 43, slug: "new-song-43", title: "New Song" };
+  const handMade = { ...portalRow, id: 44, slug: "hand-made-44", title: "Hand Made" };
+  const cms = [
+    { id: 7, slug: "still-with-me-42", visible: true, portal_release_id: 42, portal_snapshot: portalSnapshotOf(portalRow) },
+    // Hand-made CMS copy of handMade (title+artist+date match, unlinked).
+    { id: 8, slug: "hand-made", title: "Hand Made", artist: "B1AK3", release_date: "2027-01-15", portal_release_id: null },
+  ];
+  assert.deepEqual(
+    newPortalReleases([portalRow, fresh, handMade], cms).map((r) => r.id),
+    [43]
+  );
+  // Nothing new -> pull-all imports nothing, duplicates nothing.
+  assert.deepEqual(newPortalReleases([portalRow, handMade], cms), []);
+});
+

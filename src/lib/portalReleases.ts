@@ -224,3 +224,52 @@ export function orphanedPulledRows<T extends CmsPullRow>(
       !pullable.has(Number(r.portal_release_id))
   );
 }
+
+/**
+ * Does an unlinked CMS row already represent this portal release
+ * (same slug, or same normalised title+artist+date)? A hand-made copy
+ * counts as "already in Admin": pull-all must skip it, never duplicate.
+ */
+export function portalDuplicatesCms(
+  portal: PortalPullRow,
+  cmsRows: CmsPullRow[]
+): boolean {
+  const portalKey = releaseIdentityKey({
+    slug: portal.slug,
+    title: portal.title,
+    artist: portal.artist,
+    releaseDate: portal.release_date,
+  });
+  return cmsRows.some((r) => {
+    if (Number(r.portal_release_id) === portal.id) return false;
+    const slug = String(r.slug ?? "").trim().toLowerCase();
+    if (slug !== "" && slug === portal.slug.trim().toLowerCase()) return true;
+    return (
+      releaseIdentityKey({
+        slug,
+        title: String(r.title ?? ""),
+        artist: String(r.artist ?? ""),
+        releaseDate: String(r.release_date ?? ""),
+      }) === portalKey
+    );
+  });
+}
+
+/**
+ * The releases the top "Pull new releases from Artist Tools" button
+ * imports: only ones not already in Admin in any form -- not pulled
+ * (no linked CMS row) and no hand-made CMS copy. Everything else is
+ * skipped by pull-all; updating an already-pulled release is the
+ * explicit per-release Pull update / Re-pull control.
+ */
+export function newPortalReleases<T extends PortalPullRow>(
+  portalRows: T[],
+  cmsRows: CmsPullRow[]
+): T[] {
+  return portalRows.filter(
+    (r) =>
+      portalPullState(r, cmsRows) === "not-pulled" &&
+      !portalDuplicatesCms(r, cmsRows)
+  );
+}
+

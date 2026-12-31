@@ -8,7 +8,7 @@ import { releaseInstant } from "@/lib/time";
 
 import { useAdmin } from "./AdminShell";
 import LinkBioEditor from "./LinkBioEditor";
-import PortalReleasesPanel from "./PortalReleasesPanel";
+import PortalPullButtons from "./PortalPullButtons";
 import { slugify, type CmsConfig, type Field, type Row } from "./cms";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
@@ -176,6 +176,13 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
         )}
       </div>
 
+      {/* Admin -> Releases top: two Artist Tools buttons only, no
+          separate section/list (Theodore, Dec 31 2026). One Admin
+          list below; pulled releases live in it. */}
+      {config.table === "releases" && !editing && (
+        <PortalPullButtons cmsRows={rows ?? []} onChanged={afterChange} />
+      )}
+
       {toast && (
         <p
           role="status"
@@ -320,7 +327,6 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
               </p>
             )
           )}
-          {config.table === "releases" && <PortalReleasesPanel cmsRows={rows} onChanged={afterChange} />}
         </>
       )}
 
