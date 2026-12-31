@@ -60,7 +60,7 @@ export const SETTINGS_DEFAULTS = {
   footer_text: "Melted Mindz Records. Birmingham, Alabama.",
 
   // Links
-  social_instagram: "https://www.instagram.com/meltedmindzrecords",
+  social_instagram: "https://www.instagram.com/meltedmindzhq",
   social_tiktok: "https://www.tiktok.com/@meltedmindzrecords",
   social_youtube: "https://www.youtube.com/@meltedmindzrecords",
   social_spotify: "",
@@ -109,6 +109,10 @@ export function mergeSettings(data: unknown): SiteSettings {
       const t = v.trim();
       if (t !== "" || BLANK_ALLOWED.includes(key)) (out as Record<string, unknown>)[key] = t;
     }
+  }
+  // Instagram handle corrected Dec 31, 2026: @meltedmindzhq, not @meltedmindzrecords.
+  if (/instagram\.com\/meltedmindzrecords\/?$/i.test(out.social_instagram)) {
+    out.social_instagram = "https://www.instagram.com/meltedmindzhq";
   }
   return out;
 }

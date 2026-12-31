@@ -42,7 +42,7 @@ const primary = [
 const mobilePrimary = [
   { href: "/artists", label: "Artists", external: false },
   { href: "/about", label: "About Us", external: false },
-  { href: "https://www.instagram.com/meltedmindzrecords", label: "Social", external: true },
+  { href: "https://www.instagram.com/meltedmindzhq", label: "Social", external: true },
   { href: "/contact", label: "Contact Us", external: false },
 ];
 
