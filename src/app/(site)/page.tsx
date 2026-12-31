@@ -33,11 +33,9 @@ import { SHOP_URL } from "@/lib/site";
 // Content is edited in Supabase; refresh at most once a minute.
 export const revalidate = 60;
 
-const hot =
-  "caps inline-flex min-h-12 items-center justify-center gap-2 bg-molten px-7 py-3.5 text-[13px] text-black transition hover:-translate-y-0.5 hover:bg-white";
-const line =
-  "caps inline-flex min-h-12 items-center justify-center gap-2 border border-white/70 px-7 py-3.5 text-[13px] text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black";
-const shell = "mx-auto w-full max-w-[1600px] px-5 sm:px-10";
+const hot = "caps btn-hot flex-1 sm:flex-none";
+const line = "caps btn-line flex-1 sm:flex-none";
+const shell = "shell";
 
 /**
  * Major-label homepage structure, following the frontline-label pattern:
@@ -136,7 +134,7 @@ export default async function Home() {
                     </>
                   )}
                 </p>
-                <h1 className="display mt-5 max-w-[12ch] overflow-hidden pb-[0.04em] text-[19vw] sm:text-[13vw] lg:text-[11.5rem]">
+                <h1 className="display type-hero mt-5 max-w-[12ch] overflow-hidden pb-[0.04em]">
                   <span className="rise block" style={{ ["--d" as string]: "120ms" }}>
                     <Tall>{s.hero_headline || featured.title}</Tall>
                   </span>
@@ -176,7 +174,7 @@ export default async function Home() {
               <Link
                 href={`/releases/${featured.slug}`}
                 aria-label={`${featured.title} by ${featured.artist} — release details`}
-                className="rise group relative hidden aspect-square overflow-hidden shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/15 lg:block"
+                className="card-lift rise group relative block aspect-square w-44 overflow-hidden shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/15 sm:w-56 lg:w-full"
                 style={{ ["--d" as string]: "500ms" }}
               >
                 <SafeImage
@@ -184,15 +182,15 @@ export default async function Home() {
                   alt={`${featured.title} cover art`}
                   fallbackTitle={featured.title}
                   fallbackSubtitle={featured.artist}
-                  sizes="340px"
+                  sizes="(max-width: 640px) 176px, (max-width: 1024px) 224px, 340px"
                   priority
-                  className="object-cover transition duration-700 group-hover:scale-[1.04]"
+                  className="card-img object-cover transition duration-700 group-hover:scale-[1.04]"
                 />
                 <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
               </Link>
             </div>
           ) : (
-            <h1 className="display text-[20vw] lg:text-[13rem]">
+            <h1 className="display type-hero">
               <span className="rise block">Melted Mindz</span>
               <span className="rise block text-melt" style={{ ["--d" as string]: "150ms" }}>
                 Records
@@ -207,7 +205,7 @@ export default async function Home() {
       {/* 02 — LATEST RELEASES */}
       {s.show_latest && latest.length > 0 ? (
         <section aria-labelledby="latest-title" className="border-b border-white/10">
-          <div className={`${shell} py-20 sm:py-24 lg:py-32`}>
+          <div className={`${shell} section-pad`}>
             <SectionHead
               index={idx()}
               eyebrow="New music"
@@ -260,7 +258,7 @@ export default async function Home() {
       {s.show_spotlight && spot ? (
         <section aria-labelledby="spotlight-title" className="relative overflow-hidden border-b border-white/10 bg-[#0d0504]">
           <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_35%,rgba(255,61,46,0.26),transparent_60%)]" />
-          <div className={`relative py-20 sm:py-24 lg:py-32 ${shell}`}>
+          <div className={`relative section-pad ${shell}`}>
             <SectionHead index={idx()} eyebrow="Featured artist" title="Spotlight" id="spotlight-title" />
             <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-20">
               <Reveal color>
@@ -271,14 +269,14 @@ export default async function Home() {
                     fallbackTitle={spot.name}
                     fallbackSubtitle={spot.genre || undefined}
                     sizes="(max-width: 1024px) 100vw, 46vw"
-                    className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-[1.04]"
+                    className="card-img object-cover object-[50%_25%] transition duration-700 group-hover:scale-[1.04]"
                   />
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
                 </Link>
               </Reveal>
               <Reveal delay={120} className="min-w-0">
                 {spot.genre ? <p className="caps text-[12px] text-white/80 sm:text-[13px]">{spot.genre}</p> : null}
-                <h3 className="display mt-3 break-words text-[17vw] sm:text-[8rem] lg:text-[9rem]">
+                <h3 className="display type-page mt-3 break-words">
                   <Tall>{spot.name}</Tall>
                 </h3>
                 {spot.bio ? (
@@ -312,7 +310,7 @@ export default async function Home() {
       {/* 04 — CURATED ARTISTS (never the full roster) */}
       {s.show_all_artists && curated.length > 0 ? (
         <section aria-labelledby="curated-artists-title" className="border-b border-white/10">
-          <div className={`${shell} py-20 sm:py-24 lg:py-32`}>
+          <div className={`${shell} section-pad`}>
             <SectionHead
               index={idx()}
               eyebrow="Selected artists"
@@ -349,7 +347,7 @@ export default async function Home() {
       {/* 06 — NEWS, kept in proportion */}
       {news.length > 0 ? (
         <section aria-labelledby="home-news-title" className="border-b border-white/10">
-          <div className={`${shell} py-16 sm:py-20 lg:py-24`}>
+          <div className={`${shell} section-pad`}>
             <SectionHead
               index={idx()}
               eyebrow={newsIsCurrent ? "Announcements" : "From the archive"}
@@ -390,9 +388,10 @@ export default async function Home() {
       {s.show_label ? (
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(255,61,46,0.3),transparent_60%)]" />
-          <div className={`relative py-24 text-center sm:py-28 lg:py-36 ${shell}`}>
+          <div className={`section-pad relative text-center ${shell}`}>
             <Reveal>
-              <p className="caps text-[13px] text-white/85">{s.label_eyebrow}</p>
+              <p className="caps text-[12px] tracking-[0.3em] text-white/60">Innovate. Inspire. Amplify.</p>
+              <p className="caps mt-4 text-[13px] text-white/85">{s.label_eyebrow}</p>
               <p className="display mx-auto mt-6 max-w-5xl text-[2.9rem] sm:text-[4.6rem] lg:text-[6.2rem]">
                 {cleanCopy(s.label_text)}
                 {s.tagline ? (

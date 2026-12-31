@@ -32,7 +32,7 @@ export default function ReleaseCard({
   return (
     <div className="group">
       <Link href={`/releases/${release.slug}`} className="block" aria-label={`${release.title} by ${release.artist}`}>
-        <span className="relative block aspect-square overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition group-hover:ring-white/40">
+        <span className="card-lift relative block aspect-square overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition group-hover:ring-white/40 group-focus-visible:ring-2 group-focus-visible:ring-white">
           <SafeImage
             src={release.cover}
             alt={`${release.title} cover art`}
@@ -40,7 +40,7 @@ export default function ReleaseCard({
             fallbackSubtitle={release.artist}
             sizes={sizes}
             priority={priority}
-            className="object-cover transition duration-700 group-hover:scale-[1.05]"
+            className="card-img object-cover transition duration-700 group-hover:scale-[1.05]"
           />
           <span className="caps absolute left-3 top-3 bg-black/80 px-2.5 py-1.5 text-[10px] text-white">
             {upcoming ? "Coming soon" : "Out now"}
@@ -49,7 +49,7 @@ export default function ReleaseCard({
         <span className="caps mt-4 block text-[11px] leading-[1.4] text-white/70">
           {[release.type, release.releaseDate].filter(Boolean).join(" · ")}
         </span>
-        <span className="display mt-2 line-clamp-2 block break-words text-[1.6rem] leading-[1] text-white transition group-hover:text-molten sm:text-[2.1rem]">
+        <span className="display type-card mt-2 line-clamp-2 block break-words text-white transition group-hover:text-molten">
           <Tall>{release.title}</Tall>
         </span>
         {showArtist && release.artist && (

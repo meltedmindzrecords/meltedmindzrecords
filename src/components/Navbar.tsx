@@ -180,17 +180,23 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden={!open}
+        data-menu-open={open}
       >
         <nav className="flex flex-col items-center gap-1 sm:gap-2">
-          {primary.map((l) => (
+          {primary.map((l, i) => (
             <Link
               key={l.href}
               href={l.href}
               tabIndex={open ? 0 : -1}
-              className={`display text-[3.6rem] leading-[1] transition sm:text-[6.5rem] ${
-                isActive(l.href) ? "text-white" : "text-white hover:text-white/60"
+              style={{ ["--d" as string]: `${i * 60}ms` }}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`menu-rise display relative text-[3.6rem] leading-[1.04] transition sm:text-[6.5rem] ${
+                isActive(l.href) ? "text-white" : "text-white/85 hover:text-white"
               }`}
             >
+              {isActive(l.href) ? (
+                <span aria-hidden="true" className="absolute -left-6 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-molten sm:-left-9" />
+              ) : null}
               {l.label}
             </Link>
           ))}
@@ -216,6 +222,9 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           </a>
         </div>
 
+        <p className="caps mt-12 text-[12px] tracking-[0.3em] text-white/60">
+          Innovate. Inspire. Amplify.
+        </p>
         <div className="mt-auto flex w-full max-w-sm flex-col items-center pt-12">
           <a
             href={demoUrl}

@@ -96,7 +96,7 @@ body {
 
 /* Melt gradient text (red to amber). */
 .text-melt {
-  background: linear-gradient(92deg, var(--molten) 0%, #ff6a1f 45%, var(--amber) 100%);
+  background: linear-gradient(92deg, var(--molten) 0%, #ff6a5e 55%, #fff 130%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -382,7 +382,7 @@ html.js .reveal.is-in {
 }
 /* Photos that go from grey to color as they come into view. */
 html.js .reveal-color img {
-  filter: none;
+  filter: grayscale(0.55) contrast(1.02);
   transition: filter 1.6s ease 0.2s, transform 0.7s ease;
 }
 html.js .reveal-color.is-in img {
@@ -969,3 +969,98 @@ main img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Major-label design system (Dec 31, 2026 polish pass)                */
+/* One shell width, one section rhythm, one type scale, one accent.    */
+/* Components should use these instead of ad-hoc vw/rem sizes so the   */
+/* homepage, roster, releases and artist pages read as one label.      */
+/* ------------------------------------------------------------------ */
+:root {
+  --shell: 1600px;
+  --gutter: 1.25rem;
+  --hairline: rgba(255, 255, 255, 0.12);
+}
+@media (min-width: 640px) { :root { --gutter: 2.5rem; } }
+
+.shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--shell);
+  padding-inline: var(--gutter);
+}
+/* Generous, identical breathing room for every homepage section. */
+.section-pad { padding-block: 5rem; }
+@media (min-width: 640px) { .section-pad { padding-block: 6rem; } }
+@media (min-width: 1024px) { .section-pad { padding-block: 8rem; } }
+
+/* Type scale: page > section > card. Fluid, capped, never viewport-only
+   (a 20vw title on a 4K monitor is not hierarchy, it is an accident). */
+.type-page { font-size: clamp(3.4rem, 13vw, 10.5rem); }
+.type-section { font-size: clamp(3.2rem, 9vw, 6.5rem); }
+.type-hero { font-size: clamp(3.6rem, 15vw, 11rem); }
+.type-card { font-size: clamp(1.45rem, 2.2vw, 2rem); line-height: 0.98; }
+.lede { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.65; color: rgba(255,255,255,0.78); }
+
+/* Buttons: one hot, one line, everywhere. */
+.btn-hot, .btn-line {
+  display: inline-flex; min-height: 3rem; align-items: center; justify-content: center;
+  gap: 0.5rem; padding: 0.85rem 1.75rem; font-size: 13px;
+  transition: transform 0.25s cubic-bezier(0.2,0.7,0.2,1), background 0.25s, color 0.25s, border-color 0.25s;
+}
+.btn-hot { background: var(--molten); color: #000; }
+.btn-hot:hover { background: #fff; transform: translateY(-2px); }
+.btn-line { border: 1px solid rgba(255,255,255,0.65); color: #fff; }
+.btn-line:hover { background: #fff; color: #000; transform: translateY(-2px); }
+.btn-hot:active, .btn-line:active { transform: translateY(0); }
+
+/* Cards lift as one object; artwork carries a consistent treatment so
+   mixed press photos / covers sit together on black. */
+.card-lift { transition: transform 0.45s cubic-bezier(0.2,0.7,0.2,1), box-shadow 0.45s; }
+@media (hover: hover) and (min-width: 1025px) {
+  .card-lift:hover { transform: translateY(-6px); box-shadow: 0 28px 60px rgba(0,0,0,0.55); }
+}
+.card-img { filter: saturate(1.04) contrast(1.03); }
+.group:hover .card-img, .group:focus-visible .card-img { filter: saturate(1.1) contrast(1.05); }
+
+/* Full-screen menu links rise in sequence when the menu opens. */
+.menu-rise { opacity: 0; transform: translateY(26px); }
+[data-menu-open="true"] .menu-rise {
+  opacity: 1; transform: none;
+  transition: opacity 0.55s cubic-bezier(0.2,0.7,0.2,1), transform 0.55s cubic-bezier(0.2,0.7,0.2,1);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Footer wordmark: full label name, outlined, cropped by the shell edge
+   on purpose rather than clipped mid-word by whitespace-nowrap. */
+.footer-wordmark {
+  font-size: clamp(3rem, 10.5vw, 9.5rem);
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.28);
+  letter-spacing: 0.01em;
+}
+
+/* Loading skeleton shimmer (route loading.tsx). */
+.skeleton { position: relative; overflow: hidden; background: rgba(255,255,255,0.06); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.09) 50%, transparent 70%);
+  animation: skeleton 1.6s ease-in-out infinite;
+}
+@keyframes skeleton { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* /links legal bar: real tap targets on phones without changing the
+   Vanity look (same type, same separators, more air). */
+@media (max-width: 640px) {
+  .links-footer-links > * { padding-block: 0.35rem; line-height: 1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-rise { opacity: 1; transform: none; transition: none; }
+  .card-lift:hover { transform: none; }
+  .btn-hot:hover, .btn-line:hover { transform: none; }
+  .skeleton::after { animation: none; }
+  .group:hover .artist-card-tilt { transform: none; }
+}
+
