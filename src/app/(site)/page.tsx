@@ -25,7 +25,7 @@ export default async function Home() {
   const nav = [
     { href: "/artists", label: "Artists", mark: "②", external: false },
     { href: "/about", label: "About Us", mark: "③", external: false },
-    { href: s.social_instagram || "https://www.instagram.com/meltedmindzrecords", label: "Social", mark: "↗", external: true },
+    { href: s.social_instagram || "https://www.instagram.com/meltedmindzhq", label: "Social", mark: "↗", external: true },
     { href: "/contact", label: "Contact Us", mark: "④", external: false },
   ];
   return (

@@ -1,7 +1,7 @@
 /* Label-wide links and facts used across the site. */
 
 export const labelSocials = [
-  { label: "Instagram", href: "https://www.instagram.com/meltedmindzrecords" },
+  { label: "Instagram", href: "https://www.instagram.com/meltedmindzhq" },
   { label: "TikTok", href: "https://www.tiktok.com/@meltedmindzrecords" },
   { label: "YouTube", href: "https://www.youtube.com/@meltedmindzrecords" },
   { label: "X", href: "https://x.com/mindzlabel" },
