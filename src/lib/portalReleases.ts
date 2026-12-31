@@ -12,6 +12,31 @@
  * fixtures: scripts/portal-releases.test.mjs (`npm test`).
  */
 
+/**
+ * Placeholder shown when a release (or artist) has no artwork yet: the
+ * label logo, substituted by content.ts when cover_url / image_url is
+ * empty. It is a sentinel, not real artwork -- surfaces that would
+ * present it as a cover (hero poster, share image) must guard with
+ * isPlaceholderCover / realCover, and the merge below backfills over it
+ * from the portal copy. Defined here (the pure module) and re-exported
+ * from content.ts so the fixture tests can import it without Supabase.
+ */
+export const FALLBACK_LOGO_PATH = "/logo/Melted.Mindz.Records-Logo.jpg";
+
+/** True when a cover value is empty or just the fallback-logo sentinel. */
+export function isPlaceholderCover(cover: string | null | undefined): boolean {
+  const value = typeof cover === "string" ? cover.trim() : "";
+  // Filename match, not just the exact path, so an absolute or
+  // CDN-prefixed URL of the same logo is still recognised (SafeImage
+  // has always guarded this way).
+  return value === "" || value.includes("Melted.Mindz.Records-Logo");
+}
+
+/** The cover if it is real artwork, else null (for poster / OG guards). */
+export function realCover(cover: string | null | undefined): string | null {
+  return isPlaceholderCover(cover) ? null : (cover as string).trim();
+}
+
 /** Portal statuses that may appear on the public website. */
 export const PUBLIC_PORTAL_RELEASE_STATUSES = ["Approved", "Scheduled", "Live"] as const;
 
@@ -38,6 +63,10 @@ export type ReleaseIdentity = {
   artist: string;
   /** Display date as mapped for the site, e.g. "July 28, 2026". */
   releaseDate: string;
+  /** Cover artwork URL, or FALLBACK_LOGO_PATH when there is none yet.
+   *  Optional: identity-only callers (pull dedupe) may not carry one;
+   *  the merge treats a missing cover as a placeholder. */
+  cover?: string;
 };
 
 /**
@@ -111,10 +140,16 @@ export function releaseIdentityKey(release: ReleaseIdentity): string {
 }
 
 /**
- * Merge CMS releases with portal releases. The CMS row always wins a
+ * Merge CMS releases with portal releases. The CMS row wins a
  * duplicate -- matched either by slug or by normalised
  * title+artist+release_date -- because the CMS copy is the one edited
- * for the website (cover, description, links, featured). Portal rows
+ * for the website (description, links, featured). One exception, cover
+ * only: when the CMS duplicate has no real artwork (empty, or the
+ * fallback-logo sentinel content.ts substitutes) and the portal copy
+ * does -- Artist Tools artwork published to the public portal-covers
+ * bucket -- the CMS row is kept but takes the portal cover, so the
+ * website always shows the album cover. A real CMS cover is never
+ * overwritten. Portal rows
  * that duplicate nothing are appended in the order given; duplicates
  * within the portal list itself are left alone (the view's slug is
  * unique per portal id, so distinct portal rows are distinct releases).
@@ -122,13 +157,31 @@ export function releaseIdentityKey(release: ReleaseIdentity): string {
 export function mergeReleases<T extends ReleaseIdentity>(cms: T[], portal: T[]): T[] {
   if (portal.length === 0) return cms;
   if (cms.length === 0) return portal;
-  const cmsSlugs = new Set(cms.map((r) => r.slug.trim().toLowerCase()).filter(Boolean));
-  const cmsKeys = new Set(cms.map(releaseIdentityKey));
-  const extra = portal.filter(
-    (r) =>
-      !cmsSlugs.has(r.slug.trim().toLowerCase()) && !cmsKeys.has(releaseIdentityKey(r))
-  );
-  return [...cms, ...extra];
+  const merged = [...cms];
+  const indexBySlug = new Map<string, number>();
+  const indexByKey = new Map<string, number>();
+  merged.forEach((r, i) => {
+    const slug = r.slug.trim().toLowerCase();
+    if (slug && !indexBySlug.has(slug)) indexBySlug.set(slug, i);
+    const key = releaseIdentityKey(r);
+    if (!indexByKey.has(key)) indexByKey.set(key, i);
+  });
+  const extra: T[] = [];
+  for (const r of portal) {
+    const slug = r.slug.trim().toLowerCase();
+    const match =
+      (slug ? indexBySlug.get(slug) : undefined) ?? indexByKey.get(releaseIdentityKey(r));
+    if (match === undefined) {
+      extra.push(r);
+      continue;
+    }
+    // Cover backfill only: first real portal cover wins, inputs are
+    // never mutated, and no other field is touched.
+    if (isPlaceholderCover(merged[match].cover) && !isPlaceholderCover(r.cover)) {
+      merged[match] = { ...merged[match], cover: r.cover };
+    }
+  }
+  return [...merged, ...extra];
 }
 
 /* ------------------------------------------------------------------ */

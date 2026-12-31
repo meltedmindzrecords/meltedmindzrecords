@@ -22,6 +22,7 @@ import {
   outReleases,
   pickFeatured,
   presaveLinks,
+  realCover,
   releasesFor,
   streamLinks,
   upcomingReleases,
@@ -115,7 +116,10 @@ export default async function Home() {
         <HeroVideo
           src={s.hero_video}
           poster={s.hero_poster}
-          posterImage={featured?.cover ?? featuredArtist?.image ?? null}
+          // Never the fallback logo as a full-bleed poster: real cover,
+          // else the artist photo, else no poster (HeroVideo's own
+          // backdrop). Artist images carry the same sentinel.
+          posterImage={realCover(featured?.cover) ?? realCover(featuredArtist?.image)}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />

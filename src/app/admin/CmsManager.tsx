@@ -187,7 +187,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
           separate section/list (Theodore, Dec 31 2026). One Admin
           list below; pulled releases live in it. */}
       {config.table === "releases" && !editing && (
-        <PortalPullButtons cmsRows={rows ?? []} onChanged={afterChange} />
+        <PortalPullButtons cmsRows={rows} loadError={loadError} onChanged={afterChange} />
       )}
 
       {toast && (
@@ -498,8 +498,9 @@ function Editor({
     // artists, so this is the only writer of artists sort_order — the
     // list still reads A–Z on load even if this step ever fails, and the
     // next artist save fixes the stored order then.
+    let secondaryError = "";
     if (config.autoAlphaOrder) {
-      const { data: all } = await supabase
+      const { data: all, error: renumberReadError } = await supabase
         .from(config.table)
         .select(`id,sort_order,${config.titleKey}`)
         .order("id", { ascending: true });
@@ -509,15 +510,30 @@ function Editor({
       const changes = sorted
         .map((r, i) => ({ id: Number(r.id), order: (i + 1) * 10, current: Number(r.sort_order) || 0 }))
         .filter((c) => c.current !== c.order);
-      await Promise.all(
-        changes.map(({ id, order }) => supabase.from(config.table).update({ sort_order: order }).eq("id", id)),
-      );
+      if (renumberReadError) {
+        secondaryError = `A–Z order couldn't be refreshed: ${renumberReadError.message}`;
+      } else {
+        const results = await Promise.all(
+          changes.map(({ id, order }) => supabase.from(config.table).update({ sort_order: order }).eq("id", id)),
+        );
+        const failed = results.find((r) => r.error);
+        if (failed?.error) secondaryError = `A–Z order couldn't be fully saved: ${failed.error.message}`;
+      }
     }
     // Only one homepage hero at a time.
     if (config.table === "releases" && payload.featured === true) {
-      await supabase.from("releases").update({ featured: false }).neq("id", (data as { id: number }).id).eq("featured", true);
+      const { error: featuredError } = await supabase.from("releases").update({ featured: false }).neq("id", (data as { id: number }).id).eq("featured", true);
+      if (featuredError && !secondaryError) {
+        secondaryError = `The previous featured release couldn't be un-featured: ${featuredError.message}`;
+      }
     }
-    onSaved(isNew ? `Added “${String(payload[config.titleKey])}”` : `Saved “${String(payload[config.titleKey])}”`);
+    if (secondaryError) {
+      // The row itself saved; say plainly that the follow-up didn't,
+      // instead of reporting unqualified success.
+      onError(`Saved, but ${secondaryError.charAt(0).toLowerCase()}${secondaryError.slice(1)}`);
+    } else {
+      onSaved(isNew ? `Added “${String(payload[config.titleKey])}”` : `Saved “${String(payload[config.titleKey])}”`);
+    }
   };
 
   return (

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { isOptimizable } from "@/lib/content";
+import { isOptimizable, realCover } from "@/lib/content";
 
 /**
  * Image with a branded fallback. Broken or missing CMS artwork must never
@@ -28,7 +28,7 @@ export default function SafeImage({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const usable = Boolean(src) && !failed && !src!.includes("Melted.Mindz.Records-Logo");
+  const usable = realCover(src) !== null && !failed;
   if (!usable) {
     return (
       <span

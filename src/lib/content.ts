@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
@@ -9,15 +11,18 @@ import {
   type LinkBioSettings,
 } from "@/lib/linkBio";
 import {
+  FALLBACK_LOGO_PATH,
   isPublicPortalReleaseRow,
   mergeReleases,
   releaseDateKey,
 } from "@/lib/portalReleases";
+import { numId, opt, optUrl, slugify, str } from "@/lib/rows";
 import { releaseInstant } from "@/lib/time";
 
 export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
 
 export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
+export { FALLBACK_LOGO_PATH, isPlaceholderCover, realCover } from "@/lib/portalReleases";
 
 /*
  * Site content (artists, team, releases) comes from Supabase tables so it can
@@ -279,10 +284,6 @@ async function fetchRows(table: string): Promise<Row[] | null> {
   }
 }
 
-function str(v: unknown, fallback = ""): string {
-  return typeof v === "string" && v.trim() !== "" ? v.trim() : fallback;
-}
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -297,17 +298,6 @@ export function formatReleaseDate(v: unknown): string {
   const day = Number(m[3]);
   if (!month || day < 1 || day > 31) return raw;
   return `${month} ${day}, ${m[1]}`;
-}
-
-function opt(v: unknown): string | null {
-  return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
-}
-
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 /** Fix missing spaces in CMS copy ("Alabama.Our" -> "Alabama. Our") without rewriting it. */
@@ -341,7 +331,10 @@ function mentionsHiddenPublicArtist(text: string): boolean {
   return [...HIDDEN_PUBLIC_ARTIST_NAMES].some((name) => normalised.includes(` ${name} `));
 }
 
-export async function getArtists(): Promise<Artist[]> {
+/** Per-request memoised (React cache): pages that ask twice --
+ *  getArtist() + getArtists(), metadata + page -- query Supabase once.
+ *  Same pattern getSettings already uses. */
+export const getArtists = cache(async (): Promise<Artist[]> => {
   const rows = await fetchRows("artists");
   if (!rows) return fallbackArtists.filter((a) => !isHiddenPublicArtist(a));
   if (rows.length === 0) return [];
@@ -355,19 +348,19 @@ export async function getArtists(): Promise<Artist[]> {
         name,
         genre: str(r.genre),
         bio: cleanCopy(str(r.bio)),
-        image: str(r.image_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
-        spotifyUrl: opt(r.spotify_url),
-        appleMusicUrl: opt(r.apple_music_url),
-        youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : opt(r.youtube_url),
-        instagramUrl: name === "B1AK3" && /lil_?rappy/i.test(str(r.instagram_url)) ? "https://www.instagram.com/b1ak3.music/" : opt(r.instagram_url),
-        tiktokUrl: name === "B1AK3" && /lilrappy/i.test(str(r.tiktok_url)) ? null : opt(r.tiktok_url),
+        image: optUrl(r.image_url) ?? FALLBACK_LOGO_PATH,
+        spotifyUrl: optUrl(r.spotify_url),
+        appleMusicUrl: optUrl(r.apple_music_url),
+        youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : optUrl(r.youtube_url),
+        instagramUrl: name === "B1AK3" && /lil_?rappy/i.test(str(r.instagram_url)) ? "https://www.instagram.com/b1ak3.music/" : optUrl(r.instagram_url),
+        tiktokUrl: name === "B1AK3" && /lilrappy/i.test(str(r.tiktok_url)) ? null : optUrl(r.tiktok_url),
         // Null when the column is absent (before the detail-page migration
         // runs), so the site never breaks on the old schema.
-        shopUrl: opt(r.shop_url),
-        facebookUrl: opt(r.facebook_url),
-        xUrl: opt(r.x_url),
-        amazonMusicUrl: opt(r.amazon_music_url),
-        websiteUrl: opt(r.website_url),
+        shopUrl: optUrl(r.shop_url),
+        facebookUrl: optUrl(r.facebook_url),
+        xUrl: optUrl(r.x_url),
+        amazonMusicUrl: optUrl(r.amazon_music_url),
+        websiteUrl: optUrl(r.website_url),
         // False when the column is absent (before the is_legacy migration
         // runs), so the site never breaks on the old schema.
         isLegacy: r.is_legacy === true,
@@ -378,18 +371,11 @@ export async function getArtists(): Promise<Artist[]> {
     })
     .filter((a) => a.name && a.slug && !isHiddenPublicArtist(a));
   return artists;
-}
+});
 
 export async function getArtist(slug: string): Promise<Artist | null> {
   const artists = await getArtists();
   return artists.find((a) => a.slug === slug) ?? null;
-}
-
-/** A Supabase bigint id as a number, or null when it isn't one. */
-function numId(v: unknown): number | null {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
-  return null;
 }
 
 /**
@@ -442,7 +428,7 @@ function isLive(r: Row): boolean {
   return Number.isNaN(at) || at <= Date.now();
 }
 
-export async function getTeam(): Promise<TeamMember[]> {
+export const getTeam = cache(async (): Promise<TeamMember[]> => {
   const rows = await fetchRows("team");
   if (!rows) return fallbackTeam;
   if (rows.length === 0) return [];
@@ -451,11 +437,11 @@ export async function getTeam(): Promise<TeamMember[]> {
       name: str(r.name),
       title: str(r.title),
       bio: cleanCopy(str(r.bio)),
-      image: opt(r.image_url),
+      image: optUrl(r.image_url),
     }))
     .filter((m) => m.name);
   return team;
-}
+});
 
 /** One website-shaped release row (public.releases or the portal view) -> Release. */
 function mapReleaseRow(r: Row): Release {
@@ -471,18 +457,18 @@ function mapReleaseRow(r: Row): Release {
     releaseDate: formatReleaseDate(r.release_date),
     // Portal artwork may be cover_url null (held in the private
     // artwork_path, which the view never exposes): default cover then.
-    cover: str(r.cover_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
+    cover: optUrl(r.cover_url) ?? FALLBACK_LOGO_PATH,
     description,
     shortDescription: cleanCopy(str(r.short_description, description)),
     about: cleanCopy(str(r.about)),
-    link: opt(r.link_url),
-    spotifyUrl: opt(r.spotify_url),
-    appleMusicUrl: opt(r.apple_music_url),
-    youtubeUrl: opt(r.youtube_url),
+    link: optUrl(r.link_url),
+    spotifyUrl: optUrl(r.spotify_url),
+    appleMusicUrl: optUrl(r.apple_music_url),
+    youtubeUrl: optUrl(r.youtube_url),
     featured: r.featured === true,
-    presaveUrl: opt(r.presave_url),
-    presaveSpotifyUrl: opt(r.presave_spotify_url),
-    presaveAppleMusicUrl: opt(r.presave_apple_music_url),
+    presaveUrl: optUrl(r.presave_url),
+    presaveSpotifyUrl: optUrl(r.presave_spotify_url),
+    presaveAppleMusicUrl: optUrl(r.presave_apple_music_url),
     releaseAt: releaseInstant(r.release_date, r.release_time),
   };
 }
@@ -507,7 +493,7 @@ function isPublicRelease(release: Release): boolean {
  * depth, so a release moved back to In review disappears from the site
  * within the pages' revalidate window (60s).
  */
-export async function fetchPortalReleases(): Promise<Release[]> {
+export const fetchPortalReleases = cache(async (): Promise<Release[]> => {
   const supabase = getClient();
   if (!supabase) return [];
   try {
@@ -531,7 +517,7 @@ export async function fetchPortalReleases(): Promise<Release[]> {
     console.warn("[cms] portal_public_releases unreachable (no portal releases)", err);
     return [];
   }
-}
+});
 
 /** Sortable instant for a release date; undated/unparseable sorts last (0). */
 function releaseSortTime(release: Release): number {
@@ -555,7 +541,7 @@ function sortReleases(releases: Release[], order: "date" | "manual"): Release[] 
     .map((x) => x.r);
 }
 
-export async function getReleases(order: "date" | "manual" = "date"): Promise<Release[]> {
+export const getReleases = cache(async (order: "date" | "manual" = "date"): Promise<Release[]> => {
   const [fetched, portal] = await Promise.all([
     fetchRows("releases"),
     fetchPortalReleases(),
@@ -573,7 +559,7 @@ export async function getReleases(order: "date" | "manual" = "date"): Promise<Re
   // built-in fallback over a successful empty read.
   const cms = rows.map(mapReleaseRow).filter(isPublicRelease);
   return sortReleases(mergeReleases(cms, portal), order);
-}
+});
 
 /** Not out yet: its release moment is still ahead. */
 export function isUpcoming(release: Release, now = Date.now()): boolean {
@@ -762,7 +748,7 @@ export function sortNews(items: NewsItem[]): NewsItem[] {
   return [...items].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
 }
 
-export async function getNews(): Promise<NewsItem[]> {
+export const getNews = cache(async (): Promise<NewsItem[]> => {
   const fetched = await fetchRows("news");
   const rows = fetched?.filter(isLive) ?? null;
   if (!rows)
@@ -777,13 +763,13 @@ export async function getNews(): Promise<NewsItem[]> {
         category: str(r.category, "News"),
         date: formatShortDate(r.published_on),
         description: cleanCopy(str(r.description)),
-        link: opt(r.link_url),
-        image: opt(r.image_url),
+        link: optUrl(r.link_url),
+        image: optUrl(r.image_url),
       };
     })
     .filter((n) => n.title && !mentionsHiddenPublicArtist(`${n.title} ${n.description}`));
   return sortNews(items);
-}
+});
 
 
 /* ------------------------------------------------------------------ */
@@ -799,7 +785,7 @@ export type Listing = {
 };
 
 /** Visible listings of one kind, in admin order. null = the table couldn't be read (use the built-in text). */
-export async function getListings(kind: "career" | "internship"): Promise<Listing[] | null> {
+export const getListings = cache(async (kind: "career" | "internship"): Promise<Listing[] | null> => {
   const supabase = getClient();
   if (!supabase) return null;
   try {
@@ -820,11 +806,11 @@ export async function getListings(kind: "career" | "internship"): Promise<Listin
         title: str(r.title),
         description: str(r.description),
         details: str(r.details),
-        applyUrl: opt(r.apply_url),
+        applyUrl: optUrl(r.apply_url),
       }))
       .filter((l) => l.title);
   } catch (err) {
     console.warn("[cms] listings unreachable (using built-in content)", err);
     return null;
   }
-}
+});

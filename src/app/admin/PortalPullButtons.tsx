@@ -28,9 +28,15 @@ const ARTIST_TOOLS_RELEASES_URL =
  */
 export default function PortalPullButtons({
   cmsRows,
+  loadError = "",
   onChanged,
 }: {
-  cmsRows: Row[];
+  /** Null until the Admin list has loaded successfully. Pulling
+   *  against an empty/stale list would treat every portal release as
+   *  new and re-import duplicates, so pull stays disabled until the
+   *  real CMS rows are known. */
+  cmsRows: Row[] | null;
+  loadError?: string;
   onChanged?: (verb: string) => Promise<void>;
 }) {
   const { supabase } = useAdmin();
@@ -63,7 +69,15 @@ export default function PortalPullButtons({
     if (onChanged) await onChanged("Restored a removed Artist Tools release");
   };
 
+  const pullReady = cmsRows !== null && loadError === "";
   const pullAll = async () => {
+    if (!pullReady) {
+      setNotice({
+        kind: "error",
+        text: "The Admin release list hasn't loaded yet — wait for it (or fix the load error above) before pulling, so nothing duplicates.",
+      });
+      return;
+    }
     setBusy(true);
     setNotice(null);
     const fetched = await fetchPortalAdminReleases(supabase);
@@ -80,7 +94,7 @@ export default function PortalPullButtons({
       });
       return;
     }
-    const fresh = newPortalReleases(fetched.rows, cmsRows);
+    const fresh = newPortalReleases(fetched.rows, cmsRows ?? []);
     const removedCount = fetched.rows.filter((r) => r.suppressed).length;
     const skipped = fetched.rows.length - fresh.length - removedCount;
     if (fresh.length === 0) {
@@ -121,7 +135,7 @@ export default function PortalPullButtons({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !pullReady}
           onClick={pullAll}
           className="admin-btn admin-btn-primary"
         >
