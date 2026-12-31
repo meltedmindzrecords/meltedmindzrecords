@@ -18,14 +18,14 @@ export default function SectionHead({
   id?: string;
 }) {
   return (
-    <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-14">
+    <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t border-white/12 pt-8 sm:mb-16">
       <div>
         <p className="caps flex items-center gap-3 text-[12px] text-white/85 sm:text-[13px]">
           {index && <span>{index}</span>}
           <span aria-hidden="true" className="h-px w-8 bg-molten" />
           <span>{eyebrow}</span>
         </p>
-        <h2 id={id} className="display mt-4 text-[3.8rem] sm:text-[5.5rem] lg:text-[7rem]">
+        <h2 id={id} className="display type-section mt-4">
           <Tall>{title}</Tall>
         </h2>
       </div>

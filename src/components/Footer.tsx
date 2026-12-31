@@ -80,8 +80,9 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
       <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
         {/* Newsletter */}
         {showNewsletter && (
-        <div id="newsletter" className="flex flex-col items-center py-16 text-center lg:py-20">
-          <h2 className="display text-[3.2rem] sm:text-[4.2rem]">Stay up to date</h2>
+        <div id="newsletter" className="flex flex-col items-center py-20 text-center lg:py-24">
+          <p className="caps text-[12px] tracking-[0.3em] text-white/60">Innovate. Inspire. Amplify.</p>
+          <h2 className="display type-section mt-5">Stay up to date</h2>
           <p className="mt-4 max-w-md text-base text-white/80">
             New releases and label news, straight to your inbox.
           </p>
@@ -92,7 +93,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="mt-7 w-full max-w-xl">
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <label htmlFor="footer-email" className="sr-only">
                   Email address
                 </label>
@@ -137,9 +138,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome }) {
         )}
 
         <div aria-hidden="true" className="select-none overflow-hidden border-t border-white/15 pt-10">
-          <p className="display whitespace-nowrap text-[13.5vw] leading-[0.82] text-white/[0.13] lg:text-[10rem]">
-            Melted Mindz
-          </p>
+          <p className="display footer-wordmark">Melted Mindz Records</p>
         </div>
 
         {/* Directory: Explore / Company / Connect */}

@@ -89,7 +89,7 @@ export default async function ArtistProfile({ params }: Props) {
     <div className="pb-24">
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="relative aspect-[4/5] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
+        <div className="relative aspect-[4/5] max-h-[92svh] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
           <SafeImage
             src={info.image}
             alt={info.name}
@@ -97,26 +97,26 @@ export default async function ArtistProfile({ params }: Props) {
             fallbackSubtitle={info.genre || undefined}
             sizes="100vw"
             priority
-            className="object-cover object-[50%_25%]"
+            className="card-img object-cover object-[50%_25%]"
           />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/20" />
-          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[1600px] px-5 pb-10 sm:px-10 sm:pb-14">
-            {info.genre ? <p className="caps text-[12px] text-white sm:text-[13px]">{info.genre}</p> : null}
-            <h1 className="display mt-3 break-words text-[18vw] text-white sm:text-[8rem] lg:text-[10rem]">
+          <div className="shell absolute inset-x-0 bottom-0 pb-10 sm:pb-14">
+            {info.genre ? <p className="caps inline-flex items-center gap-2.5 border border-white/40 bg-black/45 px-4 py-2 text-[12px] text-white backdrop-blur-sm sm:text-[13px]"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-molten" />{info.genre}</p> : null}
+            <h1 className="display type-page mt-4 break-words text-white [text-shadow:0_4px_40px_rgba(0,0,0,0.55)]">
               <Tall>{info.name}</Tall>
             </h1>
             <div className="mt-7 flex flex-wrap gap-3">
               {upcoming && presaveLinks(upcoming)[0] ? (
-                <a href={presaveLinks(upcoming)[0].href} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center bg-molten px-7 py-3.5 text-[13px] text-black transition hover:bg-white">
+                <a href={presaveLinks(upcoming)[0].href} target="_blank" rel="noopener noreferrer" className="caps btn-hot">
                   Pre-save {upcoming.title} ↗
                 </a>
               ) : latest && listenLink(latest) ? (
-                <a href={listenLink(latest)!} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center bg-molten px-7 py-3.5 text-[13px] text-black transition hover:bg-white">
+                <a href={listenLink(latest)!} target="_blank" rel="noopener noreferrer" className="caps btn-hot">
                   Listen to {latest.title} ↗
                 </a>
               ) : null}
               {info.youtubeUrl ? (
-                <a href={info.youtubeUrl} target="_blank" rel="noopener noreferrer" className="caps inline-flex min-h-12 items-center border border-white px-7 py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black">
+                <a href={info.youtubeUrl} target="_blank" rel="noopener noreferrer" className="caps btn-line">
                   Watch on YouTube ↗
                 </a>
               ) : null}
@@ -125,13 +125,35 @@ export default async function ArtistProfile({ params }: Props) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
+      <div className="shell">
+        {latest ? (
+          <div className="flex flex-wrap items-center gap-5 border-b border-white/10 py-8 sm:gap-7">
+            <Link href={`/releases/${latest.slug}`} className="card-lift group relative block aspect-square w-20 shrink-0 overflow-hidden ring-1 ring-white/15 sm:w-24" aria-label={`${latest.title} — release details`}>
+              <SafeImage src={latest.cover} alt={`${latest.title} cover art`} fallbackTitle={latest.title} fallbackSubtitle={info.name} sizes="96px" className="card-img object-cover transition duration-700 group-hover:scale-[1.05]" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <p className="caps flex items-center gap-2.5 text-[11px] text-white/70">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-molten" />
+                {upcoming && latest.slug === upcoming.slug ? "Coming soon" : "Latest release"}
+                {latest.releaseDate ? ` · ${latest.releaseDate}` : ""}
+              </p>
+              <p className="display type-card mt-2 break-words text-white"><Tall>{latest.title}</Tall></p>
+            </div>
+            {listenLink(latest) ? (
+              <a href={listenLink(latest)!} target="_blank" rel="noopener noreferrer" className="caps btn-line">
+                Listen <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <Link href={`/releases/${latest.slug}`} className="caps btn-line">Release details</Link>
+            )}
+          </div>
+        ) : null}
         {/* Bio + links */}
         <section className="grid gap-12 border-b border-white/10 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
           <div>
             <h2 className="caps text-[12px] text-white/80">About {info.name}</h2>
             {info.bio ? (
-              <p className="mt-5 max-w-xl text-xl leading-[1.6] text-white/85">{info.bio}</p>
+              <p className="lede mt-5 max-w-xl text-white/85">{info.bio}</p>
             ) : (
               <p className="mt-5 max-w-xl text-lg leading-8 text-white/70">
                 {info.name} is on the Melted Mindz Records roster

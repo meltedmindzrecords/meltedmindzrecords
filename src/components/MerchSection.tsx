@@ -68,7 +68,7 @@ export default async function MerchSection({ index }: { index: string }) {
 
   return (
     <section aria-labelledby="merch-title" className="border-y border-white/10 bg-black">
-      <div className="mx-auto max-w-[1600px] px-5 py-24 sm:px-10 lg:py-32">
+      <div className="shell section-pad">
         <SectionHead
           index={index}
           eyebrow="Official merchandise"
@@ -80,14 +80,14 @@ export default async function MerchSection({ index }: { index: string }) {
           {products.map((product, productIndex) => (
             <Reveal key={product.href} delay={productIndex * 100}>
               <a href={product.href} className="group block">
-                <span className="relative block aspect-square overflow-hidden bg-zinc-900">
+                <span className="card-lift relative block aspect-square overflow-hidden bg-zinc-900 ring-1 ring-white/10 transition group-hover:ring-white/40 group-focus-visible:ring-2 group-focus-visible:ring-white">
                   <SafeImage
                     src={product.image}
                     alt={product.name}
                     fallbackTitle={product.name}
                     fallbackSubtitle="Official merchandise"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
+                    className="card-img object-cover transition duration-700 group-hover:scale-105"
                   />
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-molten transition-transform duration-500 group-hover:scale-x-100" />
                 </span>

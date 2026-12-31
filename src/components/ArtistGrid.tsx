@@ -54,7 +54,7 @@ export default function ArtistGrid({
   return (
     <div>
       {searchable && active.length > 4 && (
-        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mb-12 flex flex-col gap-3 border border-white/12 bg-white/[0.03] p-3 sm:flex-row sm:items-center sm:p-4">
           <label className="sr-only" htmlFor="artist-search">Search artists</label>
           <input id="artist-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search artists" className="min-h-12 w-full border border-white/30 bg-white/[0.04] px-4 py-3 text-base text-white outline-none placeholder:text-white/60 focus:border-white sm:max-w-sm" />
           {genres.length > 2 && (

@@ -211,8 +211,8 @@ export default function LinksArtistHero({
   ];
   const hasTabs = visibleTabLabels.length > 0;
 
-  const navLinkClass = `${font.nav} transition hover:opacity-70`;
-  const menuItemClass = `${font.menu} block w-full py-2 text-left`;
+  const navLinkClass = `${font.nav} inline-flex min-h-11 items-center transition hover:opacity-70`;
+  const menuItemClass = `${font.menu} flex min-h-12 w-full items-center py-2 text-left transition hover:opacity-70`;
 
   return (
     <div className="relative h-[100svh] w-full overflow-hidden bg-black text-white">
@@ -223,7 +223,7 @@ export default function LinksArtistHero({
         fill
         priority
         sizes="100vw"
-        className="object-cover object-[50%_25%]"
+        className="card-img object-cover object-[50%_25%]"
         unoptimized={!imageOptimizable}
       />
       {/* Neutral legibility scrims, top and bottom — black only, never a
@@ -238,8 +238,8 @@ export default function LinksArtistHero({
       />
 
       {/* Transparent header: artist name as the wordmark, nav top-right. */}
-      <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-6">
-        <p className={`display text-[26px] leading-none sm:text-3xl ${chrome.navText}`}>
+      <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
+        <p className={`display max-w-[62vw] break-words text-[26px] leading-[0.95] sm:max-w-none sm:text-3xl ${chrome.navText}`}>
           {name}
         </p>
 
@@ -322,7 +322,7 @@ export default function LinksArtistHero({
 
       {menuOpen ? (
         <div
-          className={`absolute inset-x-0 top-16 z-30 mx-4 px-5 py-4 md:hidden ${chrome.menuPanel}`}
+          className={`links-panel-in absolute inset-x-0 top-16 z-30 mx-4 px-5 py-4 shadow-[0_30px_70px_rgba(0,0,0,0.55)] md:hidden ${chrome.menuPanel}`}
           role="menu"
         >
           {shopHref ? (
@@ -394,7 +394,7 @@ export default function LinksArtistHero({
           Legal links only — the social text links were removed here and
           render nowhere on the page. */}
       <footer
-        className={`absolute inset-x-0 bottom-0 z-30 p-[13px] text-center text-[13px] ${chrome.footerBar}`}
+        className={`absolute inset-x-0 bottom-0 z-30 px-[13px] pb-[max(13px,env(safe-area-inset-bottom))] pt-[13px] text-center text-[13px] leading-relaxed ${chrome.footerBar}`}
       >
         <p>
           <span>© {new Date().getFullYear()} Melted Mindz Records</span>
@@ -451,7 +451,7 @@ export default function LinksArtistHero({
                 type="button"
                 onClick={() => setPanel(null)}
                 aria-label="Close"
-                className={chrome.panelClose}
+                className={`${chrome.panelClose} flex h-11 w-11 shrink-0 items-center justify-center`}
               >
                 ✕
               </button>
