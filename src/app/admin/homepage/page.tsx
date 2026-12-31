@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import { useAdmin } from "../AdminShell";
+import { fetchPortalAdminReleases, portalReleaseDuplicatesCms } from "../portalReleases";
 import { effective, loadStored, saveSettings, type StoredSettings } from "../siteSettings";
 import { PageHead, Toast, type ToastMsg } from "../Toast";
 
@@ -33,10 +34,14 @@ export default function HomepageControls() {
 
   const load = useCallback(async () => {
     try {
-      const [s, rel, art] = await Promise.all([
+      const [s, rel, art, portal] = await Promise.all([
         loadStored(supabase),
         supabase.from("releases").select("slug,title,artist,release_date,visible,publish_at").order("sort_order"),
         supabase.from("artists").select("slug,name,visible,is_legacy").order("sort_order"),
+        // Artist Tools releases live on the site too (portal_public_releases
+        // view); they can be picked as the featured release by slug, exactly
+        // like CMS rows -- pickFeatured() searches the merged list.
+        fetchPortalAdminReleases(supabase),
       ]);
       setStored(s);
       setFeatured(String(effective(s, "featured_release")));
@@ -44,11 +49,21 @@ export default function HomepageControls() {
       setOrder(String(effective(s, "releases_order")));
       setShow(Object.fromEntries(sections.map((x) => [x.key, effective(s, x.key) === true])));
       const now = Date.now();
-      setReleases(
-        (rel.data ?? [])
+      const cmsRows = rel.data ?? [];
+      setReleases([
+        ...cmsRows
           .filter((r) => r.visible !== false && (!r.publish_at || Date.parse(r.publish_at) <= now))
-          .map((r) => ({ slug: r.slug, label: `${r.title}${r.artist ? ` (${r.artist})` : ""}`, date: Date.parse(r.release_date ?? "") || 0 }))
-      );
+          .map((r) => ({ slug: r.slug, label: `${r.title}${r.artist ? ` (${r.artist})` : ""}`, date: Date.parse(r.release_date ?? "") || 0 })),
+        // CMS copy wins duplicates on the public site, so a duplicated
+        // portal release is not offered twice here.
+        ...portal.rows
+          .filter((r) => !portalReleaseDuplicatesCms(r, cmsRows))
+          .map((r) => ({
+            slug: r.slug,
+            label: `${r.title}${r.artist ? ` (${r.artist})` : ""} — from Artist Tools`,
+            date: Date.parse(r.releaseDate) || 0,
+          })),
+      ]);
       setArtists((art.data ?? []).filter((a) => a.visible !== false && a.is_legacy !== true && a.slug !== "dj-alexxpiinksz").map((a) => ({ slug: a.slug, label: a.name })));
     } catch (e) {
       setToast({ kind: "error", text: `Couldn't load: ${(e as Error).message}` });
@@ -161,6 +176,10 @@ export default function HomepageControls() {
                 </label>
               ))}
             </div>
+            <p className="mt-3 text-[13px] text-white/60">
+              Artist Tools releases follow the same order rule; in “My order” they sit after the
+              releases you drag under Releases, since they are reordered in Artist Tools, not here.
+            </p>
           </fieldset>
 
           <div className="sticky bottom-0 z-30 -mx-4 mt-8 flex justify-end gap-3 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">

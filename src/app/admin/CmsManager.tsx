@@ -8,6 +8,7 @@ import { releaseInstant } from "@/lib/time";
 
 import { useAdmin } from "./AdminShell";
 import LinkBioEditor from "./LinkBioEditor";
+import PortalReleasesPanel from "./PortalReleasesPanel";
 import { slugify, type CmsConfig, type Field, type Row } from "./cms";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
@@ -318,6 +319,7 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
               </p>
             )
           )}
+          {config.table === "releases" && <PortalReleasesPanel cmsRows={rows} />}
         </>
       )}
 

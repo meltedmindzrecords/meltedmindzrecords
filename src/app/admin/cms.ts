@@ -117,7 +117,7 @@ export const releasesConfig: CmsConfig = {
   table: "releases",
   singular: "release",
   plural: "Releases",
-  intro: "Music on the Releases page and the home page. The newest one is featured on the home page unless you pick another under Homepage.",
+  intro: "Music on the Releases page and the home page. The newest one is featured on the home page unless you pick another under Homepage. Releases approved in Artist Tools appear below, read-only.",
   viewUrl: () => `${PUBLIC_SITE_URL}/releases`,
   orderNote: "The Releases page lists newest first. To use this order instead, choose “My order” under Homepage.",
   titleKey: "title",

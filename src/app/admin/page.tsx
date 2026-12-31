@@ -8,6 +8,7 @@ import { SITE_IMAGES_BUCKET } from "@/lib/supabaseBrowser";
 import { useAdmin } from "./AdminShell";
 import { describe, when, who, type Activity } from "./activityLabels";
 import { adminPath, allConfigs } from "./cms";
+import { fetchPortalAdminReleases, portalReleaseDuplicatesCms } from "./portalReleases";
 
 const quick = [
   { href: "/admin/releases?new=1", label: "Add a release" },
@@ -30,6 +31,18 @@ export default function AdminHome() {
       const { count } = await q;
       setCounts((prev) => ({ ...prev, [adminPath(c)]: count ?? null }));
     });
+    // The Releases count must match the public site: CMS releases plus
+    // Artist Tools releases (portal_public_releases), CMS winning
+    // duplicates -- the same merge getReleases() does.
+    (async () => {
+      const [{ data: cmsRows }, portal] = await Promise.all([
+        supabase.from("releases").select("slug,title,artist,release_date"),
+        fetchPortalAdminReleases(supabase),
+      ]);
+      const cms = cmsRows ?? [];
+      const extra = portal.rows.filter((r) => !portalReleaseDuplicatesCms(r, cms)).length;
+      setCounts((prev) => ({ ...prev, "/admin/releases": cms.length + extra }));
+    })();
     supabase
       .from("newsletter_subscribers")
       .select("id", { count: "exact", head: true })
