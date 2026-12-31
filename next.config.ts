@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
       { source: "/internships", destination: "/about", permanent: true },
       { source: "/internships/apply", destination: "/about", permanent: true },
       { source: "/apply", destination: "/about", permanent: true },
+      // Legal/copyright pages removed Dec 31, 2026 (Rebellion has
+      // none; Theodore exact-match instruction). Old URLs land home.
+      { source: "/privacy-policy", destination: "/", permanent: true },
+      { source: "/terms-of-use", destination: "/", permanent: true },
+      { source: "/cookie-policy", destination: "/", permanent: true },
+      { source: "/dmca", destination: "/", permanent: true },
+      { source: "/accessibility", destination: "/", permanent: true },
+      { source: "/do-not-sell", destination: "/", permanent: true },
     ];
   },
   images: {

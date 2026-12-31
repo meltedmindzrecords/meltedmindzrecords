@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { GET_SIGNED_URL, labelSocials } from "@/lib/site";
+import { labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 
 /**
@@ -21,7 +21,7 @@ import type { SiteChrome } from "@/lib/settingsSchema";
  *
  * Mobile (≤1024px): a fixed bar inset by the 21px gutter
  * (top 21px, width calc(100% - 42px)) — logo lockup left, Instagram
- * (hidden ≤480px), menu toggle and Get signed CTA right. The bar
+ * (hidden ≤480px), menu toggle and Melt in CTA right. The bar
  * hides on scroll down and slides back in 0.22s on scroll up; it is
  * always shown at the top of the page and while the menu is open.
  * The menu panel drops under the bar at the full inner width
@@ -33,13 +33,21 @@ import type { SiteChrome } from "@/lib/settingsSchema";
 const primary = [
   { href: "/", label: "Home" },
   { href: "/artists", label: "Artists" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Us" },
+];
+// Mobile menu panel, exact per Theodore's Rebellion screenshot:
+// ARTISTS / ABOUT US / SOCIAL / CONTACT US only — no Home, no
+// separate Instagram row (Social is the Instagram link).
+const mobilePrimary = [
+  { href: "/artists", label: "Artists", external: false },
+  { href: "/about", label: "About Us", external: false },
+  { href: "https://www.instagram.com/meltedmindzrecords", label: "Social", external: true },
+  { href: "/contact", label: "Contact Us", external: false },
 ];
 
 export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const socials = chrome?.socials ?? labelSocials;
-  const demoUrl = chrome?.demoUrl ?? GET_SIGNED_URL;
   const pathname = usePathname();
   // Menu state is keyed to the route it was opened on, so SPA
   // navigation closes it without an effect.
@@ -146,12 +154,10 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               </a>
             )}
             <a
-              href={demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/contact"
               className="rebellion-focus mono inline-flex min-h-11 items-center border border-white px-4 text-[11px] uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-black"
             >
-              Get signed
+              Melt in
             </a>
           </div>
         </div>
@@ -210,12 +216,10 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
             </a>
           )}
           <a
-            href={demoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/contact"
             className="rebellion-focus mono -mt-2.5 inline-flex min-h-11 items-center border border-white px-5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-black"
           >
-            Get signed
+            Melt in
           </a>
         </div>
       </div>
@@ -231,10 +235,13 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
         className={`rebellion-mobile-chrome pointer-events-auto ${shown ? "" : "rebellion-mobile-chrome--hidden"}`}
       >
         <div className="rebellion-mobile-bar">
-          <Link
-            href="/"
-            aria-label="Melted Mindz Records home"
-            onClick={() => setMenuPath(null)}
+          <button
+            type="button"
+            ref={toggleRef}
+            aria-expanded={menuOpen}
+            aria-controls="rebellion-mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuPath(menuOpen ? null : pathname)}
             className="rebellion-focus rebellion-mobile-brand"
           >
             <Image
@@ -245,42 +252,14 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               priority
               className="h-[34px] w-[34px] shrink-0 rounded-full object-cover"
             />
-            <span className="grotesk text-[13px] leading-[15px]">
-              Melted Mindz
-              <br />
-              Records
-            </span>
-          </Link>
+          </button>
 
           <div className="flex items-center gap-2">
-            {instagram && (
-              <a
-                href={instagram.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rebellion-focus rebellion-bar-instagram mono inline-flex min-h-11 items-center px-2 text-[12.5px] uppercase tracking-[0.14em] underline-offset-4 hover:underline"
-              >
-                Instagram
-              </a>
-            )}
-            <button
-              ref={toggleRef}
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls="rebellion-mobile-menu"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuPath(menuOpen ? null : pathname)}
-              className="rebellion-focus mono inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-[12.5px] uppercase tracking-[0.14em] underline-offset-4 hover:underline"
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
             <a
-              href={demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/contact"
               className="rebellion-focus mono inline-flex min-h-11 items-center border border-[#fefefe] px-3.5 text-[12.5px] uppercase tracking-[0.14em] transition-colors hover:bg-[#fefefe] hover:text-[#161616]"
             >
-              Get signed
+              Melt in
             </a>
           </div>
         </div>
@@ -292,7 +271,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
             className="rebellion-mobile-panel"
           >
             <ul>
-              {primary.map((l, i) => {
+              {mobilePrimary.map((l, i) => {
                 const active = isActive(l.href);
                 return (
                   <li
@@ -302,6 +281,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                   >
                     <Link
                       href={l.href}
+                      {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMenuPath(null)}
                       className={`rebellion-focus grotesk relative flex min-h-12 w-full items-center text-left text-[14.6px] uppercase tracking-[0.04em] underline-offset-4 ${
@@ -319,22 +299,6 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                   </li>
                 );
               })}
-              {instagram && (
-                <li
-                  className="rebellion-mobile-panel-item"
-                  style={{ "--i": primary.length } as React.CSSProperties}
-                >
-                  <a
-                    href={instagram.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuPath(null)}
-                    className="rebellion-focus grotesk flex min-h-12 w-full items-center text-left text-[14.6px] uppercase tracking-[0.04em] underline-offset-4 hover:underline"
-                  >
-                    Instagram
-                  </a>
-                </li>
-              )}
             </ul>
           </nav>
         )}

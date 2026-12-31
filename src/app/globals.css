@@ -1157,11 +1157,11 @@ main img {
 /* Artist imagery carries the colour; UI stays monochrome.            */
 /* ------------------------------------------------------------------ */
 :root {
-  --paper: #e7e5e0;
-  --paper-edge: #d6d4cf;
-  --ink: #111111;
-  --ink-soft: #0a0a0a;
-  --mono-grey: #6f6f6a;
+  --paper: #e2e2e2;
+  --paper-edge: #c7c7c7;
+  --ink: #161616;
+  --ink-soft: #161616;
+  --mono-grey: #8a8a86;
 }
 
 /* Sentence-case neo-grotesque headings/nav, tight tracking. */
@@ -1177,7 +1177,7 @@ main img {
    white-on-black; these scoped overrides flip them so the same
    catalogue/campaign components render in the paper system. */
 .paper {
-  background: linear-gradient(180deg, var(--paper) 0%, #e2e0da 100%);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-edge) 130%);
   color: var(--ink);
 }
 .paper .text-white { color: var(--ink); }
@@ -1480,16 +1480,17 @@ html.js .reveal-color img { filter: none; transition: none; }
      black bar. Clip-path wipe + per-link rise over ~1.1s. */
   .rebellion-mobile-panel {
     margin-top: 8px;
-    background: var(--reb-paper);
-    color: var(--reb-black);
-    border: 1px solid rgba(22, 22, 22, 0.35);
-    padding: 12px 21px 16px;
+    width: fit-content;
+    min-width: 196px;
+    background: var(--reb-black);
+    color: var(--reb-white);
+    padding: 14px 21px 18px;
     animation: rebellion-menu-wipe 1.1s var(--reb-ease-big) both;
   }
   .rebellion-mobile-panel-item {
     animation: rebellion-menu-rise 0.9s var(--reb-ease) both;
     animation-delay: calc(150ms + var(--i, 0) * 70ms);
-    border-bottom: 1px solid rgba(22, 22, 22, 0.16);
+    border-bottom: 0;
   }
   .rebellion-mobile-panel-item:last-child { border-bottom: 0; }
 }
@@ -1530,40 +1531,31 @@ html.js .reveal-color img { filter: none; transition: none; }
 
   /* Hero: black field, signature object bleeding both edges at
      110vw, bottom stack centred, heading 37/42. */
+  /* Theodore screenshot Dec 31 2026: mobile hero is PAPER, object
+     vertical centre-right, slogan + location subline bottom-left,
+     subscribe slot bottom-right. */
   .hero-rebellion {
-    background: var(--reb-black);
-    color: var(--reb-white);
+    background: linear-gradient(180deg, var(--reb-paper) 0%, var(--reb-paper-deep) 130%);
+    color: var(--reb-black);
   }
-  .hero-rebellion::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 6;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(22,22,22,0.25) 0%, transparent 32%, rgba(22,22,22,0.88) 78%, var(--reb-black) 100%);
-  }
-  .hero-rebellion > div[aria-hidden="true"] {
-    width: 110vw;
+  .hero-rebellion .hero-object {
+    width: 72vw;
     max-width: none;
-    left: -5vw;
-    right: -5vw;
-    top: 0;
+    right: -18vw;
+    top: 6svh;
   }
-  .hero-rebellion .heat-glow > div {
+  .hero-rebellion .hero-inner {
     padding-inline: 21px;
-    padding-bottom: 56px;
-    align-items: center;
-    text-align: center;
-    justify-content: flex-end;
+    padding-bottom: 28px;
+    text-align: left;
   }
-  .hero-rebellion .heat-glow > div > p { justify-content: center; }
   .hero-rebellion h1 {
     font-size: 37px;
     line-height: 42px;
-    margin-top: auto;
-    text-transform: uppercase;
+    text-transform: none;
+    max-width: 11ch;
   }
-  .hero-rebellion .hero-flip { color: var(--reb-white); }
+  .hero-rebellion .hero-flip { color: var(--reb-black); }
 
   /* Roster void grid (home wall + artists page share the
      crop-marks structure): 2 × 115px cards, 113px column and row
@@ -1633,6 +1625,14 @@ html.js .reveal-color img { filter: none; transition: none; }
     padding: 21px 21px calc(21px + env(safe-area-inset-bottom));
   }
   .subscribe-heading { text-align: center; }
+  .subscribe-wrap { bottom: 0; right: 21px; }
+  .subscribe-slot {
+    background: linear-gradient(180deg, #7d1212, #4d0a0a);
+    border: 10px solid var(--reb-black);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: inset 0 0 0 2px rgba(254,254,254,0.35);
+  }
   .subscribe-submit { width: 100%; }
 
   /* Footer: BLACK poster on phones (not paper), 104/21/50

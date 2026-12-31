@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 /**
  * Verbatim Rebellion structure: the public site is exactly four pages.
- * Legal compliance pages are footer-only and deliberately not listed.
+ * There are no legal pages (removed Dec 31, 2026, exact match).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return ["", "/artists", "/about", "/contact"].map((route) => ({
