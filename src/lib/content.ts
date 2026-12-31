@@ -8,6 +8,11 @@ import {
   normalizeTheme,
   type LinkBioSettings,
 } from "@/lib/linkBio";
+import {
+  isPublicPortalReleaseRow,
+  mergeReleases,
+  releaseDateKey,
+} from "@/lib/portalReleases";
 import { releaseInstant } from "@/lib/time";
 
 export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
@@ -21,6 +26,13 @@ export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
  * If Supabase is not configured, unreachable, or a table is empty, the site
  * falls back to the built-in content below, so the site never breaks.
  * Tables and seed rows: see supabase/cms.sql.
+ *
+ * Releases additionally merge in the Artist Portal's public releases
+ * (public.portal_public_releases view -- Approved/Scheduled/Live, dated,
+ * visible artist only; see supabase/website-release-sync-migration.sql).
+ * CMS rows win duplicates. Before that migration runs, the view is
+ * missing, the portal fetch returns [], and releases behave exactly as
+ * they did with the CMS alone.
  */
 
 export type Artist = {
@@ -59,6 +71,13 @@ export type Release = {
   slug: string;
   title: string;
   artist: string;
+  /**
+   * Roster artist id/slug when the source knows them (portal releases
+   * always do; CMS rows only if the table carries them). Lets
+   * releasesFor() match by identity instead of free-text name alone.
+   */
+  artistId?: number | null;
+  artistSlug?: string | null;
   type: string;
   releaseDate: string;
   cover: string;
@@ -436,47 +455,122 @@ export async function getTeam(): Promise<TeamMember[]> {
   return team;
 }
 
+/** One website-shaped release row (public.releases or the portal view) -> Release. */
+function mapReleaseRow(r: Row): Release {
+  const title = str(r.title);
+  const description = cleanCopy(str(r.description));
+  return {
+    slug: str(r.slug, slugify(title)),
+    title,
+    artist: str(r.artist),
+    artistId: numId(r.artist_id),
+    artistSlug: opt(r.artist_slug),
+    type: str(r.type, "Single"),
+    releaseDate: formatReleaseDate(r.release_date),
+    // Portal artwork may be cover_url null (held in the private
+    // artwork_path, which the view never exposes): default cover then.
+    cover: str(r.cover_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
+    description,
+    shortDescription: cleanCopy(str(r.short_description, description)),
+    about: cleanCopy(str(r.about)),
+    link: opt(r.link_url),
+    spotifyUrl: opt(r.spotify_url),
+    appleMusicUrl: opt(r.apple_music_url),
+    youtubeUrl: opt(r.youtube_url),
+    featured: r.featured === true,
+    presaveUrl: opt(r.presave_url),
+    presaveSpotifyUrl: opt(r.presave_spotify_url),
+    presaveAppleMusicUrl: opt(r.presave_apple_music_url),
+    releaseAt: releaseInstant(r.release_date, r.release_time),
+  };
+}
+
+function isPublicRelease(release: Release): boolean {
+  return (
+    release.title !== "" &&
+    !mentionsHiddenPublicArtist(release.artist) &&
+    !isHiddenPublicArtist({ slug: release.artistSlug ?? undefined, name: release.artist })
+  );
+}
+
+/**
+ * Public Artist Portal releases (public.portal_public_releases).
+ *
+ * Error-isolated by design: a missing view (migration not run yet), an
+ * unreachable Supabase, or no client configured all return [] -- never
+ * null, never a throw -- so getReleases() can merge unconditionally and
+ * the pre-migration site behaves exactly as it does today. The view
+ * already gates on Approved/Scheduled/Live + dated + visible artist;
+ * isPublicPortalReleaseRow re-checks status/date here as defence in
+ * depth, so a release moved back to In review disappears from the site
+ * within the pages' revalidate window (60s).
+ */
+export async function fetchPortalReleases(): Promise<Release[]> {
+  const supabase = getClient();
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from("portal_public_releases")
+      .select(
+        "id, slug, title, artist, artist_id, artist_slug, type, status, release_date, release_time, cover_url, description, short_description, about, link_url, spotify_url, apple_music_url, youtube_url, presave_url, presave_spotify_url, presave_apple_music_url, featured, visible, sort_order"
+      )
+      .eq("visible", true)
+      .order("sort_order", { ascending: true })
+      .order("release_date", { ascending: false });
+    if (error) {
+      console.warn(`[cms] portal_public_releases: ${error.message} (no portal releases)`);
+      return [];
+    }
+    return ((data ?? []) as Row[])
+      .filter(isPublicPortalReleaseRow)
+      .map(mapReleaseRow)
+      .filter(isPublicRelease);
+  } catch (err) {
+    console.warn("[cms] portal_public_releases unreachable (no portal releases)", err);
+    return [];
+  }
+}
+
+/** Sortable instant for a release date; undated/unparseable sorts last (0). */
+function releaseSortTime(release: Release): number {
+  const key = releaseDateKey(release.releaseDate);
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(key)
+    ? Date.parse(`${key}T00:00:00Z`)
+    : Date.parse(release.releaseDate);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/**
+ * "date": newest first, undated last, stable for ties (CMS before
+ * portal). "manual": the order given -- CMS drag order first, then
+ * portal releases (they carry no manual position, sort_order 100).
+ */
+function sortReleases(releases: Release[], order: "date" | "manual"): Release[] {
+  if (order === "manual") return releases;
+  return releases
+    .map((r, i) => ({ r, i, t: releaseSortTime(r) }))
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .map((x) => x.r);
+}
+
 export async function getReleases(order: "date" | "manual" = "date"): Promise<Release[]> {
-  const fetched = await fetchRows("releases");
+  const [fetched, portal] = await Promise.all([
+    fetchRows("releases"),
+    fetchPortalReleases(),
+  ]);
   const rows = fetched?.filter(isLive) ?? null;
-  if (!rows) return fallbackReleases.filter((r) => !mentionsHiddenPublicArtist(r.artist));
-  if (rows.length === 0) return [];
-  // Newest first by release date (undated ones go last, keeping CMS order),
-  // or the admin's own drag order when "My order" is chosen.
-  const dated =
-    order === "manual"
-      ? rows
-      : rows
-          .map((r, i) => ({ r, i, t: Date.parse(str(r.release_date)) || 0 }))
-          .sort((a, b) => b.t - a.t || a.i - b.i)
-          .map((x) => x.r);
-  const releases = dated
-    .map((r) => {
-      const title = str(r.title);
-      const description = cleanCopy(str(r.description));
-      return {
-        slug: str(r.slug, slugify(title)),
-        title,
-        artist: str(r.artist),
-        type: str(r.type, "Single"),
-        releaseDate: formatReleaseDate(r.release_date),
-        cover: str(r.cover_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
-        description,
-        shortDescription: cleanCopy(str(r.short_description, description)),
-        about: cleanCopy(str(r.about)),
-        link: opt(r.link_url),
-        spotifyUrl: opt(r.spotify_url),
-        appleMusicUrl: opt(r.apple_music_url),
-        youtubeUrl: opt(r.youtube_url),
-        featured: r.featured === true,
-        presaveUrl: opt(r.presave_url),
-        presaveSpotifyUrl: opt(r.presave_spotify_url),
-        presaveAppleMusicUrl: opt(r.presave_apple_music_url),
-        releaseAt: releaseInstant(r.release_date, r.release_time),
-      };
-    })
-    .filter((r) => r.title && !mentionsHiddenPublicArtist(r.artist));
-  return releases;
+  if (!rows) {
+    // CMS unreachable/unconfigured: real portal releases beat the
+    // built-in fallback; with none, fallback behaves as it always has.
+    if (portal.length > 0) return sortReleases(portal, order);
+    return fallbackReleases.filter((r) => !mentionsHiddenPublicArtist(r.artist));
+  }
+  // A successful CMS read (even an empty one) is real information:
+  // merge portal releases in, CMS winning duplicates, and return []
+  // only when both sources are genuinely empty -- never resurrect the
+  // built-in fallback over a successful empty read.
+  const cms = rows.map(mapReleaseRow).filter(isPublicRelease);
+  return sortReleases(mergeReleases(cms, portal), order);
 }
 
 /** Not out yet: its release moment is still ahead. */
@@ -542,13 +636,25 @@ function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-/** Releases credited to an artist (matches the release's `artist` text to the artist's name). */
+/**
+ * Releases credited to an artist. Portal releases carry the roster
+ * artist's id and slug, so match those first (id, then slug including
+ * previous slugs after a rename); fall back to the original free-text
+ * name match for CMS rows, which credit the artist by typed name.
+ */
 export function releasesFor(artist: Artist, releases: Release[]): Release[] {
-  return releases.filter((r) =>
-    r.artist
+  return releases.filter((r) => {
+    if (artist.id != null && r.artistId != null && r.artistId === artist.id) return true;
+    if (
+      r.artistSlug &&
+      (r.artistSlug === artist.slug || (artist.previousSlugs ?? []).includes(r.artistSlug))
+    ) {
+      return true;
+    }
+    return r.artist
       .split(/,|&| x | feat\.? | ft\.? /i)
-      .some((part) => sameName(part, artist.name))
-  );
+      .some((part) => sameName(part, artist.name));
+  });
 }
 
 /** The roster artist a release belongs to, if any. */
