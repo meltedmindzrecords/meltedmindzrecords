@@ -8,7 +8,11 @@ import { test } from "node:test";
 
 import {
   isPublicPortalReleaseRow,
+  linkedCmsRow,
   mergeReleases,
+  orphanedPulledRows,
+  portalPullState,
+  portalSnapshotOf,
   releaseDateKey,
 } from "../src/lib/portalReleases.ts";
 
@@ -93,4 +97,62 @@ test("empty sources merge cleanly (fallback semantics live in getReleases)", () 
   assert.deepEqual(mergeReleases([], []), []);
   assert.deepEqual(mergeReleases([], [cmsRelease]), [cmsRelease]);
   assert.deepEqual(mergeReleases([cmsRelease], []), [cmsRelease]);
+});
+
+const portalRow = {
+  id: 42,
+  slug: "still-with-me-42",
+  title: "Still With Me",
+  artist: "B1AK3",
+  artist_id: 2,
+  artist_slug: "b1ak3",
+  type: "Single",
+  status: "Scheduled",
+  release_date: "2027-01-15",
+  cover_url: "https://example.com/cover.jpg",
+  spotify_url: null,
+  apple_music_url: null,
+  youtube_url: null,
+};
+
+test("pull state: not pulled, pulled, update available, hidden", () => {
+  assert.equal(portalPullState(portalRow, []), "not-pulled");
+  const pulled = {
+    id: 7,
+    slug: "still-with-me-42",
+    visible: true,
+    portal_release_id: 42,
+    portal_snapshot: portalSnapshotOf(portalRow),
+  };
+  assert.equal(portalPullState(portalRow, [pulled]), "pulled");
+  assert.equal(linkedCmsRow(portalRow, [pulled]).id, 7);
+  // Artist Tools changed the cover after the pull.
+  assert.equal(
+    portalPullState({ ...portalRow, cover_url: "https://example.com/new.jpg" }, [pulled]),
+    "update-available"
+  );
+  // Status moved Scheduled -> Live is also an update to pull.
+  assert.equal(
+    portalPullState({ ...portalRow, status: "Live" }, [pulled]),
+    "update-available"
+  );
+  assert.equal(
+    portalPullState(portalRow, [{ ...pulled, visible: false }]),
+    "pulled-hidden"
+  );
+  // A hand-made CMS duplicate is not the linked row.
+  assert.equal(
+    portalPullState(portalRow, [{ id: 9, slug: "still-with-me-42", portal_release_id: null }]),
+    "not-pulled"
+  );
+});
+
+test("orphaned pulled rows are flagged, hand-made rows are not", () => {
+  const cms = [
+    { id: 7, portal_release_id: 42 },
+    { id: 8, portal_release_id: 99 },
+    { id: 9, portal_release_id: null },
+  ];
+  assert.deepEqual(orphanedPulledRows([portalRow], cms).map((r) => r.id), [8]);
+  assert.deepEqual(orphanedPulledRows([], cms).map((r) => r.id), [7, 8]);
 });

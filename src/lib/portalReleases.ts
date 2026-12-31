@@ -111,3 +111,116 @@ export function mergeReleases<T extends ReleaseIdentity>(cms: T[], portal: T[]):
   );
   return [...cms, ...extra];
 }
+
+/* ------------------------------------------------------------------ */
+/* Artist Tools -> Admin pull (admin_pull_portal_releases RPC).        */
+/* Pure state logic so the panel and tests agree on what "pulled",     */
+/* "update available" and "moved back" mean.                           */
+/* ------------------------------------------------------------------ */
+
+/** Portal-owned fields, exactly as stored in releases.portal_snapshot. */
+export type PortalSnapshot = {
+  title: string;
+  artist: string;
+  artist_id: number | null;
+  artist_slug: string | null;
+  type: string;
+  status: string;
+  release_date: string;
+  cover_url: string | null;
+  spotify_url: string | null;
+  apple_music_url: string | null;
+  youtube_url: string | null;
+};
+
+export type PortalPullRow = PortalSnapshot & { id: number; slug: string };
+
+export type CmsPullRow = {
+  id?: number;
+  slug?: unknown;
+  title?: unknown;
+  artist?: unknown;
+  release_date?: unknown;
+  visible?: unknown;
+  portal_release_id?: unknown;
+  portal_status?: unknown;
+  portal_snapshot?: unknown;
+};
+
+export function portalSnapshotOf(row: PortalPullRow): PortalSnapshot {
+  return {
+    title: row.title,
+    artist: row.artist,
+    artist_id: row.artist_id,
+    artist_slug: row.artist_slug,
+    type: row.type,
+    status: row.status,
+    release_date: row.release_date,
+    cover_url: row.cover_url,
+    spotify_url: row.spotify_url,
+    apple_music_url: row.apple_music_url,
+    youtube_url: row.youtube_url,
+  };
+}
+
+function snapshotEquals(a: unknown, b: PortalSnapshot): boolean {
+  if (!a || typeof a !== "object") return false;
+  const s = a as Record<string, unknown>;
+  return (Object.keys(b) as (keyof PortalSnapshot)[]).every(
+    (k) => (s[k] ?? null) === (b[k] ?? null)
+  );
+}
+
+/** The CMS row linked to a portal release, if it has been pulled. */
+export function linkedCmsRow<T extends CmsPullRow>(
+  portal: PortalPullRow,
+  cmsRows: T[]
+): T | null {
+  return (
+    cmsRows.find((r) => Number(r.portal_release_id) === portal.id) ?? null
+  );
+}
+
+export type PortalPullState =
+  | "not-pulled"
+  | "pulled"
+  | "update-available"
+  | "pulled-hidden";
+
+/**
+ * Where a portal release sits in the Artist Tools -> Admin -> Main Site
+ * flow. "pulled" = CMS copy exists and matches Artist Tools (the main
+ * site serves the CMS copy). "update-available" = Artist Tools changed
+ * a portal-owned field since the last pull. "pulled-hidden" = pulled
+ * but hidden in Admin, so it is off the main site until shown again.
+ */
+export function portalPullState(
+  portal: PortalPullRow,
+  cmsRows: CmsPullRow[]
+): PortalPullState {
+  const cms = linkedCmsRow(portal, cmsRows);
+  if (!cms) return "not-pulled";
+  if (!snapshotEquals(cms.portal_snapshot, portalSnapshotOf(portal))) {
+    return "update-available";
+  }
+  if (cms.visible === false) return "pulled-hidden";
+  return "pulled";
+}
+
+/**
+ * Pulled CMS rows whose portal release is no longer pullable (status
+ * moved back to In review/Submitted, date removed, or artist hidden).
+ * Admin flags these for unpublish/remove; nothing auto-deletes.
+ */
+export function orphanedPulledRows<T extends CmsPullRow>(
+  portalRows: PortalPullRow[],
+  cmsRows: T[]
+): T[] {
+  const pullable = new Set(portalRows.map((r) => r.id));
+  return cmsRows.filter(
+    (r) =>
+      r.portal_release_id != null &&
+      Number.isFinite(Number(r.portal_release_id)) &&
+      !pullable.has(Number(r.portal_release_id))
+  );
+}
