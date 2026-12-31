@@ -17,7 +17,6 @@ import {
   behindTheScenesNotes,
   campaignStatus,
   catalogueCodes,
-  usableImage,
 } from "@/lib/catalogue";
 import {
   artistFor,
@@ -30,6 +29,7 @@ import {
   outReleases,
   pickFeatured,
   presaveLinks,
+  realCover,
   releasesFor,
   streamLinks,
   upcomingReleases,
@@ -122,7 +122,7 @@ export default async function Home() {
       genre: artist.genre,
       bio: artist.bio,
       image: artist.image,
-      hasPhoto: usableImage(artist.image) !== null,
+      hasPhoto: realCover(artist.image) !== null,
       latestTitle: latestForArtist?.title ?? null,
       latestMeta: latestForArtist
         ? [codeOf(latestForArtist), latestForArtist.releaseDate].filter(Boolean).join(" · ") || null
@@ -188,10 +188,10 @@ export default async function Home() {
           numbers; hovering nav floods the screen with the dark
           campaign image and flips the UI white (desktop only). */}
       <section data-section="① Melted Mindz Records" className="hero-rebellion relative flex min-h-[100svh] flex-col overflow-hidden">
-        {(usableImage(featured?.cover) ?? usableImage(featuredArtist?.image)) ? (
+        {(realCover(featured?.cover) ?? realCover(featuredArtist?.image)) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={(usableImage(featured?.cover) ?? usableImage(featuredArtist?.image))!}
+            src={(realCover(featured?.cover) ?? realCover(featuredArtist?.image))!}
             alt=""
             aria-hidden="true"
             className="hero-video-layer absolute inset-0 h-full w-full object-cover brightness-[0.55]"
@@ -204,7 +204,7 @@ export default async function Home() {
           <HeroVideo
             src={s.hero_video}
             poster={s.hero_poster}
-            posterImage={usableImage(featured?.cover) ?? usableImage(featuredArtist?.image)}
+            posterImage={realCover(featured?.cover) ?? realCover(featuredArtist?.image)}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_115%,rgba(255,61,46,0.5),transparent_65%)]" />
@@ -429,7 +429,7 @@ export default async function Home() {
               <Reveal color>
                 <Link href={`/artists/${spot.slug}`} className="group relative block aspect-[4/5] overflow-hidden bg-zinc-900 ring-1 ring-white/10">
                   <SafeImage
-                    src={usableImage(spot.image) ? spot.image : null}
+                    src={realCover(spot.image) ? spot.image : null}
                     alt={spot.name}
                     fallbackTitle={spot.name}
                     fallbackSubtitle={spot.genre || undefined}

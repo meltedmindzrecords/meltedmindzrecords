@@ -13,7 +13,6 @@ import {
   catalogueCodes,
   groupReleasesByYear,
   parseReleaseDate,
-  usableImage,
 } from "../src/lib/catalogue.ts";
 
 const release = (slug, title, releaseDate, extra = {}) => ({
@@ -98,9 +97,3 @@ test("campaignStatus never claims an unreleased record is out", () => {
   assert.equal(campaignStatus(true, ""), "Coming soon");
 });
 
-test("usableImage rejects empty and fallback-logo artwork", () => {
-  assert.equal(usableImage("https://cdn.example.com/photo.jpg"), "https://cdn.example.com/photo.jpg");
-  assert.equal(usableImage(""), null);
-  assert.equal(usableImage(null), null);
-  assert.equal(usableImage("/logo/Melted.Mindz.Records-Logo.jpg"), null);
-});

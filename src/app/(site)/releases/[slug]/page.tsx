@@ -15,8 +15,10 @@ import {
   getReleases,
   isUpcoming,
   presaveLinks,
+  realCover,
   streamLinks,
 } from "@/lib/content";
+import { getSettings } from "@/lib/settings";
 
 export const revalidate = 60;
 
@@ -31,10 +33,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const release = (await getReleases()).find((r) => r.slug === slug);
   if (!release) return { title: "Release not found" };
+  const title = `${release.title} — ${release.artist}`;
+  const description =
+    release.shortDescription ||
+    release.description ||
+    `${release.title} by ${release.artist} on Melted Mindz Records.`;
+  // Share image: the real cover when there is one. The fallback-logo
+  // sentinel is not artwork, so fall back to the site's SEO image, and
+  // omit the image entirely (inheriting the layout metadata) when
+  // neither exists. (PR #46 guard, preserved.)
+  const shareImage = realCover(release.cover) ?? realCover((await getSettings()).seo_image);
   return {
-    title: `${release.title} — ${release.artist}`,
-    description: release.shortDescription || release.description || `${release.title} by ${release.artist} on Melted Mindz Records.`,
-    openGraph: { images: [release.cover] },
+    title,
+    description,
+    ...(shareImage
+      ? {
+          openGraph: { title, description, images: [shareImage] },
+          twitter: { card: "summary_large_image" as const, title, description, images: [shareImage] },
+        }
+      : {}),
   };
 }
 

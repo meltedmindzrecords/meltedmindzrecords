@@ -189,14 +189,3 @@ export function campaignStatus(upcoming: boolean, releaseDate: string): string {
   return releaseDate ? `Out ${releaseDate}` : "Coming soon";
 }
 
-/**
- * The image if it is real artwork/photography, else null. Empty values
- * and the label-logo placeholder substituted for missing artwork are
- * not photos: roster tiles fall back to typographic tiles and hero
- * posters are omitted rather than presenting the logo as a portrait.
- */
-export function usableImage(src: string | null | undefined): string | null {
-  const value = typeof src === "string" ? src.trim() : "";
-  if (value === "" || value.includes("Melted.Mindz.Records-Logo")) return null;
-  return value;
-}

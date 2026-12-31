@@ -10,7 +10,7 @@ import ReleaseCard from "@/components/ReleaseCard";
 import SafeImage from "@/components/SafeImage";
 import SectionHead from "@/components/SectionHead";
 import Tall from "@/components/Tall";
-import { catalogueCodes, usableImage } from "@/lib/catalogue";
+import { catalogueCodes } from "@/lib/catalogue";
 import { SHOP_URL } from "@/lib/site";
 import {
   findMovedArtist,
@@ -21,6 +21,7 @@ import {
   listenLink,
   outReleases,
   presaveLinks,
+  realCover,
   releasesFor,
 } from "@/lib/content";
 
@@ -93,7 +94,7 @@ export default async function ArtistProfile({ params }: Props) {
       <section className="relative overflow-hidden">
         <div className="relative aspect-[4/5] max-h-[92svh] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
           <SafeImage
-            src={usableImage(info.image) ? info.image : null}
+            src={realCover(info.image) ? info.image : null}
             alt={info.name}
             fallbackTitle={info.name}
             fallbackSubtitle={info.genre || undefined}
