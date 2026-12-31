@@ -51,16 +51,26 @@ returns text
 language sql
 immutable
 as $$
-  select trim(regexp_replace(
-    lower(regexp_replace(
-      regexp_replace(
+  select trim(
+    regexp_replace(
+      lower(
         regexp_replace(
-          regexp_replace(coalesce(p_title, ''),
-            '\(\s*(feat\.?|ft\.?|featuring)\y[^)]*\)', ' ', 'gi'),
-          '\[\s*(feat\.?|ft\.?|featuring)\y[^\]]*\]', ' ', 'gi'),
-        '\s[-–—]\s*(feat\.?|ft\.?|featuring)\y.*$', ' ', 'i'),
-      '\s+(feat\.?|ft\.?|featuring)\s+.*$', ' ', 'i')
-    , '[^a-z0-9]+', ' ', 'g'))
+          regexp_replace(
+            regexp_replace(
+              regexp_replace(
+                coalesce(p_title, ''),
+                '\(\s*(feat\.?|ft\.?|featuring)\y[^)]*\)', ' ', 'gi'
+              ),
+              '\[\s*(feat\.?|ft\.?|featuring)\y[^\]]*\]', ' ', 'gi'
+            ),
+            '\s[-–—]\s*(feat\.?|ft\.?|featuring)\y.*$', ' ', 'i'
+          ),
+          '\s+(feat\.?|ft\.?|featuring)\s+.*$', ' ', 'i'
+        )
+      ),
+      '[^a-z0-9]+', ' ', 'g'
+    )
+  )
 $$;
 
 comment on function public.normalise_release_title(text) is
@@ -221,6 +231,7 @@ declare
   v_updated int := 0;
   v_skipped int := 0;
   v_ids bigint[] := '{}';
+  v_new_id bigint;
 begin
   if not public.portal_is_admin() then
     raise exception 'Only admins can pull releases from Artist Tools';
@@ -318,9 +329,9 @@ begin
         coalesce((select max(sort_order) from public.releases), 0) + 10,
         true, p.id, p.status, now(), snap
       )
-      returning id into existing.id;
+      returning id into v_new_id;
       v_imported := v_imported + 1;
-      v_ids := v_ids || existing.id;
+      v_ids := v_ids || v_new_id;
     end if;
   end loop;
 
