@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
@@ -329,7 +331,10 @@ function mentionsHiddenPublicArtist(text: string): boolean {
   return [...HIDDEN_PUBLIC_ARTIST_NAMES].some((name) => normalised.includes(` ${name} `));
 }
 
-export async function getArtists(): Promise<Artist[]> {
+/** Per-request memoised (React cache): pages that ask twice --
+ *  getArtist() + getArtists(), metadata + page -- query Supabase once.
+ *  Same pattern getSettings already uses. */
+export const getArtists = cache(async (): Promise<Artist[]> => {
   const rows = await fetchRows("artists");
   if (!rows) return fallbackArtists.filter((a) => !isHiddenPublicArtist(a));
   if (rows.length === 0) return [];
@@ -366,7 +371,7 @@ export async function getArtists(): Promise<Artist[]> {
     })
     .filter((a) => a.name && a.slug && !isHiddenPublicArtist(a));
   return artists;
-}
+});
 
 export async function getArtist(slug: string): Promise<Artist | null> {
   const artists = await getArtists();
@@ -423,7 +428,7 @@ function isLive(r: Row): boolean {
   return Number.isNaN(at) || at <= Date.now();
 }
 
-export async function getTeam(): Promise<TeamMember[]> {
+export const getTeam = cache(async (): Promise<TeamMember[]> => {
   const rows = await fetchRows("team");
   if (!rows) return fallbackTeam;
   if (rows.length === 0) return [];
@@ -436,7 +441,7 @@ export async function getTeam(): Promise<TeamMember[]> {
     }))
     .filter((m) => m.name);
   return team;
-}
+});
 
 /** One website-shaped release row (public.releases or the portal view) -> Release. */
 function mapReleaseRow(r: Row): Release {
@@ -488,7 +493,7 @@ function isPublicRelease(release: Release): boolean {
  * depth, so a release moved back to In review disappears from the site
  * within the pages' revalidate window (60s).
  */
-export async function fetchPortalReleases(): Promise<Release[]> {
+export const fetchPortalReleases = cache(async (): Promise<Release[]> => {
   const supabase = getClient();
   if (!supabase) return [];
   try {
@@ -512,7 +517,7 @@ export async function fetchPortalReleases(): Promise<Release[]> {
     console.warn("[cms] portal_public_releases unreachable (no portal releases)", err);
     return [];
   }
-}
+});
 
 /** Sortable instant for a release date; undated/unparseable sorts last (0). */
 function releaseSortTime(release: Release): number {
@@ -536,7 +541,7 @@ function sortReleases(releases: Release[], order: "date" | "manual"): Release[] 
     .map((x) => x.r);
 }
 
-export async function getReleases(order: "date" | "manual" = "date"): Promise<Release[]> {
+export const getReleases = cache(async (order: "date" | "manual" = "date"): Promise<Release[]> => {
   const [fetched, portal] = await Promise.all([
     fetchRows("releases"),
     fetchPortalReleases(),
@@ -554,7 +559,7 @@ export async function getReleases(order: "date" | "manual" = "date"): Promise<Re
   // built-in fallback over a successful empty read.
   const cms = rows.map(mapReleaseRow).filter(isPublicRelease);
   return sortReleases(mergeReleases(cms, portal), order);
-}
+});
 
 /** Not out yet: its release moment is still ahead. */
 export function isUpcoming(release: Release, now = Date.now()): boolean {
@@ -743,7 +748,7 @@ export function sortNews(items: NewsItem[]): NewsItem[] {
   return [...items].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
 }
 
-export async function getNews(): Promise<NewsItem[]> {
+export const getNews = cache(async (): Promise<NewsItem[]> => {
   const fetched = await fetchRows("news");
   const rows = fetched?.filter(isLive) ?? null;
   if (!rows)
@@ -764,7 +769,7 @@ export async function getNews(): Promise<NewsItem[]> {
     })
     .filter((n) => n.title && !mentionsHiddenPublicArtist(`${n.title} ${n.description}`));
   return sortNews(items);
-}
+});
 
 
 /* ------------------------------------------------------------------ */
@@ -780,7 +785,7 @@ export type Listing = {
 };
 
 /** Visible listings of one kind, in admin order. null = the table couldn't be read (use the built-in text). */
-export async function getListings(kind: "career" | "internship"): Promise<Listing[] | null> {
+export const getListings = cache(async (kind: "career" | "internship"): Promise<Listing[] | null> => {
   const supabase = getClient();
   if (!supabase) return null;
   try {
@@ -808,4 +813,4 @@ export async function getListings(kind: "career" | "internship"): Promise<Listin
     console.warn("[cms] listings unreachable (using built-in content)", err);
     return null;
   }
-}
+});
