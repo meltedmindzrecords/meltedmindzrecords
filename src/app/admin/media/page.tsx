@@ -28,7 +28,7 @@ function prettySize(n: number): string {
 }
 
 export default function MediaPage() {
-  const { supabase, session, email } = useAdmin();
+  const { supabase, session, email, refreshSite } = useAdmin();
   const [items, setItems] = useState<Item[] | null>(null);
   const [used, setUsed] = useState<string>("");
   const [folder, setFolder] = useState("all");
@@ -122,7 +122,10 @@ export default function MediaPage() {
       setUploading((n) => n - 1);
     }
     setUploading(0);
-    if (ok > 0) setToast({ kind: "ok", text: `Uploaded ${ok} file${ok === 1 ? "" : "s"}. Tap “Copy link” to use one anywhere on the site.` });
+    if (ok > 0) {
+      await refreshSite();
+      setToast({ kind: "ok", text: `Uploaded ${ok} file${ok === 1 ? "" : "s"}. Tap “Copy link” to use one anywhere on the site.` });
+    }
     await load();
   };
 
@@ -145,7 +148,8 @@ export default function MediaPage() {
       setToast({ kind: "error", text: `Couldn't delete ${it.name}${error ? `: ${error.message}` : "."}` });
     } else {
       await log("delete", it.name);
-      setToast({ kind: "ok", text: `Deleted ${it.name}.` });
+      await refreshSite();
+      setToast({ kind: "ok", text: `Deleted ${it.name}. The website is updated now.` });
     }
     await load();
   };

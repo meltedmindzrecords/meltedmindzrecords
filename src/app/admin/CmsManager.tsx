@@ -9,6 +9,7 @@ import { releaseInstant } from "@/lib/time";
 import { useAdmin } from "./AdminShell";
 import LinkBioEditor from "./LinkBioEditor";
 import PortalPullButtons from "./PortalPullButtons";
+import { removePulledRelease } from "./portalReleases";
 import { slugify, type CmsConfig, type Field, type Row } from "./cms";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
@@ -29,7 +30,7 @@ function compareByTitle(a: Row, b: Row, titleKey: string): number {
 }
 
 export default function CmsManager({ config }: { config: CmsConfig }) {
-  const { supabase, session } = useAdmin();
+  const { supabase, refreshSite } = useAdmin();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
@@ -84,19 +85,8 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  /** Ask the site to rebuild its pages now (otherwise it refreshes within a minute). */
-  const refreshSite = useCallback(async (): Promise<boolean> => {
-    try {
-      const res = await fetch("/api/revalidate", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }, [session.access_token]);
-
+  // Instant main-site update: shared AdminShell refreshSite() purges
+  // every public path via /api/revalidate after each mutation.
   const afterChange = async (verb: string) => {
     const live = await refreshSite();
     setToast({
@@ -156,6 +146,23 @@ export default function CmsManager({ config }: { config: CmsConfig }) {
   const confirmDelete = async () => {
     if (!deleting?.id) return;
     const name = String(deleting[config.titleKey] ?? config.singular);
+    // A pulled Artist Tools release must stay deleted: tombstone the
+    // portal release first, or the public fallback re-serves it and
+    // pull-all re-imports it (the duplicate "Drown" that would not
+    // go away, Dec 31 2026). Hand-made rows delete as before.
+    if (config.table === "releases" && deleting.portal_release_id != null) {
+      const error = await removePulledRelease(
+        supabase,
+        Number(deleting.id),
+        Number(deleting.portal_release_id),
+        String(deleting.title ?? name),
+        String(deleting.artist ?? "")
+      );
+      setDeleting(null);
+      if (error) setToast({ kind: "error", text: `Couldn't delete: ${error}` });
+      else await afterChange(`Deleted “${name}” — it will not come back from Artist Tools`);
+      return;
+    }
     const { error } = await supabase.from(config.table).delete().eq("id", deleting.id);
     setDeleting(null);
     if (error) setToast({ kind: "error", text: `Couldn't delete: ${error.message}` });
