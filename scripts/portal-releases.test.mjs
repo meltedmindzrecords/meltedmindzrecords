@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  FALLBACK_LOGO_PATH,
+  isPlaceholderCover,
   isPublicPortalReleaseRow,
   linkedCmsRow,
   mergeReleases,
@@ -14,14 +16,17 @@ import {
   orphanedPulledRows,
   portalPullState,
   portalSnapshotOf,
+  realCover,
   releaseDateKey,
 } from "../src/lib/portalReleases.ts";
+import { numId, opt, slugify, str } from "../src/lib/rows.ts";
 
 const cmsRelease = {
   slug: "still-with-me",
   title: "Still With Me",
   artist: "B1AK3",
   releaseDate: "July 28, 2026",
+  cover: "https://cdn.example.com/cms-cover.jpg",
 };
 
 test("only Approved/Scheduled/Live dated portal rows are public", () => {
@@ -230,4 +235,85 @@ test("deleted in Admin stays deleted: suppressed never re-pulls", () => {
     { id: 5, slug: "drown", title: "Drown", artist: "Okay Boomhauer", release_date: "2026-11-12", portal_release_id: null },
   ];
   assert.deepEqual(newPortalReleases([{ ...drown, suppressed: false }], cms), []);
+});
+
+const PORTAL_COVER = "https://example.supabase.co/storage/v1/object/public/portal-covers/drown.jpg";
+
+test("placeholder covers are recognised; real covers pass through", () => {
+  for (const cover of ["", "  ", null, undefined, FALLBACK_LOGO_PATH,
+    "https://www.meltedmindzrecords.com/logo/Melted.Mindz.Records-Logo.jpg"]) {
+    assert.equal(isPlaceholderCover(cover), true, String(cover));
+    assert.equal(realCover(cover), null, String(cover));
+  }
+  assert.equal(isPlaceholderCover(PORTAL_COVER), false);
+  assert.equal(realCover(PORTAL_COVER), PORTAL_COVER);
+});
+
+test("CMS duplicate with only the fallback logo takes the portal cover", () => {
+  const cmsNoCover = { ...cmsRelease, cover: FALLBACK_LOGO_PATH, description: "CMS copy" };
+  const portalCopy = {
+    slug: "still-with-me-42",
+    title: "Still With Me!",
+    artist: "b1ak3",
+    releaseDate: "2026-07-28",
+    cover: PORTAL_COVER,
+    description: "Portal copy",
+  };
+  const merged = mergeReleases([cmsNoCover], [portalCopy]);
+  // CMS row kept wholesale (slug, description, ...), cover backfilled.
+  assert.deepEqual(merged, [{ ...cmsNoCover, cover: PORTAL_COVER }]);
+  // Inputs are not mutated.
+  assert.equal(cmsNoCover.cover, FALLBACK_LOGO_PATH);
+});
+
+test("cover backfill also applies on a slug-only match and an empty CMS cover", () => {
+  const cmsNoCover = { ...cmsRelease, cover: "" };
+  const portalCopy = {
+    slug: "Still-With-Me",
+    title: "A Different Title",
+    artist: "Someone Else",
+    releaseDate: "2027-01-01",
+    cover: PORTAL_COVER,
+  };
+  assert.deepEqual(mergeReleases([cmsNoCover], [portalCopy]), [
+    { ...cmsNoCover, cover: PORTAL_COVER },
+  ]);
+});
+
+test("a real CMS cover is never overwritten by the portal copy", () => {
+  const portalCopy = {
+    slug: "still-with-me-42",
+    title: "Still With Me",
+    artist: "B1AK3",
+    releaseDate: "2026-07-28",
+    cover: PORTAL_COVER,
+  };
+  assert.deepEqual(mergeReleases([cmsRelease], [portalCopy]), [cmsRelease]);
+});
+
+test("a placeholder portal cover backfills nothing", () => {
+  const cmsNoCover = { ...cmsRelease, cover: FALLBACK_LOGO_PATH };
+  const portalCopy = {
+    slug: "still-with-me-42",
+    title: "Still With Me",
+    artist: "B1AK3",
+    releaseDate: "2026-07-28",
+    cover: FALLBACK_LOGO_PATH,
+  };
+  assert.deepEqual(mergeReleases([cmsNoCover], [portalCopy]), [cmsNoCover]);
+});
+
+test("shared row normalisation: str/opt/numId/slugify", () => {
+  assert.equal(str("  Drown  "), "Drown");
+  assert.equal(str("   ", "fallback"), "fallback");
+  assert.equal(str(42), "");
+  assert.equal(opt("  https://example.com  "), "https://example.com");
+  assert.equal(opt(""), null);
+  assert.equal(opt(null), null);
+  assert.equal(numId(7), 7);
+  assert.equal(numId("42"), 42);
+  assert.equal(numId("4.2"), null);
+  assert.equal(numId(null), null);
+  assert.equal(slugify("Still With Me!"), "still-with-me");
+  assert.equal(slugify("  Drown (feat. Gutzombie) "), "drown-feat-gutzombie");
 });

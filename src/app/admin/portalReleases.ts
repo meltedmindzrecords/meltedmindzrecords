@@ -6,6 +6,8 @@ import {
   type PortalPullRow,
 } from "@/lib/portalReleases";
 
+import { opt } from "@/lib/rows";
+
 import type { Row } from "./cms";
 
 /**
@@ -42,8 +44,7 @@ const PULL_COLUMNS =
 const PULL_COLUMNS_WITH_SUPPRESSED = `${PULL_COLUMNS}, suppressed`;
 
 function mapRow(r: Record<string, unknown>): PortalAdminRelease {
-  const text = (v: unknown) =>
-    typeof v === "string" && v.trim() !== "" ? v : null;
+  const text = opt;
   return {
     id: Number(r.id),
     slug: String(r.slug ?? ""),

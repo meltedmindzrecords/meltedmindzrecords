@@ -8,7 +8,6 @@ import {
   openCookiePreferences,
   readConsent,
   saveConsent,
-  type ConsentState,
 } from "@/lib/cookie-consent";
 
 /**
@@ -44,7 +43,6 @@ export default function CookieConsent({
   copy?: "default" | "links";
 }) {
   const [mounted, setMounted] = useState(false);
-  const [consent, setConsent] = useState<ConsentState | null>(null);
   const [bannerOpen, setBannerOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [draftAnalytics, setDraftAnalytics] = useState(false);
@@ -52,7 +50,6 @@ export default function CookieConsent({
 
   useEffect(() => {
     const saved = readConsent();
-    setConsent(saved);
     if (!saved) setBannerOpen(true);
     setMounted(true);
   }, []);
@@ -89,8 +86,7 @@ export default function CookieConsent({
   }, [prefsOpen, closePreferences]);
 
   function choose(analytics: boolean, marketing: boolean) {
-    const saved = saveConsent({ analytics, marketing });
-    setConsent(saved);
+    saveConsent({ analytics, marketing });
     setBannerOpen(false);
     setPrefsOpen(false);
   }

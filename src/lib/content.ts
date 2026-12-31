@@ -9,15 +9,18 @@ import {
   type LinkBioSettings,
 } from "@/lib/linkBio";
 import {
+  FALLBACK_LOGO_PATH,
   isPublicPortalReleaseRow,
   mergeReleases,
   releaseDateKey,
 } from "@/lib/portalReleases";
+import { numId, opt, slugify, str } from "@/lib/rows";
 import { releaseInstant } from "@/lib/time";
 
 export type { LinkBioKey, LinkBioSettings, LinkBioTheme } from "@/lib/linkBio";
 
 export { LABEL_TIME_ZONE, releaseInstant } from "@/lib/time";
+export { FALLBACK_LOGO_PATH, isPlaceholderCover, realCover } from "@/lib/portalReleases";
 
 /*
  * Site content (artists, team, releases) comes from Supabase tables so it can
@@ -279,10 +282,6 @@ async function fetchRows(table: string): Promise<Row[] | null> {
   }
 }
 
-function str(v: unknown, fallback = ""): string {
-  return typeof v === "string" && v.trim() !== "" ? v.trim() : fallback;
-}
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -297,17 +296,6 @@ export function formatReleaseDate(v: unknown): string {
   const day = Number(m[3]);
   if (!month || day < 1 || day > 31) return raw;
   return `${month} ${day}, ${m[1]}`;
-}
-
-function opt(v: unknown): string | null {
-  return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
-}
-
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 /** Fix missing spaces in CMS copy ("Alabama.Our" -> "Alabama. Our") without rewriting it. */
@@ -355,7 +343,7 @@ export async function getArtists(): Promise<Artist[]> {
         name,
         genre: str(r.genre),
         bio: cleanCopy(str(r.bio)),
-        image: str(r.image_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
+        image: str(r.image_url, FALLBACK_LOGO_PATH),
         spotifyUrl: opt(r.spotify_url),
         appleMusicUrl: opt(r.apple_music_url),
         youtubeUrl: name === "B1AK3" && /lilrappy/i.test(str(r.youtube_url)) ? null : opt(r.youtube_url),
@@ -383,13 +371,6 @@ export async function getArtists(): Promise<Artist[]> {
 export async function getArtist(slug: string): Promise<Artist | null> {
   const artists = await getArtists();
   return artists.find((a) => a.slug === slug) ?? null;
-}
-
-/** A Supabase bigint id as a number, or null when it isn't one. */
-function numId(v: unknown): number | null {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
-  return null;
 }
 
 /**
@@ -471,7 +452,7 @@ function mapReleaseRow(r: Row): Release {
     releaseDate: formatReleaseDate(r.release_date),
     // Portal artwork may be cover_url null (held in the private
     // artwork_path, which the view never exposes): default cover then.
-    cover: str(r.cover_url, "/logo/Melted.Mindz.Records-Logo.jpg"),
+    cover: str(r.cover_url, FALLBACK_LOGO_PATH),
     description,
     shortDescription: cleanCopy(str(r.short_description, description)),
     about: cleanCopy(str(r.about)),
