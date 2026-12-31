@@ -1064,3 +1064,284 @@ main img {
   .group:hover .artist-card-tilt { transform: none; }
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Roster Wall system (A+ lead, B catalogue, C campaign -- one site)  */
+/* One metaphor: molten / heat / forge. Near-black + chrome neutrals, */
+/* molten red sparing as heat/glow. Tight grotesk display (existing), */
+/* mono metadata, numbered sections, registration marks on tiles.     */
+/* ------------------------------------------------------------------ */
+:root {
+  --chrome: #d7d9dc;
+  --heat-x: 82%;
+  --heat-y: 8%;
+}
+
+/* Mono metadata: catalogue codes, dates, genres, section numbers. */
+.mono {
+  font-family: var(--font-mono-face), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 500;
+}
+
+/* Consistent photographic grade so mixed press photos sit as one wall:
+   slightly desaturated and contrasty at rest, full colour on hover. */
+.tile-grade {
+  filter: saturate(0.82) contrast(1.06) brightness(0.94);
+}
+.group:hover .tile-grade,
+.group:focus-visible .tile-grade {
+  filter: saturate(1.05) contrast(1.04) brightness(1);
+}
+
+/* Hero heat glow: pointer-tracked radial heat over the video/poster.
+   Static position on touch / reduced motion (HeatGlow adds no
+   listener there). Composited layer only; no layout, no canvas. */
+.heat-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(560px circle at var(--heat-x) var(--heat-y), rgba(255, 61, 46, 0.34), transparent 65%),
+    radial-gradient(ellipse at 50% 115%, rgba(255, 61, 46, 0.22), transparent 60%);
+}
+
+/* Slide-over artist panel: rises from the right edge on desktop,
+   full-height sheet on phones (width handled in the component). */
+.artist-panel {
+  animation: artist-panel-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes artist-panel-in {
+  from { transform: translateX(48px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Featured campaign crossfade when the slot rotates. */
+.campaign-in {
+  animation: campaign-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes campaign-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Circled section number (SectionHead). */
+.section-number {
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 9999px;
+  color: var(--chrome);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artist-panel,
+  .campaign-in {
+    animation: none !important;
+  }
+  .tile-grade {
+    filter: saturate(0.92) contrast(1.04);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Rebellion-grade visual system (structure/mood/motion only)         */
+/* Brutalist-editorial gallery: enormous negative space, tiny mono    */
+/* type against huge emptiness, square corners, no cards/shadows,    */
+/* paper/black section alternation, molten red sparingly as heat.    */
+/* Artist imagery carries the colour; UI stays monochrome.            */
+/* ------------------------------------------------------------------ */
+:root {
+  --paper: #e7e5e0;
+  --paper-edge: #d6d4cf;
+  --ink: #111111;
+  --ink-soft: #0a0a0a;
+  --mono-grey: #6f6f6a;
+}
+
+/* Sentence-case neo-grotesque headings/nav, tight tracking. */
+.grotesk {
+  font-family: var(--font-sans);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  line-height: 1.02;
+}
+
+/* Paper section: ink on warm paper. Component classes were written
+   white-on-black; these scoped overrides flip them so the same
+   catalogue/campaign components render in the paper system. */
+.paper {
+  background: linear-gradient(180deg, var(--paper) 0%, #e2e0da 100%);
+  color: var(--ink);
+}
+.paper .text-white { color: var(--ink); }
+.paper .text-white\/90, .paper .text-white\/85 { color: rgba(17,17,17,0.88); }
+.paper .text-white\/80, .paper .text-white\/75 { color: rgba(17,17,17,0.78); }
+.paper .text-white\/70, .paper .text-white\/65, .paper .text-white\/60 { color: rgba(17,17,17,0.66); }
+.paper .text-white\/55, .paper .text-white\/50, .paper .text-white\/45 { color: var(--mono-grey); }
+.paper .border-white\/10, .paper .border-white\/12, .paper .border-white\/15,
+.paper .border-white\/20, .paper .border-white\/30, .paper .border-white\/40,
+.paper .border-white\/50, .paper .border-white { border-color: rgba(17,17,17,0.22); }
+.paper .divide-white\/12 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(17,17,17,0.16); }
+.paper .bg-white\/12 { background-color: rgba(17,17,17,0.14); }
+.paper .bg-white\/\[0\.03\] { background-color: rgba(17,17,17,0.04); }
+.paper .bg-black { background-color: var(--paper); }
+.paper .ring-white\/10, .paper .ring-white\/15 { --tw-ring-color: rgba(17,17,17,0.18); }
+.paper .section-number { border-color: rgba(17,17,17,0.5); color: var(--ink); }
+.paper .btn-line { border-color: rgba(17,17,17,0.7); color: var(--ink); }
+.paper .btn-line:hover { background: var(--ink); color: var(--paper); }
+.paper .btn-hot { background: var(--ink); color: var(--paper); }
+.paper .btn-hot:hover { background: var(--molten); color: #000; }
+/* Campaign/listen action buttons on paper: outlined rectangle, no fill. */
+.paper a.bg-white, .paper button.bg-white {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(17,17,17,0.75);
+}
+.paper a.bg-white:hover, .paper button.bg-white:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Black section in the same system. */
+.ink-section { background: var(--ink-soft); color: #f2f0eb; }
+
+/* No scroll reveals / parallax in this system: content is simply
+   there, like a gallery wall. (Ticker + signature motions remain.) */
+html.js .reveal, html.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html.js .reveal-color img { filter: none; transition: none; }
+
+/* Hero: paper screen, signature object cropped top-right, primary
+   nav spread mid-viewport. Hovering nav floods the hero with the
+   dark montage video and flips UI white (desktop hover only). */
+.hero-rebellion { background: linear-gradient(180deg, var(--paper) 0%, var(--paper-edge) 130%); color: var(--ink); }
+.hero-rebellion .hero-video-layer { opacity: 0; transition: opacity 0.6s ease; }
+.hero-rebellion .hero-flip { transition: color 0.4s ease; }
+@media (hover: hover) and (min-width: 1024px) {
+  .hero-rebellion:has(.hero-nav a:hover) .hero-video-layer,
+  .hero-rebellion:has(.hero-nav a:focus-visible) .hero-video-layer { opacity: 1; }
+  .hero-rebellion:has(.hero-nav a:hover) .hero-flip,
+  .hero-rebellion:has(.hero-nav a:focus-visible) .hero-flip { color: #fff; }
+  .hero-rebellion:has(.hero-nav a:hover) .hero-nav a { color: rgba(255,255,255,0.75); }
+  .hero-rebellion:has(.hero-nav a:hover) .hero-nav a:hover { color: #fff; }
+}
+.hero-nav a { position: relative; }
+@media (hover: hover) and (min-width: 1024px) {
+  .hero-nav a::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -46vh;
+    width: 180px;
+    height: 92vh;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.14);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .hero-nav a:hover::before, .hero-nav a:focus-visible::before { opacity: 1; }
+}
+
+/* Roster tiles: 1:1 cell, photo inside, L crop marks outside the
+   corners, hover grows a thick black frame as the image shrinks. */
+.crop-marks { position: relative; }
+.crop-marks::before, .crop-marks::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(17,17,17,0.55);
+  border-style: solid;
+  z-index: 2;
+  pointer-events: none;
+}
+.crop-marks::before { left: -7px; top: -7px; border-width: 1px 0 0 1px; }
+.crop-marks::after { right: -7px; bottom: -7px; border-width: 0 1px 1px 0; }
+.tile-frame { transition: padding 0.2s ease, background-color 0.2s ease; }
+.group:hover .tile-frame, .group:focus-visible .tile-frame {
+  background: var(--ink);
+  padding: 14px;
+}
+.tile-see-more { opacity: 0; transition: opacity 0.2s ease; }
+.group:hover .tile-see-more, .group:focus-visible .tile-see-more { opacity: 1; }
+
+/* Artist panel: black sheet, bottom-anchored, tilted pasted poster. */
+.artist-sheet {
+  transform: rotate(-1deg);
+  transform-origin: 50% 100%;
+  animation: artist-sheet-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes artist-sheet-in {
+  from { transform: rotate(-1deg) translateY(56px); opacity: 0; }
+  to { transform: rotate(-1deg) translateY(0); opacity: 1; }
+}
+@media (max-width: 640px) {
+  .artist-sheet { transform: rotate(-0.5deg); }
+  @keyframes artist-sheet-in {
+    from { transform: rotate(-0.5deg) translateY(40px); opacity: 0; }
+    to { transform: rotate(-0.5deg) translateY(0); opacity: 1; }
+  }
+}
+
+/* Fixed subscribe slot: dark-red coin slot, expands upward. */
+.subscribe-slot {
+  background: linear-gradient(180deg, #7d1212, #5d0d0d);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+}
+.subscribe-slot .slot-line {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(0,0,0,0.75);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.18);
+}
+
+/* Underline-only form fields (contact / subscribe panel). */
+.field-underline {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  padding: 0.65rem 0;
+  font-size: 16px;
+  outline: none;
+}
+.field-underline:focus { border-bottom-color: var(--molten); }
+
+/* Ink-smoke route transition surface (loading state). */
+.ink-smoke {
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(255,61,46,0.16), transparent 55%),
+    radial-gradient(ellipse at 75% 65%, rgba(255,255,255,0.08), transparent 50%),
+    #0a0a0a;
+  animation: ink-smoke 1s ease both;
+}
+@keyframes ink-smoke {
+  from { opacity: 0.4; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artist-sheet, .ink-smoke { animation: none !important; }
+  .hero-rebellion .hero-video-layer { display: none; }
+  .tile-frame { transition: none; }
+}
+.paper .bg-white\/\[0\.02\], .paper .bg-white\/\[0\.04\], .paper .bg-white\/10 { background-color: rgba(17,17,17,0.05); }
+.paper input, .paper select, .paper textarea {
+  color: var(--ink);
+  border-color: rgba(17,17,17,0.35);
+}
+.paper input::placeholder, .paper textarea::placeholder { color: rgba(17,17,17,0.5); }
+.paper select { background-color: var(--paper); }

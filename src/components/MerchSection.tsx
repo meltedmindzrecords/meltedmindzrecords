@@ -67,7 +67,7 @@ export default async function MerchSection({ index }: { index: string }) {
   const products = await getShopProducts();
 
   return (
-    <section aria-labelledby="merch-title" className="border-y border-white/10 bg-black">
+    <section data-section="09 · Shop" aria-labelledby="merch-title" className="paper">
       <div className="shell section-pad">
         <SectionHead
           index={index}
