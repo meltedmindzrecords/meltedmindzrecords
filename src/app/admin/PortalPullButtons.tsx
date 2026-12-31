@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { newPortalReleases } from "@/lib/portalReleases";
 
 import { useAdmin } from "./AdminShell";
 import type { Row } from "./cms";
-import { fetchPortalAdminReleases, pullPortalReleases } from "./portalReleases";
+import {
+  fetchPortalAdminReleases,
+  fetchSuppressedPortalReleases,
+  pullPortalReleases,
+  restorePortalRelease,
+  type SuppressedPortalRelease,
+} from "./portalReleases";
 
 const ARTIST_TOOLS_RELEASES_URL =
   "https://artisttools.meltedmindzrecords.com/admin/releases";
@@ -30,6 +36,32 @@ export default function PortalPullButtons({
   const { supabase } = useAdmin();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [removed, setRemoved] = useState<SuppressedPortalRelease[]>([]);
+  const [restoring, setRestoring] = useState<number | null>(null);
+
+  const loadRemoved = useCallback(async () => {
+    setRemoved(await fetchSuppressedPortalReleases(supabase));
+  }, [supabase]);
+
+  useEffect(() => {
+    loadRemoved();
+  }, [loadRemoved]);
+
+  const restore = async (r: SuppressedPortalRelease) => {
+    setRestoring(r.portal_release_id);
+    const error = await restorePortalRelease(supabase, r.portal_release_id);
+    setRestoring(null);
+    if (error) {
+      setNotice({ kind: "error", text: `Couldn't restore: ${error}` });
+      return;
+    }
+    setNotice({
+      kind: "ok",
+      text: `Restored “${r.title ?? "release"}” — pull again to bring it back into Admin, or it shows on the main site from Artist Tools.`,
+    });
+    await loadRemoved();
+    if (onChanged) await onChanged("Restored a removed Artist Tools release");
+  };
 
   const pullAll = async () => {
     setBusy(true);
@@ -49,7 +81,8 @@ export default function PortalPullButtons({
       return;
     }
     const fresh = newPortalReleases(fetched.rows, cmsRows);
-    const skipped = fetched.rows.length - fresh.length;
+    const removedCount = fetched.rows.filter((r) => r.suppressed).length;
+    const skipped = fetched.rows.length - fresh.length - removedCount;
     if (fresh.length === 0) {
       setBusy(false);
       setNotice({
@@ -57,7 +90,7 @@ export default function PortalPullButtons({
         text:
           fetched.rows.length === 0
             ? "No Artist Tools releases are approved and scheduled yet — nothing to pull."
-            : `No new releases to pull — all ${fetched.rows.length} Artist Tools release${fetched.rows.length === 1 ? " is" : "s are"} already in Admin. Nothing was duplicated.`,
+            : `No new releases to pull — ${skipped} already in Admin${removedCount ? `, ${removedCount} removed and staying removed` : ""}. Nothing was duplicated.`,
       });
       return;
     }
@@ -110,6 +143,33 @@ export default function PortalPullButtons({
         >
           {notice.text}
         </p>
+      )}
+      {removed.length > 0 && (
+        <details className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <summary className="cursor-pointer text-[15px] font-medium text-white/80">
+            Removed from the website ({removed.length}) — deleted in Admin, staying deleted
+          </summary>
+          <ul className="mt-3 space-y-2">
+            {removed.map((r) => (
+              <li
+                key={r.portal_release_id}
+                className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-white/70"
+              >
+                <span>
+                  “{r.title ?? "Untitled"}”{r.artist ? ` — ${r.artist}` : ""}
+                </span>
+                <button
+                  type="button"
+                  disabled={restoring === r.portal_release_id}
+                  onClick={() => restore(r)}
+                  className="admin-btn admin-btn-sm"
+                >
+                  {restoring === r.portal_release_id ? "Restoring…" : "Restore"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   );

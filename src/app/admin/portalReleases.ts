@@ -37,6 +37,9 @@ export type PortalAdminFetch = {
 
 const PULL_COLUMNS =
   "id, slug, title, artist, artist_id, artist_slug, type, status, release_date, cover_url, spotify_url, apple_music_url, youtube_url";
+// Added by supabase/delete-sticks-migration.sql; queried separately so
+// Admin keeps working (without tombstones) until it runs.
+const PULL_COLUMNS_WITH_SUPPRESSED = `${PULL_COLUMNS}, suppressed`;
 
 function mapRow(r: Record<string, unknown>): PortalAdminRelease {
   const text = (v: unknown) =>
@@ -57,16 +60,24 @@ function mapRow(r: Record<string, unknown>): PortalAdminRelease {
     spotify_url: text(r.spotify_url),
     apple_music_url: text(r.apple_music_url),
     youtube_url: text(r.youtube_url),
+    suppressed: r.suppressed === true,
   };
 }
 
 export async function fetchPortalAdminReleases(
   supabase: SupabaseClient
 ): Promise<PortalAdminFetch> {
-  const pull = await supabase
+  let pull = await supabase
     .from("portal_pull_releases")
-    .select(PULL_COLUMNS)
+    .select(PULL_COLUMNS_WITH_SUPPRESSED)
     .order("release_date", { ascending: false });
+  if (pull.error) {
+    // Pre-delete-sticks-migration view has no suppressed column yet.
+    pull = await supabase
+      .from("portal_pull_releases")
+      .select(PULL_COLUMNS)
+      .order("release_date", { ascending: false });
+  }
   if (!pull.error) {
     return {
       rows: ((pull.data ?? []) as Record<string, unknown>[])
@@ -132,15 +143,65 @@ export async function unpublishPulledRelease(
 }
 
 /**
- * Delete a pulled CMS copy. If the portal release is still Approved/
- * Scheduled/Live it returns to the public fallback (and can be pulled
- * again); if it moved back in Artist Tools it stays off the site.
+ * Delete a pulled CMS copy AND tombstone the portal release, so the
+ * delete sticks: the public fallback stops re-serving it and pull-all
+ * never re-imports it, until it is restored in Admin. (Before
+ * supabase/delete-sticks-migration.sql, deleting the CMS copy simply
+ * returned a still-approved release to the fallback -- it came back.)
+ * Tombstone first: if that fails, nothing is deleted and the caller
+ * shows the error, rather than a delete that silently resurrects.
  */
 export async function removePulledRelease(
   supabase: SupabaseClient,
-  cmsId: number
+  cmsId: number,
+  portalReleaseId?: number | null,
+  title?: string,
+  artist?: string
 ): Promise<string> {
+  if (portalReleaseId != null && Number.isFinite(Number(portalReleaseId))) {
+    const { error: suppressError } = await supabase.rpc(
+      "admin_suppress_portal_release",
+      {
+        p_portal_release_id: Number(portalReleaseId),
+        p_title: title ?? null,
+        p_artist: artist ?? null,
+      }
+    );
+    if (suppressError) {
+      return `Couldn't make the delete stick (${suppressError.message}). Run supabase/delete-sticks-migration.sql in the Supabase SQL Editor (project zgjadklledqbldrmyymy), then delete again. Nothing was deleted.`;
+    }
+  }
   const { error } = await supabase.from("releases").delete().eq("id", cmsId);
+  return error ? error.message : "";
+}
+
+export type SuppressedPortalRelease = {
+  portal_release_id: number;
+  title: string | null;
+  artist: string | null;
+  suppressed_at: string;
+};
+
+/** Tombstoned releases, for the restore list. [] pre-migration. */
+export async function fetchSuppressedPortalReleases(
+  supabase: SupabaseClient
+): Promise<SuppressedPortalRelease[]> {
+  const { data, error } = await supabase
+    .from("portal_release_suppressions")
+    .select("portal_release_id, title, artist, suppressed_at")
+    .order("suppressed_at", { ascending: false });
+  if (error) return [];
+  return (data ?? []) as SuppressedPortalRelease[];
+}
+
+/** Undo a tombstone: the release can show / be pulled again. */
+export async function restorePortalRelease(
+  supabase: SupabaseClient,
+  portalReleaseId: number
+): Promise<string> {
+  const { error } = await supabase.rpc("admin_restore_portal_release", {
+    p_portal_release_id: portalReleaseId,
+  });
   return error ? error.message : "";
 }
 

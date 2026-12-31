@@ -174,3 +174,60 @@ test("pull-all imports new only: pulled and hand-made copies skipped", () => {
   assert.deepEqual(newPortalReleases([portalRow, handMade], cms), []);
 });
 
+
+test("feat. title variants are the same release (the duplicate Drown)", () => {
+  const handMade = {
+    slug: "drown",
+    title: "Drown",
+    artist: "Okay Boomhauer",
+    releaseDate: "November 12, 2026",
+  };
+  for (const title of [
+    "Drown (feat. Gutzombie)",
+    "Drown [ft Gutzombie]",
+    "Drown - featuring Gutzombie",
+    "Drown feat. Gutzombie",
+  ]) {
+    const portalCopy = {
+      slug: "drown-feat-gutzombie-11",
+      title,
+      artist: "Okay Boomhauer",
+      releaseDate: "2026-11-12",
+    };
+    // Main site: CMS copy wins, portal fallback copy is not appended.
+    assert.deepEqual(mergeReleases([handMade], [portalCopy]), [handMade], title);
+  }
+  // Different base title, artist, or date still does not merge.
+  for (const other of [
+    { slug: "drowning-1", title: "Drowning (feat. Gutzombie)", artist: "Okay Boomhauer", releaseDate: "2026-11-12" },
+    { slug: "drown-2", title: "Drown (feat. Gutzombie)", artist: "Someone Else", releaseDate: "2026-11-12" },
+    { slug: "drown-3", title: "Drown (feat. Gutzombie)", artist: "Okay Boomhauer", releaseDate: "2027-11-12" },
+  ]) {
+    assert.equal(mergeReleases([handMade], [other]).length, 2, other.slug);
+  }
+});
+
+test("deleted in Admin stays deleted: suppressed never re-pulls", () => {
+  const drown = {
+    ...portalRow,
+    id: 11,
+    slug: "drown-feat-gutzombie-11",
+    title: "Drown (feat. Gutzombie)",
+    artist: "Okay Boomhauer",
+    release_date: "2026-11-12",
+    suppressed: true,
+  };
+  // CMS copy deleted -> no linked row, but tombstone keeps it out.
+  assert.equal(portalPullState(drown, []), "suppressed");
+  assert.deepEqual(newPortalReleases([drown], []), []);
+  // Restored (tombstone removed) -> pullable again.
+  assert.deepEqual(
+    newPortalReleases([{ ...drown, suppressed: false }], []).map((r) => r.id),
+    [11]
+  );
+  // Hand-made "Drown" in Admin also blocks re-import of the feat. copy.
+  const cms = [
+    { id: 5, slug: "drown", title: "Drown", artist: "Okay Boomhauer", release_date: "2026-11-12", portal_release_id: null },
+  ];
+  assert.deepEqual(newPortalReleases([{ ...drown, suppressed: false }], cms), []);
+});

@@ -40,6 +40,25 @@ export type ReleaseIdentity = {
   releaseDate: string;
 };
 
+/**
+ * Title key with featured-artist credits stripped: "Drown",
+ * "Drown (feat. Gutzombie)", "Drown [ft Gutzombie]" and
+ * "Drown - featuring Gutzombie" are the same release. Only the
+ * featuring credit is removed -- the base title must still match
+ * exactly, and artist + date are still required, so distinct
+ * releases do not merge. (Dec 31, 2026: hand-made "Drown" +
+ * pulled "Drown (feat. Gutzombie)" duplicated because the raw
+ * titles differed.)
+ */
+export function normaliseTitleKey(value: string): string {
+  const stripped = value
+    .replace(/\(\s*(?:feat\.?|ft\.?|featuring)\b[^)]*\)/gi, " ")
+    .replace(/\[\s*(?:feat\.?|ft\.?|featuring)\b[^\]]*\]/gi, " ")
+    .replace(/\s[-–—]\s*(?:feat\.?|ft\.?|featuring)\b.*$/i, " ")
+    .replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i, " ");
+  return normaliseKeyPart(stripped);
+}
+
 function normaliseKeyPart(value: string): string {
   return value
     .toLowerCase()
@@ -85,7 +104,7 @@ export function releaseDateKey(releaseDate: string): string {
 /** Normalised title + artist + release date: "the same release" across sources. */
 export function releaseIdentityKey(release: ReleaseIdentity): string {
   return [
-    normaliseKeyPart(release.title),
+    normaliseTitleKey(release.title),
     normaliseKeyPart(release.artist),
     releaseDateKey(release.releaseDate),
   ].join("|");
@@ -133,7 +152,14 @@ export type PortalSnapshot = {
   youtube_url: string | null;
 };
 
-export type PortalPullRow = PortalSnapshot & { id: number; slug: string };
+export type PortalPullRow = PortalSnapshot & {
+  id: number;
+  slug: string;
+  /** True when Admin deleted this release and tombstoned it
+   *  (portal_release_suppressions): never re-served, never re-pulled
+   *  until restored in Admin. Absent pre-migration. */
+  suppressed?: boolean;
+};
 
 export type CmsPullRow = {
   id?: number;
@@ -182,6 +208,7 @@ export function linkedCmsRow<T extends CmsPullRow>(
 }
 
 export type PortalPullState =
+  | "suppressed"
   | "not-pulled"
   | "pulled"
   | "update-available"
@@ -199,7 +226,7 @@ export function portalPullState(
   cmsRows: CmsPullRow[]
 ): PortalPullState {
   const cms = linkedCmsRow(portal, cmsRows);
-  if (!cms) return "not-pulled";
+  if (!cms) return portal.suppressed ? "suppressed" : "not-pulled";
   if (!snapshotEquals(cms.portal_snapshot, portalSnapshotOf(portal))) {
     return "update-available";
   }
@@ -258,7 +285,9 @@ export function portalDuplicatesCms(
 /**
  * The releases the top "Pull new releases from Artist Tools" button
  * imports: only ones not already in Admin in any form -- not pulled
- * (no linked CMS row) and no hand-made CMS copy. Everything else is
+ * (no linked CMS row), no hand-made CMS copy, and not tombstoned by
+ * an Admin delete (suppressed releases stay deleted until restored).
+ * Everything else is
  * skipped by pull-all; updating an already-pulled release is the
  * explicit per-release Pull update / Re-pull control.
  */

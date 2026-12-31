@@ -11,7 +11,10 @@ import { NextResponse } from "next/server";
  * No extra secret to configure. Optionally, REVALIDATE_SECRET (if set in
  * Vercel) also works as `x-revalidate-secret` for scripts and webhooks.
  *
- * Even without calling this, pages refresh on their own within 60 seconds.
+ * Admin calls this after EVERY save/delete/pull, so changes show on
+ * the main site instantly on next load -- not after the 60-second
+ * ISR window. That timed window remains only as a backstop for
+ * changes made outside Admin (e.g. Artist Tools approve/schedule).
  */
 
 export const dynamic = "force-dynamic";
@@ -41,6 +44,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ revalidated: false, error: "Not allowed" }, { status: 401 });
   }
 
+  // Purge every public surface Admin content feeds, explicitly --
+  // layout purge covers shared chrome, the named paths/dynamic
+  // patterns cover each page type even if layouts change later.
+  const paths = [
+    "/",
+    "/releases",
+    "/artists",
+    "/news",
+    "/about",
+    "/careers",
+    "/internships",
+    "/contact",
+    "/links",
+    "/sitemap.xml",
+  ];
+  for (const path of paths) revalidatePath(path);
+  revalidatePath("/releases/[slug]", "page");
+  revalidatePath("/artists/[artist]", "page");
+  revalidatePath("/links/[artist]", "page");
   revalidatePath("/", "layout");
-  return NextResponse.json({ revalidated: true, at: new Date().toISOString() });
+  return NextResponse.json({
+    revalidated: true,
+    paths: [...paths, "/releases/[slug]", "/artists/[artist]", "/links/[artist]"],
+    at: new Date().toISOString(),
+  });
 }
