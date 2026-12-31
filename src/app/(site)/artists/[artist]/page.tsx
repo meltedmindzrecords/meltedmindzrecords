@@ -10,6 +10,7 @@ import ReleaseCard from "@/components/ReleaseCard";
 import SafeImage from "@/components/SafeImage";
 import SectionHead from "@/components/SectionHead";
 import Tall from "@/components/Tall";
+import { catalogueCodes } from "@/lib/catalogue";
 import { SHOP_URL } from "@/lib/site";
 import {
   findMovedArtist,
@@ -20,6 +21,7 @@ import {
   listenLink,
   outReleases,
   presaveLinks,
+  realCover,
   releasesFor,
 } from "@/lib/content";
 
@@ -68,6 +70,7 @@ export default async function ArtistProfile({ params }: Props) {
   }
 
   const own = releasesFor(info, releases);
+  const codes = catalogueCodes(releases);
   const latest = outReleases(own)[0] ?? own[0] ?? null;
   const upcoming = own.find((r) => isUpcoming(r)) ?? null;
   const streamLinks = present([
@@ -91,17 +94,17 @@ export default async function ArtistProfile({ params }: Props) {
       <section className="relative overflow-hidden">
         <div className="relative aspect-[4/5] max-h-[92svh] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
           <SafeImage
-            src={info.image}
+            src={realCover(info.image) ? info.image : null}
             alt={info.name}
             fallbackTitle={info.name}
             fallbackSubtitle={info.genre || undefined}
             sizes="100vw"
             priority
-            className="card-img object-cover object-[50%_25%]"
+            className="tile-grade object-cover object-[50%_25%]"
           />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/20" />
           <div className="shell absolute inset-x-0 bottom-0 pb-10 sm:pb-14">
-            {info.genre ? <p className="caps inline-flex items-center gap-2.5 border border-white/40 bg-black/45 px-4 py-2 text-[12px] text-white backdrop-blur-sm sm:text-[13px]"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-molten" />{info.genre}</p> : null}
+            {info.genre ? <p className="mono inline-flex items-center gap-2.5 border border-white/40 bg-black/45 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-white backdrop-blur-sm"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-molten" />{info.genre}</p> : null}
             <h1 className="display type-page mt-4 break-words text-white [text-shadow:0_4px_40px_rgba(0,0,0,0.55)]">
               <Tall>{info.name}</Tall>
             </h1>
@@ -132,10 +135,11 @@ export default async function ArtistProfile({ params }: Props) {
               <SafeImage src={latest.cover} alt={`${latest.title} cover art`} fallbackTitle={latest.title} fallbackSubtitle={info.name} sizes="96px" className="card-img object-cover transition duration-700 group-hover:scale-[1.05]" />
             </Link>
             <div className="min-w-0 flex-1">
-              <p className="caps flex items-center gap-2.5 text-[11px] text-white/70">
+              <p className="mono flex flex-wrap items-center gap-2.5 text-[11px] uppercase tracking-[0.16em] text-white/70">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-molten" />
                 {upcoming && latest.slug === upcoming.slug ? "Coming soon" : "Latest release"}
                 {latest.releaseDate ? ` · ${latest.releaseDate}` : ""}
+                {codes.get(latest.slug) ? <span className="text-molten">{codes.get(latest.slug)}</span> : null}
               </p>
               <p className="display type-card mt-2 break-words text-white"><Tall>{latest.title}</Tall></p>
             </div>
@@ -151,7 +155,7 @@ export default async function ArtistProfile({ params }: Props) {
         {/* Bio + links */}
         <section className="grid gap-12 border-b border-white/10 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
           <div>
-            <h2 className="caps text-[12px] text-white/80">About {info.name}</h2>
+            <h2 className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">About {info.name}</h2>
             {info.bio ? (
               <p className="lede mt-5 max-w-xl text-white/85">{info.bio}</p>
             ) : (
@@ -175,7 +179,7 @@ export default async function ArtistProfile({ params }: Props) {
           <div className="space-y-10">
             {streamLinks.length > 0 && (
               <div>
-                <h2 className="caps text-[12px] text-white/80">Listen</h2>
+                <h2 className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">Listen</h2>
                 <div className="mt-4">
                   <StreamButtons links={streamLinks} />
                 </div>
@@ -183,7 +187,7 @@ export default async function ArtistProfile({ params }: Props) {
             )}
             {socialLinks.length > 0 && (
               <div>
-                <h2 className="caps text-[12px] text-white/80">Follow</h2>
+                <h2 className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">Follow</h2>
                 <div className="mt-4 flex flex-wrap gap-3">
                   {socialLinks.map(({ label, href }) => (
                     <a
@@ -210,11 +214,11 @@ export default async function ArtistProfile({ params }: Props) {
 
         {/* Discography */}
         <section aria-labelledby="artist-releases" className="py-16 lg:py-24">
-          <SectionHead eyebrow="Music" title="Releases" id="artist-releases" link={{ href: "/releases", label: "All releases" }} />
+          <SectionHead index="01" eyebrow="Music" title="Releases" id="artist-releases" link={{ href: "/releases", label: "All releases" }} />
           {own.length > 0 ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
               {own.map((release) => (
-                <ReleaseCard key={release.slug} release={release} showArtist={false} />
+                <ReleaseCard key={release.slug} release={release} code={codes.get(release.slug) ?? null} showArtist={false} />
               ))}
             </div>
           ) : (
@@ -238,7 +242,7 @@ export default async function ArtistProfile({ params }: Props) {
 
         {others.length > 0 && (
           <section aria-labelledby="more-artists" className="pt-16 lg:pt-24">
-            <SectionHead eyebrow="The roster" title="More artists" id="more-artists" link={{ href: "/artists", label: "All artists" }} />
+            <SectionHead index="02" eyebrow="The roster" title="More artists" id="more-artists" link={{ href: "/artists", label: "All artists" }} />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
               {others.map((other) => (
                 <ArtistCard key={other.slug} artist={other} />

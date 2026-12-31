@@ -16,7 +16,7 @@ export default async function Contact() {
   const s = await getSettings();
   const socials = socialLinks(s, "contact");
   return (
-    <div className="bg-black text-white">
+    <div className="paper">
 
       {/* HERO */}
       <section className="border-b border-white/10 px-6 pb-20 pt-32 sm:px-10 lg:px-16">
@@ -25,7 +25,7 @@ export default async function Contact() {
             Melted Mindz Records
           </p>
 
-          <h1 className="display text-6xl sm:text-8xl">
+          <h1 className="grotesk text-[3rem] sm:text-[4rem]">
             Contact
           </h1>
 

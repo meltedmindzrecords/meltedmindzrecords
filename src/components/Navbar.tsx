@@ -197,6 +197,9 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
               {isActive(l.href) ? (
                 <span aria-hidden="true" className="absolute -left-6 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-molten sm:-left-9" />
               ) : null}
+              <span aria-hidden="true" className="mono mr-4 align-middle text-[12px] tracking-[0.2em] text-molten sm:mr-6 sm:text-[14px]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               {l.label}
             </Link>
           ))}
@@ -222,7 +225,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           </a>
         </div>
 
-        <p className="caps mt-12 text-[12px] tracking-[0.3em] text-white/60">
+        <p className="mono mt-12 text-[11px] uppercase tracking-[0.28em] text-white/60">
           Innovate. Inspire. Amplify.
         </p>
         <div className="mt-auto flex w-full max-w-sm flex-col items-center pt-12">
