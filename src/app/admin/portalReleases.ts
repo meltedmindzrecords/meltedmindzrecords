@@ -67,17 +67,17 @@ function mapRow(r: Record<string, unknown>): PortalAdminRelease {
 export async function fetchPortalAdminReleases(
   supabase: SupabaseClient
 ): Promise<PortalAdminFetch> {
-  let pull = await supabase
+  const pullWithSuppressed = await supabase
     .from("portal_pull_releases")
     .select(PULL_COLUMNS_WITH_SUPPRESSED)
     .order("release_date", { ascending: false });
-  if (pull.error) {
-    // Pre-delete-sticks-migration view has no suppressed column yet.
-    pull = await supabase
-      .from("portal_pull_releases")
-      .select(PULL_COLUMNS)
-      .order("release_date", { ascending: false });
-  }
+  // Pre-delete-sticks-migration view has no suppressed column yet.
+  const pull = pullWithSuppressed.error
+    ? await supabase
+        .from("portal_pull_releases")
+        .select(PULL_COLUMNS)
+        .order("release_date", { ascending: false })
+    : pullWithSuppressed;
   if (!pull.error) {
     return {
       rows: ((pull.data ?? []) as Record<string, unknown>[])
