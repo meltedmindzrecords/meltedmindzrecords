@@ -62,7 +62,7 @@ export default function SubscribeSlot() {
         <div id={`subscribe-panel-${id}`} className="subscribe-panel w-[calc(100vw-42px)] max-w-[340px] bg-[#161616] p-6 text-[#fefefe] shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
           <div className="flex items-start justify-between gap-4">
             <p className="mono text-[11px] uppercase tracking-[0.2em] text-white/70">
-              Mailing list
+              Mail
             </p>
             <button
               type="button"
@@ -121,10 +121,12 @@ export default function SubscribeSlot() {
           aria-expanded={open}
           aria-controls={`subscribe-panel-${id}`}
           aria-label="Open mailing list signup"
-          className="subscribe-slot flex h-[132px] w-[100px] flex-col items-center justify-center gap-3 px-3 text-white transition hover:brightness-125 sm:h-16 sm:w-[110px]"
+          className="subscribe-slot flex flex-col items-center justify-center text-white transition hover:brightness-125"
         >
-          <span className="slot-line block w-full max-w-[64px]" aria-hidden="true" />
-          <span className="mono text-center text-[10px] uppercase leading-relaxed tracking-[0.14em]">Tap to<br />stay hot</span>
+          <span className="subscribe-screen" aria-hidden="true">
+            <span className="subscribe-mark" />
+            <span className="mono subscribe-screen-label">Tap to<br />stay hot</span>
+          </span>
         </button>
       )}
     </div>

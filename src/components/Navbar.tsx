@@ -51,8 +51,11 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const pathname = usePathname();
   // Menu state is keyed to the route it was opened on, so SPA
   // navigation closes it without an effect.
+  // Home: menu panel visible by default, permanent, no toggle.
+  // Inner pages: collapsed by default behind a Menu text toggle.
+  const [menuOpen, setMenuOpen] = useState(pathname === "/");
   const [menuPath, setMenuPath] = useState<string | null>(null);
-  const menuOpen = menuPath === pathname;
+  useEffect(() => { setMenuOpen(pathname === "/"); }, [pathname]);
   const [barVisible, setBarVisible] = useState(true);
   const lastY = useRef(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -92,7 +95,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setMenuPath(null);
+        if (pathname !== "/") setMenuOpen(false);
         toggleRef.current?.focus();
       }
     };
@@ -111,7 +114,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
-  const shown = barVisible || menuOpen;
+  const shown = true; // bar + menu panel present on load, per screenshot
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-50 text-white">
@@ -124,15 +127,11 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
             aria-label="Melted Mindz Records home"
             className="rebellion-focus pointer-events-auto flex min-h-11 shrink-0 items-center gap-2.5"
           >
-            <Image
-              src="/logo/Melted.Mindz.Records-Logo.jpg"
-              alt=""
-              width={150}
-              height={150}
-              priority
-              className="h-9 w-9 rounded-full object-cover lg:h-10 lg:w-10"
-            />
-            <span className="grotesk text-[15px] leading-[17px] mix-blend-difference">
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-10 w-10 shrink-0">
+              <path fill="currentColor" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
+              <circle cx="24" cy="24" r="4" fill="#d90404"/>
+            </svg>
+            <span className="grotesk text-[15px] leading-[17px] text-[#0b0b0b]">
               Melted Mindz
               <br />
               Records
@@ -232,43 +231,44 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           52px tall (44 + 4px padding) rather than the spec's 42px
           minimum — see the deviation note in globals.css. */}
       <div
-        className={`rebellion-mobile-chrome pointer-events-auto ${shown ? "" : "rebellion-mobile-chrome--hidden"}`}
+        className={`rebellion-mobile-chrome pointer-events-auto ${shown ? "" : "rebellion-mobile-chrome--hidden"}`} data-page={pathname}
       >
         <div className="rebellion-mobile-bar">
-          <button
-            type="button"
-            ref={toggleRef}
-            aria-expanded={menuOpen}
-            aria-controls="rebellion-mobile-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            onClick={() => setMenuPath(menuOpen ? null : pathname)}
+          <Link
+            href="/"
+            aria-label="Melted Mindz Records home"
             className="rebellion-focus rebellion-mobile-brand"
           >
-            <Image
-              src="/logo/Melted.Mindz.Records-Logo.jpg"
-              alt=""
-              width={150}
-              height={150}
-              priority
-              className="h-[34px] w-[34px] shrink-0 rounded-full object-cover"
-            />
-          </button>
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[40px] w-[40px] shrink-0">
+              <path fill="#fefefe" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
+              <circle cx="24" cy="24" r="4" fill="#161616"/>
+            </svg>
+          </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {!isHome && (
+              <button type="button" ref={toggleRef} aria-expanded={menuOpen} aria-controls="rebellion-mobile-menu"
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="rebellion-focus grotesk min-h-11 text-[15px] underline underline-offset-4">
+                {menuOpen ? "·Close" : "Menu"}
+              </button>
+            )}
             <a
               href="/contact"
-              className="rebellion-focus mono inline-flex min-h-11 items-center border border-[#fefefe] px-3.5 text-[12.5px] uppercase tracking-[0.14em] transition-colors hover:bg-[#fefefe] hover:text-[#161616]"
+              className="rebellion-focus rebellion-mobile-cta grotesk inline-flex min-h-11 items-center border border-[#fefefe] px-4 text-[17px] uppercase tracking-[0.02em] transition-colors hover:bg-[#fefefe] hover:text-[#161616]"
             >
               Melt in
             </a>
           </div>
         </div>
 
+        {/* Menu panel is present on load (Theodore screenshot) —
+            not opened by clicking the logo; logo is the home link. */}
         {menuOpen && (
           <nav
             id="rebellion-mobile-menu"
             aria-label="Primary"
-            className="rebellion-mobile-panel"
+            className={`rebellion-mobile-panel ${isHome ? "" : "rebellion-mobile-panel--inner"}`}
           >
             <ul>
               {mobilePrimary.map((l, i) => {
@@ -283,8 +283,8 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
                       href={l.href}
                       {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       aria-current={active ? "page" : undefined}
-                      onClick={() => setMenuPath(null)}
-                      className={`rebellion-focus grotesk relative flex min-h-12 w-full items-center text-left text-[14.6px] uppercase tracking-[0.04em] underline-offset-4 ${
+                      onClick={() => { if (pathname !== "/") setMenuOpen(false); }}
+                      className={`rebellion-focus rebellion-mobile-panel-link grotesk relative flex min-h-12 w-full items-center text-left uppercase tracking-[0.01em] underline-offset-4 ${
                         active ? "pl-4 underline" : ""
                       }`}
                     >

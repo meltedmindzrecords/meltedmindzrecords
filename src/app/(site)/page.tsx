@@ -38,9 +38,19 @@ export default async function Home() {
         <HeroVideo src={s.hero_video} poster={s.hero_poster} posterImage={flood} className="absolute inset-0 h-full w-full object-cover" />
         <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_115%,rgba(255,61,46,0.5),transparent_65%)]" />
       </div>
+      {/* Mobile signature object (≤1024px, CSS in globals): a tall
+          chrome coil running centre-right, cropped top and bottom,
+          ending in a molten disc — own object, Rebellion proportions.
+          The desktop video panel is hidden on mobile, so no red
+          panel / Pause / pink wash in the phone hero. */}
+      <div aria-hidden="true" className="hero-object-mobile pointer-events-none">
+        <span className="hero-coil" />
+        <span className="hero-coil-rod" />
+        <span className="hero-molten-disc" />
+      </div>
       <HeatGlow>
         <div className="hero-inner relative z-10 flex h-[100svh] flex-col px-5 pb-10 pt-28 sm:px-10 lg:pb-14 lg:pt-32">
-          <p className="hero-flip grotesk hidden text-[15px] leading-[20px] lg:ml-[18%] lg:block">
+          <p className="hero-flip grotesk hidden">
             Innovate. Inspire.<br />Amplify.
           </p>
           <nav aria-label="Primary" className="hero-nav absolute inset-x-0 top-1/2 hidden -translate-y-1/2 lg:block">
@@ -61,11 +71,11 @@ export default async function Home() {
             </ul>
           </nav>
           <div className="mt-auto lg:ml-[18%]">
-            <h1 className="hero-flip grotesk max-w-[12ch] text-[37px] leading-[1.08] lg:text-[40px]">
+            <h1 className="hero-headline hero-flip grotesk max-w-[12ch] text-[37px] leading-[1.08] lg:text-[40px]">
               <span aria-hidden="true" className="mono mr-3 align-middle text-[20px] lg:text-[24px]">①</span>
               Innovate. Inspire. Amplify.
             </h1>
-            <p className="hero-flip grotesk mt-6 max-w-[16ch] text-[17px] leading-[1.35]">
+            <p className="hero-subline hero-flip grotesk mt-6 max-w-[16ch] text-[17px] leading-[1.35]">
               / {s.about_based_in || "Birmingham, Alabama"}./
             </p>
           </div>

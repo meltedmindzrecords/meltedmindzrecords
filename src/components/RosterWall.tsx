@@ -53,7 +53,7 @@ export default function RosterWall({ artists }: { artists: WallArtist[] }) {
   }
   return (
     <>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-14 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-[7.5vw] lg:gap-y-[90px]">
+      <ul className="roster-grid grid grid-cols-2 gap-x-6 gap-y-14 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-[7.5vw] lg:gap-y-[90px]">
         {artists.map((artist, i) => (
           <li key={artist.slug}>
             <button
