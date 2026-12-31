@@ -32,13 +32,13 @@ export default async function ArtistsPage() {
     ].filter((l): l is { label: string; href: string } => Boolean(l.href)),
   }));
   return (
-    <div className="paper">
-      <div className="px-[7%] pb-32 pt-[28vh]">
+    <div className="paper artists-page">
+      <div className="artists-inner px-[7%] pb-32 pt-[28vh]">
         <h1 className="grotesk text-center text-[37px] leading-[42px] sm:text-[56px] sm:leading-[1.02] lg:text-[64px]">
           <span aria-hidden="true" className="mono mr-4 align-middle text-[24px] lg:text-[32px]">②</span>
           The Artists
         </h1>
-        <div className="mt-[12vh]">
+        <div className="artists-grid-wrap mt-[12vh]">
           <RosterWall artists={wallArtists} />
         </div>
       </div>

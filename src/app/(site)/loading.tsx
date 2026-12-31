@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -39,23 +38,15 @@ export default function Loading() {
       role="status"
       aria-label="Loading Melted Mindz Records"
     >
-      <div className="flex w-[166px] flex-col items-center text-center">
-        <Image
-          src="/logo/Melted.Mindz.Records-Logo.jpg"
-          alt=""
-          width={150}
-          height={150}
-          priority
-          className="h-[72px] w-[72px] rounded-full object-cover"
-        />
-        <p className="grotesk mt-4 text-[19px] leading-[22px]">
-          Melted Mindz
-          <br />
-          Records
-        </p>
-      </div>
+      <p className="grotesk absolute left-1/2 top-6 -translate-x-1/2 text-center text-[15px] leading-[18px]">
+        Melted Mindz Records
+      </p>
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[166px] w-[166px] lg:h-[14vw] lg:w-[14vw]">
+        <path fill="#fefefe" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
+        <circle cx="24" cy="24" r="4" fill="#d90404"/>
+      </svg>
 
-      <p className="rebellion-loading-label mono mt-10 text-[13px] uppercase tracking-[0.22em]">
+      <p className="rebellion-loading-label mono absolute bottom-20 left-1/2 -translate-x-1/2 text-[13px] uppercase tracking-[0.22em]">
         Loading
         <span aria-hidden="true" className="rebellion-loading-ellipsis">
           …

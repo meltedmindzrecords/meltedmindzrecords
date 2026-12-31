@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const s = await getSettings();
   return (
-    <div className="bg-[#161616] text-[#fefefe]">
+    <div className="about-page bg-[#0b0b0b] text-[#fefefe]">
       <section className="relative min-h-[100svh] overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-28 h-24 w-24 rounded-full opacity-90 sm:h-32 sm:w-32 lg:right-[7%] lg:top-[15vh]" style={{ background: "radial-gradient(circle at 50% 45%, #fff7ed 0%, #ffb199 12%, #ff3d2e 34%, rgba(255,61,46,0.38) 58%, rgba(255,61,46,0) 74%)" }} />
         <div className="relative px-5 pb-0 pt-[27vh] sm:px-10 lg:px-0">
