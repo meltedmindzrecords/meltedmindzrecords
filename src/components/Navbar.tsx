@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import Emblem from "@/components/Emblem";
 import { labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
 
@@ -53,42 +53,10 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   // navigation closes it without an effect.
   // Home: menu panel visible by default, permanent, no toggle.
   // Inner pages: collapsed by default behind a Menu text toggle.
-  const [menuOpen, setMenuOpen] = useState(pathname === "/");
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  useEffect(() => { setMenuOpen(pathname === "/"); }, [pathname]);
-  const [barVisible, setBarVisible] = useState(true);
-  const lastY = useRef(0);
+  const [menuState, setMenuState] = useState<{ path: string; open: boolean } | null>(null);
+  const menuOpen = menuState?.path === pathname ? menuState.open : pathname === "/";
+  const setMenuOpen = useCallback((open: boolean) => setMenuState({ path: pathname, open }), [pathname]);
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  // Hide-on-scroll-down / show-on-scroll-up for the mobile bar.
-  // Always visible near the top; the open menu forces it visible
-  // at render time below, so scrolling with the menu open never
-  // strands the panel off-screen.
-  useEffect(() => {
-    lastY.current = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        const delta = y - lastY.current;
-        if (y <= 21) {
-          setBarVisible(true);
-        } else if (delta > 4) {
-          setBarVisible(false);
-        } else if (delta < -4) {
-          setBarVisible(true);
-        }
-        lastY.current = y;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
 
   // Escape closes the menu and returns focus to the toggle.
   useEffect(() => {
@@ -101,7 +69,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [menuOpen, pathname, setMenuOpen]);
 
   // The website editor (/admin) has its own header.
   if (pathname.startsWith("/admin")) return null;
@@ -117,7 +85,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const shown = true; // bar + menu panel present on load, per screenshot
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-50 text-white">
+    <header data-page={pathname} className="site-header pointer-events-none absolute inset-x-0 top-0 z-50">
       {/* Desktop masthead (hidden ≤1024px by .rebellion-masthead). */}
       <div className="rebellion-masthead px-5 pt-4 lg:grid lg:grid-cols-12 lg:items-start lg:pt-7">
         {/* Logo lockup, top-left (~130px): small mark + wordmark text. */}
@@ -125,17 +93,10 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
           <Link
             href="/"
             aria-label="Melted Mindz Records home"
-            className="rebellion-focus pointer-events-auto flex min-h-11 shrink-0 items-center gap-2.5"
+            className="rebellion-focus site-logo pointer-events-auto"
           >
-            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-10 w-10 shrink-0">
-              <path fill="currentColor" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
-              <circle cx="24" cy="24" r="4" fill="#d90404"/>
-            </svg>
-            <span className="grotesk text-[15px] leading-[17px] text-[#0b0b0b]">
-              Melted Mindz
-              <br />
-              Records
-            </span>
+            <Emblem className="site-logo-emblem" />
+            <span className="grotesk site-logo-text">Melted Mindz</span>
           </Link>
 
           {/* Right cluster inside the masthead row. Only reachable
@@ -164,7 +125,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
         {/* Two-line tagline at ~18% (col 3). */}
         <p
           aria-hidden="true"
-          className="grotesk pointer-events-auto col-start-3 col-span-2 hidden text-[16px] leading-[20px] mix-blend-difference lg:block"
+          className="grotesk site-tagline pointer-events-auto hidden lg:block"
         >
           Innovate. Inspire.
           <br />
@@ -174,18 +135,16 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
         {/* Vertical stacked mini-nav at ~33% (col 5), inner pages only.
             15px on a 20px line; active = leading bullet + underline. */}
         {!isHome && (
-          <nav aria-label="Primary" className="pointer-events-auto col-start-5 col-span-2 hidden mix-blend-difference lg:block">
+          <nav aria-label="Primary" className="site-mininav pointer-events-auto hidden lg:block">
             <ul>
               {primary.map((l) => {
                 const active = isActive(l.href);
                 return (
-                  <li key={l.href} className="h-5">
+                  <li key={l.href}>
                     <Link
                       href={l.href}
                       aria-current={active ? "page" : undefined}
-                      className={`rebellion-focus grotesk relative inline-flex h-5 items-center text-[15px] leading-[20px] underline-offset-4 hover:underline ${
-                        active ? "underline" : ""
-                      }`}
+                      className={`rebellion-focus grotesk site-mininav-link ${active ? "is-active" : ""}`}
                     >
                       {active && (
                         <span
@@ -203,20 +162,20 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
         )}
 
         {/* Right cluster: spelled-out Instagram + outlined CTA, no fill. */}
-        <div className="pointer-events-auto col-start-8 col-span-5 hidden items-start justify-end gap-10 mix-blend-difference lg:flex">
+        <div className="site-header-right pointer-events-auto hidden lg:flex">
           {instagram && (
             <a
               href={instagram.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="rebellion-focus grotesk inline-flex h-5 items-center text-[15px] leading-[20px] underline-offset-4 hover:underline"
+              className="rebellion-focus grotesk site-header-instagram"
             >
               Instagram
             </a>
           )}
           <a
             href="/contact"
-            className="rebellion-focus mono -mt-2.5 inline-flex min-h-11 items-center border border-white px-5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-black"
+            className="rebellion-focus grotesk site-header-button"
           >
             Melt in
           </a>
@@ -239,10 +198,7 @@ export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
             aria-label="Melted Mindz Records home"
             className="rebellion-focus rebellion-mobile-brand"
           >
-            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[40px] w-[40px] shrink-0">
-              <path fill="#fefefe" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
-              <circle cx="24" cy="24" r="4" fill="#161616"/>
-            </svg>
+<Emblem className="rebellion-mobile-emblem" core="#161616" />
           </Link>
 
           <div className="flex items-center gap-3">

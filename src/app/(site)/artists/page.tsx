@@ -8,9 +8,8 @@ export const metadata: Metadata = {
   description: "The Melted Mindz Records roster.",
 };
 /**
- * ② The Artists — paper, centred title low in first viewport, then
- * roster grid only. No intro, count, filter, search, legacy toggle
- * or demo tile: Rebellion has none of those.
+ * ② The Artists — paper, liquid display heading (~50px, 300px wide,
+ * solid circled numeral 44px) at x18, roster grid only below.
  */
 export default async function ArtistsPage() {
   const artists = await getArtists();
@@ -33,12 +32,12 @@ export default async function ArtistsPage() {
   }));
   return (
     <div className="paper artists-page">
-      <div className="artists-inner px-[7%] pb-32 pt-[28vh]">
-        <h1 className="grotesk text-center text-[37px] leading-[42px] sm:text-[56px] sm:leading-[1.02] lg:text-[64px]">
-          <span aria-hidden="true" className="mono mr-4 align-middle text-[24px] lg:text-[32px]">②</span>
+      <div className="artists-inner">
+        <h1 className="inner-heading">
+          <span aria-hidden="true" className="circled-num">2</span>
           The Artists
         </h1>
-        <div className="artists-grid-wrap mt-[12vh]">
+        <div className="artists-grid-wrap">
           <RosterWall artists={wallArtists} />
         </div>
       </div>

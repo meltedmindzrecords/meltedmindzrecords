@@ -1,7 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
-import SectionIndicator from "@/components/SectionIndicator";
+import LoaderOverlay from "@/components/LoaderOverlay";
 import SubscribeSlot from "@/components/SubscribeSlot";
 import { getSettings } from "@/lib/settings";
 import { chromeFrom } from "@/lib/settingsSchema";
@@ -31,7 +31,7 @@ export default async function SiteLayout({
       <Footer chrome={chrome} />
 
 
-      <SectionIndicator />
+      <LoaderOverlay />
       <SubscribeSlot />
 
       <RevealObserver />

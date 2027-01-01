@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter_Tight, Roboto_Flex } from "next/font/google";
+import { IBM_Plex_Mono, Inter_Tight, Roboto_Flex, Rubik_Wet_Paint } from "next/font/google";
 import "./globals.css";
 
 import { getSettings } from "@/lib/settings";
@@ -16,6 +16,13 @@ const mono = IBM_Plex_Mono({
   variable: "--font-mono-face",
   subsets: ["latin"],
   weight: ["400", "500"],
+});
+
+// Liquid/distorted display face for inner-page headings (free, Google Fonts).
+const liquid = Rubik_Wet_Paint({
+  variable: "--font-liquid-face",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const body = Inter_Tight({
@@ -54,7 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} ${mono.variable} ${liquid.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

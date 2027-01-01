@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SafeImage from "@/components/SafeImage";
+import { LinkIcon } from "@/components/Icons";
 /**
- * Roster grid matching Rebellion: 4 columns, enormous gutters,
- * 1:1 cells, L crop marks, mono name below-left (name only — no
- * genre, no numbering, no demo tile). Hover: thick black frame,
- * image shrinks inside, outlined "See more". Tap opens the tilted
- * black artist sheet: portrait left, mono ARTIST eyebrow, name,
- * bio, streaming/social icons, label mark top-right, outlined
- * Back bottom-right. No latest-release block, no prev/next.
+ * Roster grid: 4 columns, enormous gutters, 1:1 cells, filled-square
+ * crop marks, mono name below-left. Hover: 12px black inset frame,
+ * filled squares, white SEE MORE. Tap opens the black artist sheet
+ * tilted -1.5deg: photo 395x610 at x35 y175, ARTIST mono 14 at
+ * x510 y165, label at x1220, name 28 light at y340, bio mono
+ * uppercase 13/1.35 w650, 20px icons, BACK 75x30 at x1260 y745
+ * (desktop 1920 reference; fluid below, stacked on mobile).
  */
 export type WallArtist = {
   slug: string;
@@ -51,9 +52,14 @@ export default function RosterWall({ artists }: { artists: WallArtist[] }) {
   if (artists.length === 0) {
     return <p className="py-14 text-center text-lg opacity-80">The roster is being updated.</p>;
   }
+  const panelLinks = open
+    ? open.links.length > 0
+      ? open.links
+      : [{ label: "Instagram", href: "https://www.instagram.com/meltedmindzhq" }]
+    : [];
   return (
     <>
-      <ul className="roster-grid grid grid-cols-2 gap-x-6 gap-y-14 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-[7.5vw] lg:gap-y-[90px]">
+      <ul className="roster-grid">
         {artists.map((artist, i) => (
           <li key={artist.slug}>
             <button
@@ -62,50 +68,48 @@ export default function RosterWall({ artists }: { artists: WallArtist[] }) {
               onClick={() => setOpenSlug(artist.slug)}
               aria-haspopup="dialog"
               aria-label={`${artist.name} — open artist panel`}
-              className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-8"
+              className="roster-tile group"
             >
-              <span className="crop-marks block">
-                <span className="tile-frame relative block aspect-square overflow-hidden bg-[#161616]">
-                  <span className="relative block h-full w-full overflow-hidden">
+              <span className="crop-marks">
+                <i aria-hidden="true" className="crop-square crop-square--tl" />
+                <i aria-hidden="true" className="crop-square crop-square--tr" />
+                <i aria-hidden="true" className="crop-square crop-square--bl" />
+                <i aria-hidden="true" className="crop-square crop-square--br" />
+                <span className="tile-frame">
+                  <span className="tile-photo">
                     <SafeImage src={artist.hasPhoto ? artist.image : null} alt="" fallbackTitle={artist.name} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" priority={i < 4} className="object-cover object-[50%_25%]" />
-                    <span className="tile-see-more absolute inset-0 flex items-center justify-center">
-                      <span className="mono border border-white px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]">See more</span>
-                    </span>
+                    <span className="tile-see-more mono">See more</span>
                   </span>
                 </span>
               </span>
-              <span className="mono mt-4 block text-[12px] uppercase tracking-[0.14em]">{artist.name}</span>
+              <span className="roster-name mono">{artist.name}</span>
             </button>
           </li>
         ))}
       </ul>
       {open ? (
-        <div className="fixed inset-0 z-[80]" role="presentation">
-          <button type="button" aria-label={`Close ${open.name} panel`} onClick={close} className="absolute inset-0 h-full w-full cursor-default bg-black/45" />
-          <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="artist-panel-name" className="artist-sheet absolute inset-x-[2%] bottom-[-2%] top-[8%] overflow-y-auto bg-[#161616] text-[#fefefe] sm:inset-x-[4%] sm:top-[12%]">
-            <div className="grid min-h-full gap-10 px-6 pb-28 pt-10 sm:px-12 sm:pt-14 lg:grid-cols-[28%_minmax(0,1fr)] lg:gap-[8%] lg:px-16">
-              <div className="relative aspect-[3/4] max-w-sm overflow-hidden bg-zinc-900 lg:max-w-none">
-                <SafeImage src={open.hasPhoto ? open.image : null} alt={open.name} fallbackTitle={open.name} sizes="(max-width: 1024px) 80vw, 28vw" className="object-cover object-[50%_25%]" />
-              </div>
-              <div className="min-w-0 pb-10 lg:pt-[18%]">
-                <p className="mono flex items-center gap-x-4 text-[11px] uppercase tracking-[0.2em] text-white/60">
-                  <span>Artist</span>
-                  <span className="ml-auto hidden sm:inline">Melted Mindz Records</span>
-                </p>
-                <h3 id="artist-panel-name" className="grotesk mt-6 break-words text-[2.25rem] leading-[1.02] text-white">{open.name}</h3>
-                {open.bio ? <p className="mt-8 max-w-xl text-[15px] leading-7 text-white/85">{open.bio}</p> : null}
-                {open.links.length > 0 ? (
-                  <p className="mono mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[11px] uppercase tracking-[0.16em]">
-                    {open.links.map((link) => (
-                      <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-white/80 underline-offset-4 transition hover:text-white hover:underline">{link.label}</a>
-                    ))}
-                  </p>
-                ) : null}
-              </div>
+        <div className="artist-panel-wrap" role="presentation">
+          <button type="button" aria-label={`Close ${open.name} panel`} onClick={close} className="artist-panel-scrim" />
+          <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="artist-panel-name" className="artist-sheet">
+            <div className="artist-sheet-photo">
+              <SafeImage src={open.hasPhoto ? open.image : null} alt={open.name} fallbackTitle={open.name} sizes="(max-width: 1024px) 100vw, 395px" className="object-cover object-[50%_25%]" />
             </div>
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-end px-6 pb-8 sm:px-12 lg:px-16">
-              <button ref={closeRef} type="button" onClick={close} className="mono flex min-h-11 items-center border border-white px-7 text-[11px] uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black">Back</button>
-            </div>
+            <p className="artist-sheet-eyebrow mono">Artist</p>
+            <p className="artist-sheet-label grotesk">Melted Mindz Records</p>
+            <h3 id="artist-panel-name" className="artist-sheet-name grotesk">{open.name}</h3>
+            <p className="artist-sheet-bio mono">
+              {open.bio || `${open.name} is on the Melted Mindz Records roster.`}
+            </p>
+            <p className="artist-sheet-icons">
+              {panelLinks.map((link) => (
+                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${open.name} on ${link.label}`} className="artist-sheet-icon">
+                  <LinkIcon label={link.label} className="h-5 w-5" />
+                </a>
+              ))}
+            </p>
+            <button ref={closeRef} type="button" onClick={close} className="artist-sheet-back mono">
+              Back
+            </button>
           </div>
         </div>
       ) : null}

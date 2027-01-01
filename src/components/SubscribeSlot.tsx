@@ -2,17 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import Emblem from "@/components/Emblem";
 
 /**
- * Fixed subscribe coin-slot, bottom-right (gallery system): a small
- * dark-red slot that expands upward into a black panel with an
- * underline email field and an outlined button. Posts to the same
- * /api/newsletter endpoint as the footer form. Hidden on /contact
- * (the form there is the funnel) and admin. On phones (≤480px) the
- * slot is a small ~100px fixed bottom-right tab and the panel opens
- * as a full-width black bottom sheet (left/right 0, 21px padding,
- * centred heading, 100%-width submit). The email field stays at
- * 16px (.field-underline) so iOS Safari does not zoom on focus.
+ * Fixed subscribe device, bottom-right, fully on-screen.
+ * Desktop trigger is a detailed 140x100 housing (screen, emblem,
+ * slot, mono label); mobile it is the tall portrait device from
+ * Theodore's screenshot. Panel: 240x290 black, top-rounded,
+ * flush with the bottom edge, emblem centred, dual × marks,
+ * mono title 13px, underline email, dark button, mono footnote.
+ * Posts to /api/newsletter. Hidden on /contact and admin.
  */
 export default function SubscribeSlot() {
   const pathname = usePathname();
@@ -57,35 +56,27 @@ export default function SubscribeSlot() {
   }
 
   return (
-    <div className="subscribe-wrap fixed bottom-[21px] right-[21px] z-[70] sm:bottom-6 sm:right-6">
+    <div className="subscribe-wrap">
       {open ? (
-        <div id={`subscribe-panel-${id}`} className="subscribe-panel w-[calc(100vw-42px)] max-w-[340px] bg-[#161616] p-6 text-[#fefefe] shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
-          <div className="flex items-start justify-between gap-4">
-            <p className="mono text-[11px] uppercase tracking-[0.2em] text-white/70">
-              Mail
-            </p>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close mailing list signup"
-              className="mono flex min-h-11 items-center px-2 text-[11px] uppercase tracking-[0.16em] text-white/70 hover:text-white"
-            >
-              Close
-            </button>
-          </div>
-          <p className="subscribe-heading grotesk mt-2 text-[1.6rem] leading-tight">
-            New music first.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-white/70">
-            New releases and label news from the roster. No spam.
-          </p>
+        <div id={`subscribe-panel-${id}`} className="subscribe-panel">
+          <span aria-hidden="true" className="subscribe-x subscribe-x--left">×</span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close mailing list signup"
+            className="subscribe-x subscribe-x--right"
+          >
+            ×
+          </button>
+          <Emblem className="subscribe-emblem" />
+          <p className="subscribe-title mono">New music first</p>
           {state === "done" ? (
-            <p className="mt-5 text-white/85" role="status">
+            <p className="subscribe-done grotesk" role="status">
               You&rsquo;re in. New releases and label news will land in your inbox.
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-5">
-              <label htmlFor={emailId} className="mono text-[11px] uppercase tracking-[0.16em] text-white/60">
+            <form onSubmit={handleSubmit} className="subscribe-form">
+              <label htmlFor={emailId} className="sr-only">
                 Email address
               </label>
               <input
@@ -95,21 +86,18 @@ export default function SubscribeSlot() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="field-underline text-white placeholder:text-white/40"
+                placeholder="Email address"
+                className="subscribe-email mono"
               />
               {state === "error" ? (
-                <p className="mt-3 text-sm text-white" role="alert">{error}</p>
+                <p className="subscribe-error" role="alert">{error}</p>
               ) : null}
-              <button
-                type="submit"
-                disabled={state === "loading"}
-                className="subscribe-submit mono mt-6 flex min-h-11 w-full items-center justify-center border border-white px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black disabled:opacity-50"
-              >
+              <button type="submit" disabled={state === "loading"} className="subscribe-submit mono">
                 {state === "loading" ? "Joining…" : "Sign up"}
               </button>
             </form>
           )}
+          <p className="subscribe-footnote mono">No spam. Unsubscribe anytime.</p>
         </div>
       ) : (
         <button
@@ -121,11 +109,16 @@ export default function SubscribeSlot() {
           aria-expanded={open}
           aria-controls={`subscribe-panel-${id}`}
           aria-label="Open mailing list signup"
-          className="subscribe-slot flex flex-col items-center justify-center text-white transition hover:brightness-125"
+          className="subscribe-slot"
         >
           <span className="subscribe-screen" aria-hidden="true">
-            <span className="subscribe-mark" />
-            <span className="mono subscribe-screen-label">Tap to<br />stay hot</span>
+            <span className="subscribe-slot-line" />
+            <Emblem className="subscribe-trigger-emblem" />
+            <span className="mono subscribe-screen-label">Subscribe</span>
+            <span className="mono subscribe-micro">MMR · Mail · 001</span>
+            <span className="subscribe-dots">
+              <i /><i /><i />
+            </span>
           </span>
         </button>
       )}

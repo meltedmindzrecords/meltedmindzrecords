@@ -34,7 +34,7 @@ export default function SafeImage({
       <span
         role="img"
         aria-label={alt}
-        className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-[radial-gradient(ellipse_at_80%_10%,rgba(255,61,46,0.45),transparent_60%)] bg-zinc-950 p-5 text-center"
+        className="safe-fallback absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden p-5 text-center"
       >
         <span className="caps text-[10px] tracking-[0.3em] text-white/70">Melted Mindz Records</span>
         <span className="display line-clamp-3 text-3xl text-white sm:text-4xl">{fallbackTitle}</span>
