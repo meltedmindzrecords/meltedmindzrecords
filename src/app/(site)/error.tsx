@@ -20,7 +20,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
         </button>
         <Link href="/" className="caps btn-line">Home</Link>
         <Link href="/artists" className="caps btn-line">Artists</Link>
-        <Link href="/artists" className="caps btn-line">Artists</Link>
+        <Link href="/releases" className="caps btn-line">Releases</Link>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { fetchPortalAdminReleases, portalReleaseDuplicatesCms } from "./portalRe
 
 const quick = [
   { href: "/admin/releases?new=1", label: "Add a release" },
+  { href: "/admin/news?new=1", label: "Post news" },
   { href: "/admin/homepage", label: "Change the home page" },
   { href: "/admin/settings#s-about", label: "Edit About page" },
   { href: "/admin/settings#s-contact", label: "Edit contact info" },

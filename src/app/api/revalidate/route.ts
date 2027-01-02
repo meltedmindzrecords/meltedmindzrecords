@@ -49,16 +49,24 @@ export async function POST(req: Request) {
   // patterns cover each page type even if layouts change later.
   const paths = [
     "/",
+    "/releases",
     "/artists",
+    "/news",
     "/about",
+    "/careers",
+    "/internships",
     "/contact",
+    "/links",
     "/sitemap.xml",
   ];
   for (const path of paths) revalidatePath(path);
+  revalidatePath("/releases/[slug]", "page");
+  revalidatePath("/artists/[artist]", "page");
+  revalidatePath("/links/[artist]", "page");
   revalidatePath("/", "layout");
   return NextResponse.json({
     revalidated: true,
-    paths,
+    paths: [...paths, "/releases/[slug]", "/artists/[artist]", "/links/[artist]"],
     at: new Date().toISOString(),
   });
 }

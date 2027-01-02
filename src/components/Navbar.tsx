@@ -3,306 +3,258 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { labelSocials } from "@/lib/site";
+import ArtistSelect from "@/components/ArtistSelect";
+import { useArtistsView } from "@/components/ArtistsViewContext";
+import { ARTIST_TOOLS_URL, GET_SIGNED_URL, SHOP_URL, labelSocials } from "@/lib/site";
 import type { SiteChrome } from "@/lib/settingsSchema";
+import { LinkIcon } from "@/components/Icons";
 
-/**
- * Rebellion-system header.
- *
- * Desktop (>1024px), unchanged: a non-sticky poster masthead that
- * scrolls away with the page — logo / two-line tagline / stacked
- * vertical mini-nav / spelled-out Instagram + outlined CTA in the
- * 12-column grid; on the home page the primary nav lives in the
- * hero, so the header stays minimal. Text is white with
- * mix-blend-difference so the same masthead reads on paper and
- * black pages without per-route theming.
- *
- * Mobile (≤1024px): a fixed bar inset by the 21px gutter
- * (top 21px, width calc(100% - 42px)) — logo lockup left, Instagram
- * (hidden ≤480px), menu toggle and Melt in CTA right. The bar
- * hides on scroll down and slides back in 0.22s on scroll up; it is
- * always shown at the top of the page and while the menu is open.
- * The menu panel drops under the bar at the full inner width
- * (paper panel against the black bar) with the primary links plus
- * Instagram stacked full-width, uppercase, wiping/rising in over
- * ~1.1s. It closes on navigate and on Escape.
- */
-
-const primary = [
-  { href: "/", label: "Home" },
+// Shown in the bar on desktop (Atlantic keeps the bar to a few words).
+const bar = [
   { href: "/artists", label: "Artists" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/releases", label: "Releases" },
+  { href: SHOP_URL, label: "Shop" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
-// Mobile menu panel, exact per Theodore's Rebellion screenshot:
-// ARTISTS / ABOUT US / SOCIAL / CONTACT US only — no Home, no
-// separate Instagram row (Social is the Instagram link).
-const mobilePrimary = [
-  { href: "/artists", label: "Artists", external: false },
-  { href: "/about", label: "About Us", external: false },
-  { href: "https://www.instagram.com/meltedmindzhq", label: "Social", external: true },
-  { href: "/contact", label: "Contact Us", external: false },
+
+// Everything, in the full-screen menu.
+const primary = [
+  { href: "/artists", label: "Artists" },
+  { href: "/releases", label: "Releases" },
+  { href: SHOP_URL, label: "Shop" },
+  { href: "/news", label: "News" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const secondary = [
+  { href: "/careers", label: "Careers" },
+  { href: "/internships", label: "Internships" },
 ];
 
 export default function Navbar({ chrome }: { chrome?: SiteChrome }) {
   const socials = chrome?.socials ?? labelSocials;
+  const demoUrl = chrome?.demoUrl ?? GET_SIGNED_URL;
+  const toolsUrl = chrome?.artistToolsUrl ?? ARTIST_TOOLS_URL;
   const pathname = usePathname();
-  // Menu state is keyed to the route it was opened on, so SPA
-  // navigation closes it without an effect.
-  // Home: menu panel visible by default, permanent, no toggle.
-  // Inner pages: collapsed by default behind a Menu text toggle.
-  const [menuOpen, setMenuOpen] = useState(pathname === "/");
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  useEffect(() => { setMenuOpen(pathname === "/"); }, [pathname]);
-  const [barVisible, setBarVisible] = useState(true);
-  const lastY = useRef(0);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  // The menu remembers the page it was opened on, so it closes itself on navigation.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const [scrolled, setScrolled] = useState(false);
 
-  // Hide-on-scroll-down / show-on-scroll-up for the mobile bar.
-  // Always visible near the top; the open menu forces it visible
-  // at render time below, so scrolling with the menu open never
-  // strands the panel off-screen.
+  // Atlantic's roster header: on the artists page the bar holds the
+  // "Artists" / "Legacy Artists" tabs (left, after the logo) and the
+  // "Select an Artist" dropdown (right), and the bar is solid black.
+  // The tabs switch the roster in place via shared view state; the
+  // dropdown only shows while the current roster is showing.
+  const isArtistsPage = pathname === "/artists";
+  const { view, setView, artists } = useArtistsView();
+
   useEffect(() => {
-    lastY.current = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        const delta = y - lastY.current;
-        if (y <= 21) {
-          setBarVisible(true);
-        } else if (delta > 4) {
-          setBarVisible(false);
-        } else if (delta < -4) {
-          setBarVisible(true);
-        }
-        lastY.current = y;
-      });
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Escape closes the menu and returns focus to the toggle.
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (pathname !== "/") setMenuOpen(false);
-        toggleRef.current?.focus();
-      }
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [open]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const solid = scrolled || open || isArtistsPage;
 
   // The website editor (/admin) has its own header.
   if (pathname.startsWith("/admin")) return null;
 
-  const isHome = pathname === "/";
-  const instagram =
-    socials.find((s) => /instagram/i.test(s.label)) ??
-    labelSocials.find((s) => /instagram/i.test(s.label));
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-
-  const shown = true; // bar + menu panel present on load, per screenshot
-
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-50 text-white">
-      {/* Desktop masthead (hidden ≤1024px by .rebellion-masthead). */}
-      <div className="rebellion-masthead px-5 pt-4 lg:grid lg:grid-cols-12 lg:items-start lg:pt-7">
-        {/* Logo lockup, top-left (~130px): small mark + wordmark text. */}
-        <div className="flex items-start justify-between gap-4 lg:col-span-2 lg:block">
-          <Link
-            href="/"
-            aria-label="Melted Mindz Records home"
-            className="rebellion-focus pointer-events-auto flex min-h-11 shrink-0 items-center gap-2.5"
-          >
-            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-10 w-10 shrink-0">
-              <path fill="currentColor" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
-              <circle cx="24" cy="24" r="4" fill="#d90404"/>
-            </svg>
-            <span className="grotesk text-[15px] leading-[17px] text-[#0b0b0b]">
-              Melted Mindz
-              <br />
-              Records
-            </span>
-          </Link>
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+          solid ? "border-b border-white/10 bg-black/95 backdrop-blur" : "bg-gradient-to-b from-black/70 to-transparent"
+        }`}
+      >
+        <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:h-20 sm:px-10">
+          <div className="flex min-w-0 items-center gap-8">
+            <Link href="/" aria-label="Melted Mindz Records home" className="flex shrink-0 items-center gap-3">
+              <Image
+                src="/logo/Melted.Mindz.Records-Logo.jpg"
+                alt="Melted Mindz Records"
+                width={150}
+                height={150}
+                priority
+                className="h-10 w-10 rounded-full object-cover sm:h-11 sm:w-11"
+              />
+              <span className="caps hidden text-[13px] tracking-[0.18em] sm:block">Melted Mindz Records</span>
+            </Link>
 
-          {/* Right cluster inside the masthead row. Only reachable
-              between the mobile breakpoint and lg in the old layout;
-              the fixed mobile bar below owns ≤1024px now. */}
-          <div className="pointer-events-auto flex items-center gap-4 mix-blend-difference lg:hidden">
-            {isHome && instagram && (
-              <a
-                href={instagram.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rebellion-focus mono inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] underline-offset-4 hover:underline"
-              >
-                Instagram
-              </a>
+            {isArtistsPage && (
+              <div className="hidden items-center gap-6 lg:flex" role="tablist" aria-label="Roster">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === "artists"}
+                  onClick={() => setView("artists")}
+                  className={`text-[15px] transition hover:text-white ${
+                    view === "artists" ? "font-bold text-white" : "text-white/50"
+                  }`}
+                >
+                  Artists
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === "legacy"}
+                  onClick={() => setView("legacy")}
+                  className={`text-[15px] transition hover:text-white ${
+                    view === "legacy" ? "font-bold text-white" : "text-white/50"
+                  }`}
+                >
+                  Legacy Artists
+                </button>
+              </div>
             )}
-            <a
-              href="/contact"
-              className="rebellion-focus mono inline-flex min-h-11 items-center border border-white px-4 text-[11px] uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-black"
-            >
-              Melt in
-            </a>
           </div>
-        </div>
 
-        {/* Two-line tagline at ~18% (col 3). */}
-        <p
-          aria-hidden="true"
-          className="grotesk pointer-events-auto col-start-3 col-span-2 hidden text-[16px] leading-[20px] mix-blend-difference lg:block"
-        >
-          Innovate. Inspire.
-          <br />
-          Amplify.
-        </p>
+          <div className="flex items-center gap-8">
+            {isArtistsPage ? (
+              view === "artists" && (
+                <div className="hidden w-[300px] lg:block xl:w-[420px] 2xl:w-[535px]">
+                  <ArtistSelect artists={artists} />
+                </div>
+              )
+            ) : (
+              <div className="hidden items-center gap-8 lg:flex">
+                {bar.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={isActive(l.href) ? "page" : undefined}
+                    className={`caps relative inline-flex min-h-11 items-center text-[14px] transition hover:text-white ${
+                      isActive(l.href) ? "text-white after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-molten" : "text-white/70"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            )}
 
-        {/* Vertical stacked mini-nav at ~33% (col 5), inner pages only.
-            15px on a 20px line; active = leading bullet + underline. */}
-        {!isHome && (
-          <nav aria-label="Primary" className="pointer-events-auto col-start-5 col-span-2 hidden mix-blend-difference lg:block">
-            <ul>
-              {primary.map((l) => {
-                const active = isActive(l.href);
-                return (
-                  <li key={l.href} className="h-5">
-                    <Link
-                      href={l.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`rebellion-focus grotesk relative inline-flex h-5 items-center text-[15px] leading-[20px] underline-offset-4 hover:underline ${
-                        active ? "underline" : ""
-                      }`}
-                    >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -left-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white"
-                        />
-                      )}
-                      {l.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
-
-        {/* Right cluster: spelled-out Instagram + outlined CTA, no fill. */}
-        <div className="pointer-events-auto col-start-8 col-span-5 hidden items-start justify-end gap-10 mix-blend-difference lg:flex">
-          {instagram && (
-            <a
-              href={instagram.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rebellion-focus grotesk inline-flex h-5 items-center text-[15px] leading-[20px] underline-offset-4 hover:underline"
+            <Link
+              href="/#newsletter"
+              className="caps hidden min-h-11 items-center border border-white/60 px-5 text-[12px] text-white transition hover:bg-white hover:text-black md:inline-flex"
             >
-              Instagram
-            </a>
-          )}
+              Newsletter
+            </Link>
+            <button
+              onClick={() => setOpenOn(open ? null : pathname)}
+              className="relative -mr-2 flex h-11 w-11 shrink-0 items-center justify-center"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              <span
+                className={`absolute h-[2px] w-7 bg-white transition duration-300 ${
+                  open ? "rotate-45" : "-translate-y-[7px]"
+                }`}
+              />
+              <span className={`absolute h-[2px] w-7 bg-white transition duration-300 ${open ? "opacity-0" : ""}`} />
+              <span
+                className={`absolute h-[2px] w-7 bg-white transition duration-300 ${
+                  open ? "-rotate-45" : "translate-y-[7px]"
+                }`}
+              />
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Full-screen menu: centered, huge stacked type */}
+      <div
+        className={`fixed inset-0 z-40 flex flex-col items-center overflow-y-auto bg-black px-5 pb-10 pt-24 text-center transition-opacity duration-300 sm:px-10 sm:pt-32 ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!open}
+        data-menu-open={open}
+      >
+        <nav className="flex flex-col items-center gap-1 sm:gap-2">
+          {primary.map((l, i) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              tabIndex={open ? 0 : -1}
+              style={{ ["--d" as string]: `${i * 60}ms` }}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`menu-rise display relative text-[3.6rem] leading-[1.04] transition sm:text-[6.5rem] ${
+                isActive(l.href) ? "text-white" : "text-white/85 hover:text-white"
+              }`}
+            >
+              {isActive(l.href) ? (
+                <span aria-hidden="true" className="absolute -left-6 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-molten sm:-left-9" />
+              ) : null}
+              <span aria-hidden="true" className="mono mr-4 align-middle text-[12px] tracking-[0.2em] text-molten sm:mr-6 sm:text-[14px]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3">
+          {secondary.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              tabIndex={open ? 0 : -1}
+              className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
+            >
+              {l.label}
+            </Link>
+          ))}
           <a
-            href="/contact"
-            className="rebellion-focus mono -mt-2.5 inline-flex min-h-11 items-center border border-white px-5 text-[11px] uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-black"
+            href={toolsUrl}
+            tabIndex={open ? 0 : -1}
+            className="caps inline-flex min-h-11 items-center px-2 text-[13px] text-white/85 hover:text-white"
           >
-            Melt in
+            For Artists
           </a>
         </div>
-      </div>
 
-      {/* Mobile fixed bar + menu panel (≤1024px only; geometry and
-          motion in globals.css under .rebellion-mobile-*). The bar
-          is solid near-black with a hairline so it re-themes against
-          paper, black and hero states alike; the panel inverts to
-          paper. Tap targets stay ≥44px, so the rendered bar is
-          52px tall (44 + 4px padding) rather than the spec's 42px
-          minimum — see the deviation note in globals.css. */}
-      <div
-        className={`rebellion-mobile-chrome pointer-events-auto ${shown ? "" : "rebellion-mobile-chrome--hidden"}`} data-page={pathname}
-      >
-        <div className="rebellion-mobile-bar">
-          <Link
-            href="/"
-            aria-label="Melted Mindz Records home"
-            className="rebellion-focus rebellion-mobile-brand"
+        <p className="mono mt-12 text-[11px] uppercase tracking-[0.28em] text-white/60">
+          Innovate. Inspire. Amplify.
+        </p>
+        <div className="mt-auto flex w-full max-w-sm flex-col items-center pt-12">
+          <a
+            href={demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={open ? 0 : -1}
+            className="caps block w-full bg-white py-4 text-center text-[14px] text-black"
           >
-            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[40px] w-[40px] shrink-0">
-              <path fill="#fefefe" d="M24 2l4.5 13.5L42 8l-7.5 12L47 24l-12.5 4L42 40l-13.5-7.5L24 46l-4.5-13.5L6 40l7.5-12L1 24l12.5-4L6 8l13.5 7.5z"/>
-              <circle cx="24" cy="24" r="4" fill="#161616"/>
-            </svg>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            {!isHome && (
-              <button type="button" ref={toggleRef} aria-expanded={menuOpen} aria-controls="rebellion-mobile-menu"
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="rebellion-focus grotesk min-h-11 text-[15px] underline underline-offset-4">
-                {menuOpen ? "·Close" : "Menu"}
-              </button>
-            )}
-            <a
-              href="/contact"
-              className="rebellion-focus rebellion-mobile-cta grotesk inline-flex min-h-11 items-center border border-[#fefefe] px-4 text-[17px] uppercase tracking-[0.02em] transition-colors hover:bg-[#fefefe] hover:text-[#161616]"
-            >
-              Melt in
-            </a>
+            Get Signed
+          </a>
+          <div className="mt-7 flex gap-6">
+            {socials.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                tabIndex={open ? 0 : -1}
+                className="flex h-11 w-11 items-center justify-center text-xl text-white/90 hover:text-white"
+              >
+                <LinkIcon label={s.label} />
+              </a>
+            ))}
           </div>
         </div>
-
-        {/* Menu panel is present on load (Theodore screenshot) —
-            not opened by clicking the logo; logo is the home link. */}
-        {menuOpen && (
-          <nav
-            id="rebellion-mobile-menu"
-            aria-label="Primary"
-            className={`rebellion-mobile-panel ${isHome ? "" : "rebellion-mobile-panel--inner"}`}
-          >
-            <ul>
-              {mobilePrimary.map((l, i) => {
-                const active = isActive(l.href);
-                return (
-                  <li
-                    key={l.href}
-                    className="rebellion-mobile-panel-item"
-                    style={{ "--i": i } as React.CSSProperties}
-                  >
-                    <Link
-                      href={l.href}
-                      {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => { if (pathname !== "/") setMenuOpen(false); }}
-                      className={`rebellion-focus rebellion-mobile-panel-link grotesk relative flex min-h-12 w-full items-center text-left uppercase tracking-[0.01em] underline-offset-4 ${
-                        active ? "pl-4 underline" : ""
-                      }`}
-                    >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-current"
-                        />
-                      )}
-                      {l.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
       </div>
-    </header>
+    </>
   );
 }
