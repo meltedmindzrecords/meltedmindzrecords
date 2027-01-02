@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Countdown from "@/components/Countdown";
 import SafeImage from "@/components/SafeImage";
 import Tall from "@/components/Tall";
 import type { Release } from "@/lib/content";
@@ -75,6 +76,9 @@ export default function ReleaseCard({
           Release details
         </Link>
       )}
+      {upcoming && release.releaseAt ? (
+        <Countdown to={release.releaseAt} serverNow={Date.now()} size="sm" className="mt-4" name={release.title} />
+      ) : null}
       {below}
     </div>
   );

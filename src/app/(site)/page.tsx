@@ -173,6 +173,9 @@ export default async function Home() {
                     Shop
                   </a>
                 </div>
+                {featuredUpcoming && featured.releaseAt ? (
+                  <Countdown to={featured.releaseAt} serverNow={now} size="sm" className="rise mt-8 max-w-xl" name={featured.title} />
+                ) : null}
               </div>
 
               <Link

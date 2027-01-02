@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import ArtistCard from "@/components/ArtistCard";
+import Countdown from "@/components/Countdown";
 import { LinkIcon } from "@/components/Icons";
 import { present, StreamButtons } from "@/components/LinkButtons";
 import MailingListForm from "@/components/MailingListForm";
@@ -121,6 +122,12 @@ export default async function ArtistProfile({ params }: Props) {
                 </a>
               ) : null}
             </div>
+            {upcoming && upcoming.releaseAt ? (
+              <div className="mt-8 max-w-md">
+                <p className="caps mb-3 text-[12px] text-white/80">{upcoming.title} · {upcoming.releaseDate}</p>
+                <Countdown to={upcoming.releaseAt} serverNow={Date.now()} size="sm" name={upcoming.title} />
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
