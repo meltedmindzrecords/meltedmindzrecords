@@ -14,7 +14,6 @@ export default function Marquee({
   tone = "molten",
   reverse = false,
   speed = 40,
-  variant = "display",
 }: {
   items: string[];
   /** What the band is, for screen readers ("Artists and releases"). */
@@ -23,11 +22,6 @@ export default function Marquee({
   reverse?: boolean;
   /** Seconds per loop. */
   speed?: number;
-  /**
-   * "display" is the huge name band; "ticker" is the thin mono
-   * campaign ticker (tagline + latest release) in molten red.
-   */
-  variant?: "display" | "ticker";
 }) {
   const [paused, setPaused] = useState(false);
   if (items.length === 0) return null;
@@ -42,12 +36,7 @@ export default function Marquee({
       ? "bg-molten text-black"
       : "border-y border-white/15 bg-black text-white";
   const sep = tone === "molten" ? "text-black/70" : "text-molten";
-  const ticker = variant === "ticker";
-  const text = ticker
-    ? "mono uppercase tracking-[0.18em]"
-    : tone === "molten"
-      ? "display"
-      : "display text-outline";
+  const text = tone === "molten" ? "display" : "display text-outline";
 
   const copy = (hidden: boolean) => (
     <ul
@@ -60,14 +49,10 @@ export default function Marquee({
           className={`flex items-center ${i >= items.length ? "marquee-copy" : ""}`}
           aria-hidden={i >= items.length || undefined}
         >
-          <span
-            className={`${text} whitespace-nowrap ${
-              ticker ? "px-6 text-[12px] sm:text-[13px]" : "px-5 text-[3.2rem] sm:px-8 sm:text-[4.6rem] lg:text-[5.6rem]"
-            }`}
-          >
-            {ticker ? item : <Tall>{item}</Tall>}
+          <span className={`${text} whitespace-nowrap px-5 text-[3.2rem] sm:px-8 sm:text-[4.6rem] lg:text-[5.6rem]`}>
+            <Tall>{item}</Tall>
           </span>
-          <span className={`${sep} ${ticker ? "text-[12px]" : "text-[1.6rem] sm:text-[2.2rem]"}`} aria-hidden="true">
+          <span className={`${sep} text-[1.6rem] sm:text-[2.2rem]`} aria-hidden="true">
             ✺
           </span>
         </li>
@@ -78,7 +63,7 @@ export default function Marquee({
   return (
     <section aria-label={label} className={`relative ${band}`}>
       <div
-        className={`marquee ${ticker ? "py-3" : "py-4 sm:py-5"}`}
+        className="marquee py-4 sm:py-5"
         data-paused={paused}
         data-reverse={reverse}
         style={{ ["--speed" as string]: `${speed}s` }}

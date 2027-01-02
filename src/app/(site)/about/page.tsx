@@ -28,8 +28,8 @@ export default async function AboutPage() {
     <>
       {/* INTRO: centered, big type, room to breathe */}
       <section className="mx-auto max-w-[1600px] px-5 pb-20 pt-28 text-center sm:px-10 sm:pt-36 lg:pb-28">
-        <p className="mono text-[11px] uppercase tracking-[0.22em] text-white/75">③ · About</p>
-        <h1 className="grotesk mx-auto mt-8 max-w-4xl text-[2.8rem] sm:text-[4rem]">
+        <p className="caps text-[13px] text-white/75">About</p>
+        <h1 className="display mx-auto mt-5 max-w-6xl text-[19vw] sm:text-[9rem] lg:text-[11rem]">
           Melted Mindz Records
         </h1>
         <p className="mx-auto mt-10 max-w-3xl text-[22px] font-medium leading-[1.45] text-white/90 sm:text-3xl">
@@ -57,7 +57,7 @@ export default async function AboutPage() {
               key={f.label}
               className={`px-5 py-10 sm:px-10 sm:py-14 ${i > 0 ? "border-t border-white/15 sm:border-l sm:border-t-0" : ""}`}
             >
-              <dt className="mono text-[11px] uppercase tracking-[0.16em] text-white/65">{f.label}</dt>
+              <dt className="caps text-[12px] text-white/70">{f.label}</dt>
               <dd className="display mt-4 text-[2.4rem] sm:text-[2.8rem]">{f.value}</dd>
             </div>
           ))}
@@ -73,25 +73,11 @@ export default async function AboutPage() {
             { label: "Artist rights", value: "Artists keep theirs" },
           ].map((f, i) => (
             <div key={f.label} className={`px-5 py-10 sm:px-10 sm:py-14 ${i > 0 ? "border-t border-white/15 sm:border-l sm:border-t-0" : ""}`}>
-              <dt className="mono text-[11px] uppercase tracking-[0.16em] text-white/65">{f.label}</dt>
+              <dt className="caps text-[12px] text-white/70">{f.label}</dt>
               <dd className="display mt-4 text-[2.6rem] sm:text-[3.2rem]">{f.value}</dd>
             </div>
           ))}
         </dl>
-      </section>
-
-      {/* ARTIST-FIRST TERMS, stated only where they are signed */}
-      <section className="border-b border-white/15">
-        <div className="mx-auto max-w-[1600px] px-5 py-14 text-center sm:px-10">
-          <p className="mono text-[11px] uppercase tracking-[0.22em] text-molten">02 · The deal</p>
-          <p className="mx-auto mt-5 max-w-3xl text-xl leading-relaxed text-white/90 sm:text-2xl">
-            On signed distribution deals, artists keep ownership of their masters and the
-            split runs 80/20 in the artist&rsquo;s favour. The label earns when the record does.
-          </p>
-          <p className="mono mx-auto mt-6 max-w-2xl text-[11px] uppercase leading-relaxed tracking-[0.14em] text-white/55">
-            Catalogue codes (MMR-YYYY-NNN) number each year&rsquo;s releases in release-date order
-          </p>
-        </div>
       </section>
 
       {/* WHAT THE LABEL DOES */}
@@ -114,17 +100,17 @@ export default async function AboutPage() {
       {/* STORY + MISSION */}
       <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-10 lg:py-28">
         <div className="grid gap-14 lg:grid-cols-12">
-          <div className="mono space-y-6 text-[13px] uppercase leading-7 tracking-[0.04em] text-white/75 lg:col-span-5 lg:col-start-7">
+          <div className="space-y-6 text-[17px] leading-8 text-white/70 lg:col-span-6">
             {s.about_story_1 && <p>{s.about_story_1}</p>}
             {s.about_story_2 && <p>{s.about_story_2}</p>}
           </div>
           <div className="space-y-12 lg:col-span-5 lg:col-start-8">
             <div>
-              <p className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">Mission</p>
+              <p className="caps text-[13px] text-white/75">Mission</p>
               <p className="mt-4 text-xl leading-snug">{s.about_mission}</p>
             </div>
             <div>
-              <p className="mono text-[11px] uppercase tracking-[0.18em] text-white/75">Vision</p>
+              <p className="caps text-[13px] text-white/75">Vision</p>
               <p className="mt-4 text-xl leading-snug">{s.about_vision}</p>
             </div>
           </div>
@@ -156,7 +142,7 @@ export default async function AboutPage() {
                     )}
                   </div>
                   <h3 className="display mt-6 text-[2.6rem]">{m.name}</h3>
-                  {m.title && <p className="mono mt-2 text-[11px] uppercase leading-relaxed tracking-[0.14em] text-white/75">{m.title}</p>}
+                  {m.title && <p className="caps mt-2 text-[12px] leading-relaxed text-white/75">{m.title}</p>}
                   {m.bio && <p className="mx-auto mt-4 max-w-md text-[15px] leading-7 text-white/75">{m.bio}</p>}
                 </li>
               ))}

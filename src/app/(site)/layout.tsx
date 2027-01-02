@@ -1,8 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
-import SectionIndicator from "@/components/SectionIndicator";
-import SubscribeSlot from "@/components/SubscribeSlot";
 import CookieConsent from "@/components/CookieConsent";
 import { ArtistsViewProvider } from "@/components/ArtistsViewContext";
 import { getSettings } from "@/lib/settings";
@@ -46,9 +44,6 @@ export default async function SiteLayout({
       <Footer chrome={chrome} />
 
       <CookieConsent />
-
-      <SectionIndicator />
-      <SubscribeSlot />
 
       <RevealObserver />
       <div className="grain" aria-hidden="true" />

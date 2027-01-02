@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter_Tight, Roboto_Flex } from "next/font/google";
+import { Inter_Tight, Roboto_Flex } from "next/font/google";
 import "./globals.css";
 
 import { getSettings } from "@/lib/settings";
@@ -9,13 +9,6 @@ const display = Roboto_Flex({
   variable: "--font-display-face",
   subsets: ["latin"],
   axes: ["wdth", "YTUC", "opsz"],
-});
-
-// Mono metadata face: catalogue codes, dates, genres, section numbers.
-const mono = IBM_Plex_Mono({
-  variable: "--font-mono-face",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 const body = Inter_Tight({
@@ -54,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

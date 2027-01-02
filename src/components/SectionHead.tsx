@@ -1,11 +1,9 @@
 import Link from "next/link";
 
-/**
- * Numbered section heading in the gallery system: circled number as
- * the wayfinding spine, mono eyebrow, sentence-case grotesque title
- * at a restrained size -- the drama is the empty space around it,
- * not the type size. No scroll reveal (motion restraint).
- */
+import Reveal from "@/components/Reveal";
+import Tall from "@/components/Tall";
+
+/** Numbered section heading: "01 — Latest releases", then big type. */
 export default function SectionHead({
   index,
   eyebrow,
@@ -20,28 +18,28 @@ export default function SectionHead({
   id?: string;
 }) {
   return (
-    <div className="mb-16 flex flex-wrap items-start justify-between gap-x-8 gap-y-6 sm:mb-24">
+    <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t border-white/12 pt-8 sm:mb-16">
       <div>
-        <p className="mono flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-white/70">
+        <p className="caps flex items-center gap-3 text-[12px] text-white/85 sm:text-[13px]">
+          {index && <span>{index}</span>}
+          <span aria-hidden="true" className="h-px w-8 bg-molten" />
           <span>{eyebrow}</span>
         </p>
-        <h2 id={id} className="grotesk mt-5 flex items-baseline gap-4 text-[2.6rem] text-white sm:text-[3.6rem]">
-          {index ? (
-            <span className="section-number mono translate-y-1 text-[13px]" aria-hidden="true">
-              {index}
-            </span>
-          ) : null}
-          <span>{title}</span>
+        <h2 id={id} className="display type-section mt-4">
+          <Tall>{title}</Tall>
         </h2>
       </div>
       {link && (
         <Link
           href={link.href}
-          className="mono inline-flex min-h-11 items-center border border-current px-5 py-2.5 text-[11px] uppercase tracking-[0.16em] opacity-80 transition hover:opacity-100"
+          className="caps group inline-flex min-h-11 items-center gap-2 pb-2 text-[13px] text-white/85 transition hover:text-white"
         >
-          {link.label}
+          <span className="wipe pb-1">{link.label}</span>
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+            →
+          </span>
         </Link>
       )}
-    </div>
+    </Reveal>
   );
 }
