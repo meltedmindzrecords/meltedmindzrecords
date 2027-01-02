@@ -24,7 +24,8 @@ export default function NotFound() {
         >
           Artists
         </Link>
-        <Link href="/artists" className="caps btn-line">Artists</Link>
+        <Link href="/releases" className="caps btn-line">Releases</Link>
+        <a href="https://shop.meltedmindzrecords.com" className="caps btn-line">Shop</a>
       </div>
     </div>
   );
