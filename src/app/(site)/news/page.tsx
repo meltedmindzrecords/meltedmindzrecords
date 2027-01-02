@@ -28,19 +28,13 @@ export default async function NewsPage() {
   const [lead, ...rest] = news;
 
   return (
-    <div className="paper"><div className="mx-auto max-w-[1440px] px-5 pb-32 pt-32 sm:px-8 sm:pt-44">
-      <p className="mono text-[11px] uppercase tracking-[0.22em] text-white/75">Melted Mindz Records · Dated announcements</p>
-      <h1 className="grotesk mt-6 text-[3rem] sm:text-[4rem]"><span aria-hidden="true" className="mono mr-4 align-middle text-[1.2rem]">④</span>News</h1>
+    <div className="mx-auto max-w-[1440px] px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
+      <p className="caps text-[12px] text-white/80">Melted Mindz Records</p>
+      <h1 className="display mt-4 text-[20vw] sm:text-[9rem] lg:text-[11rem]">News</h1>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
         Label announcements and press releases, newest first. Full stories open on the
         publication named on each card.
       </p>
-
-      {!lead && (
-        <p className="mt-14 border border-white/15 px-6 py-14 text-center text-lg text-white/80">
-          No announcements are published yet. New releases and label news will be dated and listed here.
-        </p>
-      )}
 
       {lead && (
         <article className="mt-14 grid overflow-hidden border border-white/15 lg:grid-cols-2">
@@ -55,7 +49,7 @@ export default async function NewsPage() {
             />
           </div>
           <div className="flex flex-col justify-center p-7 sm:p-10">
-            <p className="mono text-[11px] uppercase tracking-[0.16em] text-white/70">{lead.date} · {lead.category}</p>
+            <p className="caps text-[12px] text-white/75">{lead.category} · {lead.date}</p>
             <h2 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">{lead.title}</h2>
             {lead.description && <p className="mt-6 text-[17px] leading-8 text-white/75">{lead.description}</p>}
             {lead.link && (
@@ -81,7 +75,7 @@ export default async function NewsPage() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <p className="mono text-[11px] uppercase tracking-[0.16em] text-white/70">{item.date} · {item.category}</p>
+                <p className="caps text-[11px] text-white/75">{item.category} · {item.date}</p>
                 <h3 className="mt-4 text-2xl font-semibold leading-snug tracking-tight">{item.title}</h3>
                 {item.description && <p className="mt-3 flex-1 text-[15px] leading-7 text-white/70">{item.description}</p>}
                 {item.link && (
@@ -94,7 +88,6 @@ export default async function NewsPage() {
           ))}
         </ul>
       )}
-    </div>
     </div>
   );
 }

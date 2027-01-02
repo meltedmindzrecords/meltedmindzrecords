@@ -17,15 +17,12 @@ export default function ReleaseCard({
   showArtist = true,
   priority = false,
   below,
-  code = null,
 }: {
   release: Release;
   sizes?: string;
   showArtist?: boolean;
   priority?: boolean;
   below?: ReactNode;
-  /** Derived catalogue code (MMR-YYYY-NNN), when the release is dated. */
-  code?: string | null;
 }) {
   const upcoming = isUpcoming(release);
   const action = upcoming ? presaveLinks(release)[0] : null;
@@ -45,12 +42,12 @@ export default function ReleaseCard({
             priority={priority}
             className="card-img object-cover transition duration-700 group-hover:scale-[1.05]"
           />
-          <span className="mono absolute left-3 top-3 bg-black/80 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[#ffffff]">
+          <span className="caps absolute left-3 top-3 bg-black/80 px-2.5 py-1.5 text-[10px] text-white">
             {upcoming ? "Coming soon" : "Out now"}
           </span>
         </span>
-        <span className="mono mt-4 block text-[11px] uppercase leading-[1.5] tracking-[0.12em] text-white/65">
-          {[code, release.type, release.releaseDate].filter(Boolean).join(" · ")}
+        <span className="caps mt-4 block text-[11px] leading-[1.4] text-white/70">
+          {[release.type, release.releaseDate].filter(Boolean).join(" · ")}
         </span>
         <span className="display type-card mt-2 line-clamp-2 block break-words text-white transition group-hover:text-molten">
           <Tall>{release.title}</Tall>
